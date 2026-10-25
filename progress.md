@@ -16,4 +16,6 @@ Original prompt: Make this project feel like a game, not a boring new world. Cre
 - The default new-world action starts a peaceful sandbox; there is no grounded car, connected campaign or pursuit response.
 - Task 1 complete: deterministic, bounded campaign state and duplicate-event protection are implemented; the state test passed after a confirmed missing-module failure.
 - Verification: afterline_state.js, lang.js and id_snapshot.js pass; node build.js builds all standalone pages.
-- Next: grounded courier-car physics.
+- Task 2 complete: grounded car physics covers acceleration, reverse, steering, braking, collision, dt bounds and corrupt input; tests passed after a confirmed missing-module failure.
+- Verification: citycar_physics.js, phys_guard.js, lang.js, id_snapshot.js and node build.js all pass/build.
+- Next: connect a visible car to the player/world lifecycle.

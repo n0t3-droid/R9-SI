@@ -46,11 +46,11 @@
 
 **Interfaces:** VR.CityCarPhysics.create(x,y,z,yaw) returns bounded car state. step(car,input,dt,collision) clamps dt/speed, applies throttle, reverse, brake, handbrake and speed-scaled steering, then returns deterministic collision results. Collision is injected and unit-tested with a grid.
 
-- [ ] Test throttle, reverse, max speed, braking, low/high-speed steering, collision, large dt and invalid input.
-- [ ] Run node test/citycar_physics.js and confirm the expected missing-module failure.
-- [ ] Implement the pure stepper with bounded substeps and no hot-path allocation.
-- [ ] Run car physics and existing physics-guard tests; all must report ALL OK.
-- [ ] Commit the tested physics.
+- [x] Test throttle, reverse, max speed, braking, low/high-speed steering, collision, large dt and invalid input.
+- [x] Run node test/citycar_physics.js and confirm the expected missing-module failure.
+- [x] Implement the pure stepper with bounded substeps and no hot-path allocation.
+- [x] Run car physics and existing physics-guard tests; all must report ALL OK.
+- [x] Commit the tested physics.
 
 ### Task 3: Car control, model and camera
 
