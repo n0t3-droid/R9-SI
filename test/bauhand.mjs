@@ -1,5 +1,6 @@
 // W2 „Bauhand & ✨" (spec 2026-10-07-all-ages-workflow-design.md §4, §8) — the 🖐 Bauhand in a running game:
-// B opens the ring (≥ 6 slots on empty favourites: the starter set), key 1 holds the first (the strip says „Klick setzt"),
+// the ring (≥ 6 slots on empty favourites: the starter set; since v0.57 B and the 🖐 button on the ground open the
+// Vorschlag-Modus instead — test/vorschlag.mjs — and B on a thing its card), key 1 holds the first („Klick setzt"),
 // a click places it as one built plan (blocks change in the ghost box) and the toast says Z takes it back, Z takes it back
 // (nothing changed), the wheel turns it (the hotbar stays), Survival shows the card and no ring („Kreativ"), a sofa in view
 // gets its card and ✏️ opens the Crafter on it (#craft/m/vm_sofa…), standing on the spot: a red ghost and a click that
@@ -52,12 +53,12 @@ const g0 = await ground();
 console.log('  ground at y ' + g0);
 
 let A = null, before = null, placed = null;
-await section(1, 'B opens the ring: the starter set on empty favourites', async () => {
+await section(1, 'the ring: the starter set on empty favourites', async () => {
   await center();
-  await page.keyboard.press('b');
+  await ev(() => VR.Bauhand.toggle());   // (the ring itself: B and the 🖐 button on the ground show the Vorschlag row since v0.57)
   const open = await until(() => { const b = document.querySelector('#bauhand'); return b && b.classList.contains('on') ? { slots: [...b.querySelectorAll('.bh-slot[data-ding]')].map(s => ({ id: s.dataset.ding, name: s.title, star: !!s.querySelector('.bh-star') })), neu: !!b.querySelector('.bh-new'), x: !!b.querySelector('.bh-x'), state: VR.Bauhand.state } : null; }, null, 20);
   console.log('  ring', JSON.stringify(open));
-  check(!!open && open.state === 'open', 'B → #bauhand.on (state open)');
+  check(!!open && open.state === 'open', 'the ring → #bauhand.on (state open)');
   check(open && open.slots.length >= 6, '≥ 6 slots on empty favourites (' + (open ? open.slots.length : 0) + ')');
   check(open && /Bank/.test(open.slots.map(s => s.name).join(' ')) && open.slots.every(s => s.star), 'the starter set (Bank … Bungalow), each marked ☆');
   check(open && open.neu && open.x, '„✨ Neu…" at the top and ✕ to close');
@@ -66,7 +67,7 @@ await section(1, 'B opens the ring: the starter set on empty favourites', async 
 });
 
 await section(2, 'key 1 holds the first; the ghost on the ground ahead', async () => {
-  if (!(await safe(() => VR.Bauhand.state === 'open'))) { await center(); await page.keyboard.press('b'); await wait(500); }
+  if (!(await safe(() => VR.Bauhand.state === 'open'))) { await center(); await ev(() => VR.Bauhand.open()); await wait(500); }
   await page.keyboard.press('1');
   const h = await until(() => { const g = VR.game, H = g.bauhand && g.bauhand.holding; return H ? { ding: H.ding, name: H.name, rot: H.rot, strip: (document.querySelector('#bhStrip') || {}).textContent || '', on: document.querySelector('#bhStrip.on') !== null } : null; }, null, 15);
   console.log('  holding', JSON.stringify(h));
@@ -168,9 +169,9 @@ await section(7, 'B and Esc: put away; B does nothing in chat, on a screen, in a
   });
   check(!r.chat && !r.screen && !r.vehicle, 'B in chat, on a screen and in a vehicle does nothing (' + JSON.stringify(r) + ')');
   await center(); await page.keyboard.press('b');
-  check(!!(await until(() => VR.Bauhand.state === 'open', null, 8)), 'B opens it again');
+  check(!!(await until(() => (VR.Vorschlag && VR.Vorschlag.active && VR.Bauhand.state === 'holding') || VR.Bauhand.state === 'open', null, 8)), 'B opens it again (on the ground: the Vorschlag-Modus, the first suggestion in the hand)');
   await page.keyboard.press('b'); await wait(400);
-  check(await safe(() => VR.Bauhand.state === 'closed' && !document.querySelector('#bauhand.on')), 'B again closes it (one key, one dispatcher)');
+  check(await safe(() => VR.Bauhand.state === 'closed' && !document.querySelector('#bauhand.on') && !(VR.Vorschlag && VR.Vorschlag.active)), 'B again closes it (one key, one dispatcher)');
 });
 
 await section(8, 'a sofa in view: its card, ✏️ opens the Crafter on it', async () => {

@@ -174,7 +174,9 @@ await section(8, 'in the world: ✨ from the ring, a Hochhaus in three clicks, o
   await ev(() => { const g = VR.game, p = g.player; p.flying = false; if (VR.Hints) for (const k of ['move', 'fly', 'bauhand', 'bhring', 'bhundo', 'bhchange']) VR.Hints.done(k); });
   await page.mouse.move(640, 360);
   await page.keyboard.press('b');
-  check(!!(await until(() => VR.Bauhand.state === 'open', null, 10)), 'B opens the ring');
+  // (since v0.57 B on the ground shows the Vorschlag row — what fits there; 9 is its ★, the ring)
+  if (await until(() => (document.querySelector('#vorschlag.on .vs-mine') ? true : null), null, 10)) await page.keyboard.press('9');
+  check(!!(await until(() => VR.Bauhand.state === 'open', null, 10)), 'B, then 9 (★ in the row), opens the ring');
   await page.click('#bauhand .bh-new');
   check(!!(await until(() => !!document.querySelector('#wizard.on .wz-tile'), null, 10)), '✨ Neu… opens the wizard over the world');
   // the world does not walk while you choose

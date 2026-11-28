@@ -226,6 +226,13 @@ console.log('7 · the ring');
     check(r3.slots.every(s => s.id[0] === 'b'), 'a guest world: blocks only');
     // the plan a Ding becomes
     check(BH.kindOf('h:6') === 'house' && BH.kindOf('m:vm_bench') === 'model' && BH.kindOf('f:park:#1') === 'forge' && BH.kindOf('p:x') === 'piece' && BH.kindOf('b:stone') === 'block', 'kindOf: house · model · forge · piece · block');
+    // one press for the B key and the 🖐 button (v0.57): on a spot the Vorschlag row, again closes it, on a thing its card
+    const calls = [], VS0 = VR.Vorschlag, tg = BH.target, tog = BH.toggle;
+    VR.Vorschlag = { active: false, can: () => true, open: () => { calls.push('open'); VR.Vorschlag.active = true; return true; }, close: () => { calls.push('close'); VR.Vorschlag.active = false; } };
+    BH.target = () => ({ kind: 'block' }); BH.toggle = () => calls.push('toggle');
+    try { BH.press(); BH.press(); BH.target = () => ({ kind: 'model' }); BH.press(); } catch (e) { calls.push('✗ ' + e.message); }
+    check(calls.join(' ') === 'open close toggle', 'one press for B and 🖐: the row on a spot, closed again, the card on a thing (' + calls.join(' ') + ')');
+    BH.target = tg; BH.toggle = tog; VR.Vorschlag = VS0;
   }
 }
 

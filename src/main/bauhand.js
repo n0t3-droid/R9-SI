@@ -115,6 +115,19 @@
   const blocking = (s) => !!s && !!(R.T.flags[s] & F.SOLID) && !(R.T.flags[s] & F.REPLACE) && !(R.T.flags[s] & F.FLUID);
   BH.ghost = null;
   let ghostKey = '', ghostCheck = null;
+  // the ground under a rectangle (+ m blocks round it): '' all there, 'loading' coming, 'far' — a column the world does
+  // not load from where you stand (past the view distance) never comes, so the chip says to go closer
+  function groundState(w, x0, z0, x1, z1, m) {
+    let why = '';
+    const ctr = w.center, r = (w.renderDist | 0) + 1;
+    for (let cz = (z0 - m) >> 4; cz <= (z1 + m) >> 4; cz++) for (let cx = (x0 - m) >> 4; cx <= (x1 + m) >> 4; cx++) {
+      const c = w.col(cx, cz); if (c && c.ready) continue;
+      if (!c && ctr) { const dx = cx - ctr[0], dz = cz - ctr[1]; if (dx * dx + dz * dz > r * r) return 'far'; }
+      why = 'loading';
+    }
+    return why;
+  }
+  BH.groundState = groundState;
   function computeGhost(g, p) {
     const H = BH.holding; if (!H || H.kind === 'block') return null;
     const blue = g.gadgets && g.gadgets.blue; if (!blue) return null;
@@ -144,13 +157,13 @@
       const rect = (u0, v0, u1, v1) => { const a = ROT[r](u0, v0), b = ROT[r](u1, v1); return [ox + Math.min(a[0], b[0]), oz + Math.min(a[1], b[1]), ox + Math.max(a[0], b[0]), oz + Math.max(a[1], b[1])]; };
       const [x0, z0, x1, z1] = rect(0, 0, W - 1, Dd - 1);
       at = { bp, r, ox, oz, F: Fy, x0, z0, x1, z1, rect, ok: true, why: '' };
-      for (let cz = (z0 - 1) >> 4; cz <= (z1 + 1) >> 4 && at.ok; cz++) for (let cx = (x0 - 1) >> 4; cx <= (x1 + 1) >> 4; cx++) { const c = w.col(cx, cz); if (!c || !c.ready) { at.ok = false; at.why = 'loading'; break; } }
+      const gs = groundState(w, x0, z0, x1, z1, 1); if (gs) { at.ok = false; at.why = gs; }
       if (at.ok && (Fy + (bp.bottom || 0) < 1 || Fy + bp.top + 4 >= VR.MAXY)) { at.ok = false; at.why = 'high'; }
       const P = p.pos;
       if (at.ok && P[0] >= x0 - 0.3 && P[0] <= x1 + 1.3 && P[2] >= z0 - 0.3 && P[2] <= z1 + 1.3 && P[1] > Fy - 2 && P[1] < Fy + bp.top + 1) { at.ok = false; at.why = 'step'; }
     }
     // the reason in the Bauhand's words (Blueprints.locate says it in the blueprint's)
-    if (!at.ok && lotBased) { const T = (k) => (VR.I18N ? VR.I18N.t(k) : k); at.why = at.why === T('g.bp.loading') ? 'loading' : at.why === T('g.bp.tooHigh') ? 'high' : 'step'; }
+    if (!at.ok && lotBased) { const T = (k) => (VR.I18N ? VR.I18N.t(k) : k); at.why = at.why === T('g.bp.loading') ? (groundState(w, at.x0, at.z0, at.x1, at.z1, 3) || 'loading') : at.why === T('g.bp.tooHigh') ? 'high' : 'step'; }
     at.bp = bp; at.kind = H.kind;
     // blocks in the way (looked at once per spot and turn: a few thousand cells, not every frame)
     if (at.ok) {
@@ -430,7 +443,7 @@
     const ch = el('div', 'bh-chip'); ch.id = 'bhChip'; root.appendChild(ch);
     const to = el('div', 'bh-toast'); to.id = 'bhToast'; to.setAttribute('role', 'status'); root.appendChild(to);
     const btn = el('button', 'bh-btn'); btn.id = 'bhBtn'; btn.type = 'button'; btn.textContent = '🖐'; root.appendChild(btn);
-    btn.onclick = () => { BH.toggle(); };
+    btn.onclick = () => { BH.press(); };   // (the same as B: on touch screens the way in to the Vorschlag row)
     labels();
   }
   function labels() {
@@ -593,6 +606,7 @@
     step: tx('bh.why.step', null, 'Tritt einen Schritt zurück', 'Take a step back'),
     full: tx('bh.why.full', null, 'Kein Platz hier — such eine freie Stelle', 'No room here — find a free spot'),
     loading: tx('bh.why.loading', null, 'Boden lädt noch — gleich', 'The ground is still loading — a moment'),
+    far: tx('bh.why.far', null, 'Reicht über die Sichtweite — geh näher ran', 'Reaches past your view distance — move closer'),
     high: tx('bh.why.high', null, 'Zu hoch für die Welt', 'Too high for the world'),
     prep: tx('bh.why.prep', null, 'Wird vorbereitet …', 'Getting it ready …'),
   });
@@ -647,9 +661,18 @@
     if (ui.typing) return false;
     if (i.hit('KeyB')) {
       if (ui.screen || g.studioOpen || (g.gadgets && g.gadgets.controlling) || (VR.Wizard && VR.Wizard.isOpen && VR.Wizard.isOpen())) return false;   // (a menu, the Studio, a vehicle, the wizard: B does nothing)
-      BH.toggle(); return true;
+      BH.press(); return true;
     }
     return false;
+  };
+  // B and the 🖐 button: one press. v0.57 · Vorschlag-Modus: on a spot the row of what fits there, again plays on (the
+  // ring stays one ★ away); on a thing — furniture, something the hand or the Studio set — its card as before (✏️ edits
+  // what you look at); at the sky or outside Creative the ring or the card as before
+  BH.press = function () {
+    const VSm = VR.Vorschlag;
+    if (VSm && VSm.active) { VSm.close(); return; }
+    if (VSm && BH.state === 'closed' && VSm.can()) { const t = BH.target(); if ((!t || t.kind === 'block') && VSm.open()) return; }
+    BH.toggle();
   };
   // while holding, the keys act on the press itself, not on the next frame: a slow frame (a busy tab, a weak
   // graphics card) does not eat R or Esc. R turns, Z takes back, Enter places, Esc puts the hand away (the game does
@@ -668,9 +691,12 @@
     if (VR.Wizard && VR.Wizard.isOpen && VR.Wizard.isOpen()) return;
     if (VR.Legal && VR.Legal.isOpen && VR.Legal.isOpen()) return;
     if (c === 'Escape') { stop(); BH.putAway(); return; }
+    if (VR.Vorschlag && VR.Vorschlag.active && (c === 'KeyB' || k === 'b')) { stop(); VR.Vorschlag.close(); return; }   // (v0.57: B plays on, on the press — a slow frame does not eat it)
     if (k === 'z' || (c === 'KeyZ' && !/^[a-z]$/.test(k))) { stop(); BH.undo(); return; }
     if (k === 'r' || (c === 'KeyR' && !/^[a-z]$/.test(k))) { stop(); BH.rotate(1); return; }
     if (c === 'Enter' || c === 'NumpadEnter') { stop(); BH.place(); return; }
+    if (VR.Vorschlag && VR.Vorschlag.active && /^Digit[1-8]$/.test(c)) { stop(); VR.Vorschlag.pick(+c.slice(5) - 1); return; }   // (v0.57: the row's cards)
+    if (VR.Vorschlag && VR.Vorschlag.active && c === 'Digit9') { stop(); VR.Vorschlag.mine(); return; }   // (★ Meine, the ninth card: the ring — the mouse is the camera's while you play)
     if (/^Digit[1-9]$/.test(c)) BH.putAway(true);   // (not stopped: the hotbar takes the digit)
   }
   if (hasDoc) window.addEventListener('keydown', holdKey, true);
@@ -714,7 +740,8 @@
           BH.ghost = computeGhost(g, p); chip(BH.ghost);
           const lmb = input.dragLook ? input.clickAction(0) : input.mouse.clicked[0], rmb = input.dragLook ? input.clickAction(2) : input.mouse.clicked[2];
           if (lmb || rmb) BH.place();
-          if (BH.wheel) { BH.rotate(BH.wheel > 0 ? 1 : -1); BH.wheel = 0; }
+          if (BH.wheel) { if (VR.Vorschlag && VR.Vorschlag.active) VR.Vorschlag.step(BH.wheel > 0 ? 1 : -1); else BH.rotate(BH.wheel > 0 ? 1 : -1); BH.wheel = 0; }
+          if (VR.Vorschlag && VR.Vorschlag.active) VR.Vorschlag.tick(g);   // (v0.57: the row follows the place)
           return true;
         }
         return up.call(this, dt, input, p, hdef);

@@ -2,7 +2,7 @@
 // Horizontschatten im Spiel (VR.HzGame): die Abschnitte hinter Hügeln werden nicht gezeichnet. Der Kern ist
 // src/shared/hzcull.js (mit Beweistest), hier ist nur die Anbindung an Welt und Renderer.
 // Horizon culling in the game: the frame's live sections (renderer: `near`) lose the ones hidden behind solid ground
-// before the opaque, cutout, mini-voxel and depth passes draw them. The picture stays the same pixel for pixel; the
+// before the opaque, cutout, mini-voxel, depth and translucent passes draw them. The picture stays the same pixel for pixel; the
 // shadows, the mirror, the far cache, the mini-voxel residency and the far land's masks keep the whole list.
 //   Occluders come only from what is drawn as it is in the data: a column and its 8 neighbours shown (no fade, no grow),
 //     every section of the band meshed from its current blocks (a section still waiting for its new mesh, or fading in,

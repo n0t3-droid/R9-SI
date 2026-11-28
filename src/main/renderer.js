@@ -556,6 +556,13 @@
       if (this.prof.total !== undefined) this.gpuMs = this.prof.total;
     }
     gpuPass(name) { if (this.prof) this.prof.mark(name); }
+    // the sections of a list the horizon cull did not hide this frame (hzgame.js marks them with its token)
+    hzVisible(list) {
+      const H = VR.HzGame.hidTok, out = this._hzVis || (this._hzVis = []);
+      out.length = 0;
+      for (let i = 0; i < list.length; i++) { const s = list[i]; if (s.hzH !== H) out.push(s); }
+      return out;
+    }
     gpuTimerEnd() { const PS = VR.Pruefstand; if (PS && PS.gpuOn) { this.gpuPass('pruef'); PS.gpuBurn(this.gl, this); } if (this.prof) this.prof.end(); }   // (/prüfstand's GPU load inside the frame's timer)
 
     // ------------------------------------------------ section meshes
@@ -885,7 +892,7 @@
     // ------------------------------------------------ camera
     setupCamera(cam) {
       const aspect = this.W / this.H;
-      mat4.perspective(this.proj, cam.fov, aspect, 0.06, cam.far || 1200);
+      mat4.perspective(this.proj, cam.fov, aspect, Renderer.NEAR, cam.far || 1200);
       if (!this.projNJ) this.projNJ = mat4.create();
       this.projNJ.set(this.proj);     // before the sub-pixel jitter: the reflection must not wobble
       const v = this.view;
@@ -2274,7 +2281,8 @@
       if (!this.q.farCache && this.fc) this.fcDrop();
       const nearAll = fc ? fc.near : vis;
       // Horizontschatten (hzgame.js, src/shared/hzcull.js): the live sections hidden behind solid ground leave the opaque,
-      // cutout, mini-voxel and depth passes — the picture is the same; shadows, mirror, far cache and masks keep them all
+      // cutout, mini-voxel, depth and translucent passes — the picture is the same; shadows, mirror, far cache and masks
+      // keep them all
       const near = VR.HzGame && world && this.q.hzCull !== false ? VR.HzGame.frame(this, world, F.cam, nearAll, vis) : nearAll;
       // sky
       this.gpuPass('sky');
@@ -2381,7 +2389,11 @@
         this.shadowOffUni(p.u);
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.disable(gl.CULL_FACE);
-        this.drawSections(vis, 2, p, camPos, this.planes, true);
+        // (v0.57 · Horizontschatten for the translucent terrain too: a section hidden behind solid ground holds no visible
+        // water or glass either — the cull's targets are the sections' whole content, grown by PAD for the waves)
+        const visT = near !== nearAll && VR.HzGame ? this.hzVisible(vis) : vis;
+        this.stats.hzT = vis.length - visT.length;
+        this.drawSections(visT, 2, p, camPos, this.planes, true);
         gl.disable(gl.BLEND);
         gl.enable(gl.CULL_FACE);
       }
@@ -2481,6 +2493,60 @@
       this.reflW = rw; this.reflH = rh; this.reflHdr = this.hdr;
       return !!this.reflFB;
     }
+    // v0.57 · the screen rectangle (NDC [x0, y0, x1, y1]) where translucent surfaces may read the mirror, or null when it
+    // is (nearly) the whole screen or a section reaches behind the eye. The water's lookup is the pixel's own place
+    // shifted by n.xz · (0.22, 0.4) (shaders.js, the trans pass); n is the wave normal: |g| ≤ ak · Σ Aᵢkᵢ, its upward part
+    // ≥ 1 − ak · Σ qᵢ (water_wave.js), ak ≤ the storm factor, and the rain's rings add at most the rain to |n.xz|. Plus the
+    // edge-aware read's 2 × 2 texels and the sub-pixel jitter: a few pixels.
+    mirrorRect(vis, camPos, E) {
+      const WW = VR.WaterWave, M4 = VR.mat4, M = this.mrM || (this.mrM = M4.create());
+      M4.mul(M, this.projNJ, this.view);
+      let x0 = 1, y0 = 1, x1 = -1, y1 = -1, any = false;
+      const P = (VR.HzCull && VR.HzCull.PAD) || 1.25, S = 16 + 2 * P;   // (the boxes grown as the horizon cull grows them: the waves move the surface past its blocks)
+      // (a box reaching behind the eye is cut at the near plane: what lies nearer is never drawn — the corners in front
+      // and the points where the box's edges cross the plane bound what can show)
+      const NEAR = Renderer.NEAR, cx = this.mrX || (this.mrX = new Float64Array(8)), cy = this.mrY || (this.mrY = new Float64Array(8)), cw = this.mrW || (this.mrW = new Float64Array(8));
+      const add = (X, Y, W) => { const nx = X / W, ny = Y / W; if (nx < x0) x0 = nx; if (nx > x1) x1 = nx; if (ny < y0) y0 = ny; if (ny > y1) y1 = ny; any = true; };
+      for (const s of vis) {
+        if (!s.mesh[2]) continue;
+        const bx = s.ox - P - camPos[0], by = s.oy - P - camPos[1], bz = s.oz - P - camPos[2];
+        let front = 0;
+        for (let c = 0; c < 8; c++) {
+          const x = bx + (c & 1 ? S : 0), y = by + (c & 2 ? S : 0), z = bz + (c & 4 ? S : 0);
+          cx[c] = M[0] * x + M[4] * y + M[8] * z + M[12]; cy[c] = M[1] * x + M[5] * y + M[9] * z + M[13]; cw[c] = M[3] * x + M[7] * y + M[11] * z + M[15];
+          if (cw[c] >= NEAR) front++;
+        }
+        if (!front) continue;
+        for (let c = 0; c < 8; c++) if (cw[c] >= NEAR) add(cx[c], cy[c], cw[c]);
+        if (front < 8) {
+          for (let c = 0; c < 8; c++) for (let b = 1; b < 8; b <<= 1) {
+            if (c & b) continue;
+            const d = c | b; if ((cw[c] >= NEAR) === (cw[d] >= NEAR)) continue;
+            const t = (NEAR - cw[c]) / (cw[d] - cw[c]);
+            add(cx[c] + (cx[d] - cx[c]) * t, cy[c] + (cy[d] - cy[c]) * t, NEAR);
+          }
+        }
+      }
+      if (!any) { this.stats.reflWhy = 'none'; return [0, 0, 0, 0]; }
+      let sA = 0, sQ = 0; for (const o of WW.OCT) { sA += o.amp * (Math.PI * 2 / o.lam); sQ += o.sharp * WW.QK; }
+      const ak = WW.stormK(E.wind), up = Math.max(0.05, 1 - ak * sQ), rain = (this.q.water | 0) > 0 ? Math.max(0, E.rain || 0) : 0;
+      const n = Math.min(1, (ak * sA + rain) / up);
+      const px = 8 / Math.max(1, this.w), py = 8 / Math.max(1, this.h);   // (4 px each way: the 2 × 2 read, the jitter)
+      x0 = Math.max(-1, x0 - 0.44 * n - px); x1 = Math.min(1, x1 + 0.44 * n + px);
+      y0 = Math.max(-1, y0 - 0.8 * n - py); y1 = Math.min(1, y1 + 0.8 * n + py);
+      if ((x1 - x0) * (y1 - y0) > 3.6) { this.stats.reflWhy = 'big'; return null; }   // (90 % of the screen or more: nothing to gain)
+      this.stats.reflWhy = 'rect';
+      return [x0, y0, x1, y1];
+    }
+    // the four side planes of a frustum narrowed to the NDC rectangle r (planes as VR.mat4.frustum keeps them)
+    narrowPlanes(p, m, r) {
+      const set = (i, a, b, c, d) => { const l = Math.hypot(a, b, c) || 1; p[i * 4] = a / l; p[i * 4 + 1] = b / l; p[i * 4 + 2] = c / l; p[i * 4 + 3] = d / l; };
+      set(0, m[0] - r[0] * m[3], m[4] - r[0] * m[7], m[8] - r[0] * m[11], m[12] - r[0] * m[15]);
+      set(1, r[2] * m[3] - m[0], r[2] * m[7] - m[4], r[2] * m[11] - m[8], r[2] * m[15] - m[12]);
+      set(2, m[1] - r[1] * m[3], m[5] - r[1] * m[7], m[9] - r[1] * m[11], m[13] - r[1] * m[15]);
+      set(3, r[3] * m[3] - m[1], r[3] * m[7] - m[5], r[3] * m[11] - m[9], r[3] * m[15] - m[13]);
+      return p;
+    }
     // the mirrored pass: the sky (its directions mirrored, see u_skyOff), the opaque and cut-out sections above the
     // water within reach, and the horizon on tier 2. Lengyel's oblique near plane clips what lies under the water.
     reflectPass(F, E, world, vis, camPos) {
@@ -2497,6 +2563,12 @@
       M4.mul(this.viewProjR, this.projR, this.tmpM);
       M4.frustum(this.planesR, this.viewProjR);
       M4.invert(this.invViewProjR, this.viewProjR);
+      // v0.57 · the mirror only where the water can read it: the screen rectangle of the translucent sections (water,
+      // glass) grown by the most the waves can shift a lookup — the mirror's frustum narrowed to it, the rest scissored
+      this.stats.reflWhy = 'off';
+      const rect = Renderer.MIRROR_RECT && !(this.q.reflEvery > 1) ? this.mirrorRect(vis, camPos, E) : null;
+      if (rect) this.narrowPlanes(this.planesR, this.viewProjR, rect);
+      this.stats.reflRect = rect ? (rect[2] - rect[0]) * (rect[3] - rect[1]) / 4 : 1;
       // the sections that can show in the mirror: their top is above the water and they are within reach
       const reach = this.q.water >= 2 && !this.q.reflLite ? 160 : 96, reach2 = reach * reach, list = this.reflList || (this.reflList = []);   // (F9: the far ones are the horizon's)
       list.length = 0;
@@ -2509,6 +2581,11 @@
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.reflFB);
       gl.viewport(0, 0, this.reflW, this.reflH);
+      if (rect) {
+        const x0 = Math.max(0, Math.floor((rect[0] + 1) * 0.5 * this.reflW)), x1 = Math.min(this.reflW, Math.ceil((rect[2] + 1) * 0.5 * this.reflW));
+        const y0 = Math.max(0, Math.floor((rect[1] + 1) * 0.5 * this.reflH)), y1 = Math.min(this.reflH, Math.ceil((rect[3] + 1) * 0.5 * this.reflH));
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
+      }
       gl.clearColor(E.fogColor[0], E.fogColor[1], E.fogColor[2], 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE);
@@ -2556,6 +2633,7 @@
       if (this.q.water >= 2 && F.horizon) F.horizon.draw(this, E);
       this.viewProj = savedVP; this.planes = savedPlanes;
       gl.frontFace(gl.CCW);
+      if (rect) gl.disable(gl.SCISSOR_TEST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.sceneFB);
       gl.viewport(0, 0, this.w, this.h);
       this.reflOn = true;
@@ -2874,5 +2952,8 @@
     for (let k = 0, i = 0, v = 0; k < nq; k++, i += 6, v += 4) { a[i] = v; a[i + 1] = v + 1; a[i + 2] = v + 2; a[i + 3] = v; a[i + 4] = v + 2; a[i + 5] = v + 3; }
     return a;
   };
+  // v0.57 · the water's mirror drawn only where the water can read it (mirrorRect); false draws the whole frame as before
+  Renderer.MIRROR_RECT = true;
+  Renderer.NEAR = 0.06;   // (the projection's near distance: mat4.perspective in setupCamera)
   VR.Renderer = Renderer;
 })(VR);

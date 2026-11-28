@@ -1,6 +1,7 @@
 // Horizontschatten in the real game (a headless browser, SwiftShader): from a valley, a walker's spot and the town of
 // the owner's world (seed 3616214791, Fliederfeld), the picture with the culling is the picture without it — pixel for
-// pixel (beyond the frames' own noise: the same frame drawn twice) — while fewer sections and triangles are drawn.
+// pixel (beyond the frames' own noise: the same frame drawn twice) — while fewer sections and triangles are drawn
+// (v0.57: the translucent pass, water and glass, skips the hidden sections too; with the culling off it draws them all).
 // Very Low (potato; PRESETS=potato,balanced adds Balanced). The world is frozen as in the golden shots (clock, weather, animals, people, craft).
 //   nohup bash test/wt_run.sh hzcull.mjs 1500 > .tmp_tests/hzcull.log 2>&1 &
 import { chromium } from '/home/dev/.npm-global/lib/node_modules/playwright/index.mjs';
@@ -55,7 +56,7 @@ const grab = (hz) => ev((hz) => {
     window.__norender = false;
     let tris = 0, hid = 0, of = 0;
     for (let i = 0; i < 10; i++) { g.last = performance.now() - 33; r.stats.tris = 0; g.loop(performance.now()); tris = r.stats.tris; hid = VR.HzGame.stats.hidden; of = VR.HzGame.stats.of; if (P) { P.n = 0; P.count = 0; } }
-    return { png: r.gl.canvas.toDataURL('image/png'), tris, hid: hz ? hid : 0, of, off: VR.HzGame.stats.off, occ: VR.HzGame.stats.occ, ms: VR.HzGame.stats.ms, delta: VR.HzGame.stats.delta };
+    return { png: r.gl.canvas.toDataURL('image/png'), tris, hid: hz ? hid : 0, of, off: VR.HzGame.stats.off, occ: VR.HzGame.stats.occ, ms: VR.HzGame.stats.ms, delta: VR.HzGame.stats.delta, hzT: r.stats.hzT | 0 };
   } finally { window.__norender = true; r.q.hzCull = true; if (E) { E.draw = keep[0]; if (keep[1]) E.drawTranslucent = keep[1]; } if (V) V.draw = keep[2]; if (P) P.spawn = spawn0; for (const m of mov) m[0].draw = m[1]; }
 }, hz);
 const raw = async (b64) => (await sharp(Buffer.from(b64.split(',')[1], 'base64')).removeAlpha().raw().toBuffer({ resolveWithObject: true }));
@@ -97,7 +98,7 @@ if (started) {
       fs.writeFileSync(OUT + `hz_${pr[0]}_${name}_on.png`, Buffer.from(a.png.split(',')[1], 'base64'));
       fs.writeFileSync(OUT + `hz_${pr[0]}_${name}_off.png`, Buffer.from(b.png.split(',')[1], 'base64'));
       const saved = b.tris ? 1 - a.tris / b.tris : 0;
-      console.log(`  · ${pr[0]} ${name}: settled ${!!(s && s.ok)}; ${a.hid}/${a.of} sections hidden${a.off ? ' (off: ' + a.off + ')' : ''}, ${a.occ} occluders, δ ${a.delta && a.delta.toFixed(2)}, cull ${a.ms && a.ms.toFixed(2)} ms; triangles ${b.tris} → ${a.tris} (−${(saved * 100).toFixed(1)} %); pixels differing: on/off ${d.n} (big ${d.big}), on/on ${noise.n} (big ${noise.big})`);
+      console.log(`  · ${pr[0]} ${name}: settled ${!!(s && s.ok)}; ${a.hid}/${a.of} sections hidden${a.off ? ' (off: ' + a.off + ')' : ''} (translucent pass −${a.hzT}), ${a.occ} occluders, δ ${a.delta && a.delta.toFixed(2)}, cull ${a.ms && a.ms.toFixed(2)} ms; triangles ${b.tris} → ${a.tris} (−${(saved * 100).toFixed(1)} %); pixels differing: on/off ${d.n} (big ${d.big}), on/on ${noise.n} (big ${noise.big})`);
       check(d.big <= noise.big + 2 && d.n <= noise.n + Math.max(20, noise.n * 0.5), `${pr[0]} ${name}: the same picture with and without (beyond the frames' own noise)`, `${d.n}/${d.big} vs ${noise.n}/${noise.big}`);
       if (name !== 'town') check(a.tris <= b.tris, `${pr[0]} ${name}: never more triangles`);
       views.find((v) => v[0] === name).saved = (views.find((v) => v[0] === name).saved || []).concat([saved]);

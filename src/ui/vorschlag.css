@@ -1,0 +1,20 @@
+/* 💡 Vorschlag-Modus (v0.57): the row of things that fit the place, above the hotbar — the world stays in view */
+#vorschlag { position: absolute; left: 50%; bottom: 80px; transform: translateX(-50%); display: none; flex-direction: column; align-items: center; gap: 6px; z-index: 26; pointer-events: auto; color: var(--st-ink); font: 600 var(--st-fs) var(--st-font); max-width: min(98vw, 980px); }
+#vorschlag.on { display: flex; animation: vsUp .22s ease-out; }
+@keyframes vsUp { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+#vorschlag .vs-head { display: flex; gap: 10px; align-items: center; padding: 3px 12px; border-radius: 12px; background: rgba(5, 8, 18, 0.62); font: 700 calc(var(--st-fs) * 0.95) var(--st-font); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+#vorschlag .vs-page { color: var(--st-mute); font-weight: 600; }
+#vorschlag .vs-row { display: flex; gap: 8px; padding: 8px; border-radius: 20px; background: rgba(5, 8, 18, 0.55); border: 1px solid var(--st-line); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45); overflow-x: auto; max-width: 100%; }
+#vorschlag .vs-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px; width: 92px; min-width: 92px; height: 100px; padding: 6px 4px 5px; border-radius: 16px; border: 2px solid transparent; background: rgba(255, 255, 255, 0.06); color: var(--st-ink); cursor: pointer; transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+#vorschlag .vs-card .bh-pic { width: 64px; height: 64px; }
+#vorschlag .vs-card:hover { background: rgba(58, 240, 255, 0.1); }
+#vorschlag .vs-card.sel { border-color: var(--st-acc); background: rgba(58, 240, 255, 0.16); transform: translateY(-4px); box-shadow: 0 0 0 3px var(--st-acc-dim), 0 0 24px rgba(58, 240, 255, 0.35); }
+#vorschlag .vs-name { max-width: 86px; font: 600 12px var(--st-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#vorschlag .vs-key { position: absolute; left: 7px; top: 4px; font: 700 11px var(--st-font); color: var(--st-mute); }
+#vorschlag .vs-mine .bh-pic { font-size: 30px; color: #ffd27a; }
+#vorschlag .vs-hint { padding: 3px 12px; border-radius: 10px; background: rgba(5, 8, 18, 0.5); color: var(--st-mute); font: 600 12px var(--st-font); white-space: nowrap; }
+/* the Bauhand's own strip says the same while the row is up */
+body.vs-on #bhStrip { display: none !important; }
+/* its toast („gebaut") above everything while the row is up: at the top, under the compass line, not over the cards */
+body.vs-on #bhToast.bh-toast { top: 64px; bottom: auto; }
+@media (max-width: 720px) { #vorschlag .vs-card { width: 76px; min-width: 76px; height: 88px; } #vorschlag .vs-card .bh-pic { width: 52px; height: 52px; } #vorschlag .vs-hint { display: none; } }
