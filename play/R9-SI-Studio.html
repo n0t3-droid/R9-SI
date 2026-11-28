@@ -1051,6 +1051,27 @@ html:not(.pro) #zenpanel .field { display: none; }
 @media (max-width: 700px) { #bauhand .bh-slot { width: 66px; height: 66px; margin: -33px 0 0 -33px; border-radius: 18px; } #bauhand .bh-slot .bh-pic { width: 50px; height: 50px; } .bh-strip .bh-pictos { display: none; } }
 @media (prefers-reduced-motion: reduce) { #bauhand.on, #bauhand.on .bh-slot, #bauhand .bh-card, .bh-strip.on, .bh-toast.on, .bh-chip.shake, .bh-btn.pulse { animation: none; } #bauhand .bh-slot { transition: none; } }
 
+/* 💡 Vorschlag-Modus (v0.57): the row of things that fit the place, above the hotbar — the world stays in view */
+#vorschlag { position: absolute; left: 50%; bottom: 80px; transform: translateX(-50%); display: none; flex-direction: column; align-items: center; gap: 6px; z-index: 26; pointer-events: auto; color: var(--st-ink); font: 600 var(--st-fs) var(--st-font); max-width: min(98vw, 980px); }
+#vorschlag.on { display: flex; animation: vsUp .22s ease-out; }
+@keyframes vsUp { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+#vorschlag .vs-head { display: flex; gap: 10px; align-items: center; padding: 3px 12px; border-radius: 12px; background: rgba(5, 8, 18, 0.62); font: 700 calc(var(--st-fs) * 0.95) var(--st-font); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+#vorschlag .vs-page { color: var(--st-mute); font-weight: 600; }
+#vorschlag .vs-row { display: flex; gap: 8px; padding: 8px; border-radius: 20px; background: rgba(5, 8, 18, 0.55); border: 1px solid var(--st-line); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45); overflow-x: auto; max-width: 100%; }
+#vorschlag .vs-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px; width: 92px; min-width: 92px; height: 100px; padding: 6px 4px 5px; border-radius: 16px; border: 2px solid transparent; background: rgba(255, 255, 255, 0.06); color: var(--st-ink); cursor: pointer; transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+#vorschlag .vs-card .bh-pic { width: 64px; height: 64px; }
+#vorschlag .vs-card:hover { background: rgba(58, 240, 255, 0.1); }
+#vorschlag .vs-card.sel { border-color: var(--st-acc); background: rgba(58, 240, 255, 0.16); transform: translateY(-4px); box-shadow: 0 0 0 3px var(--st-acc-dim), 0 0 24px rgba(58, 240, 255, 0.35); }
+#vorschlag .vs-name { max-width: 86px; font: 600 12px var(--st-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#vorschlag .vs-key { position: absolute; left: 7px; top: 4px; font: 700 11px var(--st-font); color: var(--st-mute); }
+#vorschlag .vs-mine .bh-pic { font-size: 30px; color: #ffd27a; }
+#vorschlag .vs-hint { padding: 3px 12px; border-radius: 10px; background: rgba(5, 8, 18, 0.5); color: var(--st-mute); font: 600 12px var(--st-font); white-space: nowrap; }
+/* the Bauhand's own strip says the same while the row is up */
+body.vs-on #bhStrip { display: none !important; }
+/* its toast („gebaut") above everything while the row is up: at the top, under the compass line, not over the cards */
+body.vs-on #bhToast.bh-toast { top: 64px; bottom: auto; }
+@media (max-width: 720px) { #vorschlag .vs-card { width: 76px; min-width: 76px; height: 88px; } #vorschlag .vs-card .bh-pic { width: 52px; height: 52px; } #vorschlag .vs-hint { display: none; } }
+
 /* ============================================================================
    W2 · ✨ Erschaffen — the three-step wizard (Was? › Wie? › Wohin?), the same in the game and the R9 Studio. Big
    picture tiles, six big variant pictures, three big ways into the world; the one accent colour of start.css; quick,
@@ -73324,6 +73345,17 @@ VR.I18N.add('en',{
 'live.mat.matte':'Matte',
 'live.mat.gloss':'Gloss',
 
+
+'vs.ctx.indoor':'🛋 Indoors',
+'vs.ctx.water':'💧 On the water',
+'vs.ctx.shore':'🌊 By the water',
+'vs.ctx.hill':'⛰ On the hill',
+'vs.ctx.town':'🏘 In town',
+'vs.ctx.slope':'⛰ On the slope',
+'vs.ctx.open':'🌿 Open land',
+'vs.page':'Page {n}',
+'vs.mine':'Mine',
+'vs.hint':'Click builds · wheel: next · 1–8 pick · 9 mine · R turns · Z undo · B play on',
 'bh.toast.building':'{n} is being built …',
 'bh.why.full':'No room here — find a free spot',
 'bh.toast.full':'⚠ Built, but not kept — browser storage full',
@@ -73364,6 +73396,7 @@ VR.I18N.add('en',{
 'bh.why.ground':'Point at the ground',
 'bh.why.step':'Take a step back',
 'bh.why.loading':'The ground is still loading — a moment',
+'bh.why.far':'Reaches past your view distance — move closer',
 'bh.why.high':'Too high for the world',
 'bh.hint.b':'B = 🖐 build hand — put something into your world',
 'bh.hint.ring':'Tap a picture, then the ground',
@@ -78457,6 +78490,17 @@ VR.I18N.add('de',{
 'live.mat.matte':'Matt',
 'live.mat.gloss':'Glanz',
 
+
+'vs.ctx.indoor':'🛋 Drinnen',
+'vs.ctx.water':'💧 Auf dem Wasser',
+'vs.ctx.shore':'🌊 Am Wasser',
+'vs.ctx.hill':'⛰ Auf dem Hügel',
+'vs.ctx.town':'🏘 Im Ort',
+'vs.ctx.slope':'⛰ Am Hang',
+'vs.ctx.open':'🌿 Freies Land',
+'vs.page':'Seite {n}',
+'vs.mine':'Meine',
+'vs.hint':'Klick baut · Rad: nächster · 1–8 wählen · 9 Meine · R dreht · Z zurück · B weiterspielen',
 'bh.toast.building':'{n} entsteht …',
 'bh.why.full':'Kein Platz hier — such eine freie Stelle',
 'bh.toast.full':'⚠ Gebaut, aber nicht gemerkt — Browser-Speicher voll',
@@ -78497,6 +78541,7 @@ VR.I18N.add('de',{
 'bh.why.ground':'Zeig auf den Boden',
 'bh.why.step':'Tritt einen Schritt zurück',
 'bh.why.loading':'Boden lädt noch — gleich',
+'bh.why.far':'Reicht über die Sichtweite — geh näher ran',
 'bh.why.high':'Zu hoch für die Welt',
 'bh.hint.b':'B = 🖐 Bauhand — setz etwas in deine Welt',
 'bh.hint.ring':'Tipp auf ein Bild, dann auf den Boden',
