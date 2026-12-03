@@ -704,6 +704,14 @@
     // vgen 22: the street furniture (street trees, palms, lamps, bus stops) waits until every road's band is claimed, so
     // none stands in another road (a later road paved round a lamp or a palm of an earlier one — the lab's road detector)
     const DEFER = g.vgen >= 22, streetJobs = [];
+    // vgen 23 (docs/craft/welten.md): the streets fit the ground — a road crosses water only where land comes again within
+    // 16 steps (a stone causeway at the waterline), else it ends at the shore instead of running on as a dry trench through
+    // the water (the sea stood beside it as a wall); it never climbs more than a block a step, and it ends where it would
+    // need more than 3 blocks of fill or 2 of cut (the cut clears only the two cells over the road) or the ground jumps (a
+    // cliff, a sky isle's rock that the surface reads)
+    const T23 = g.vgen >= VR.GEN.TOWN23_VGEN;
+    // (the ground a vgen-23 road is laid on: over water the waterline + 1 — a short crossing is a causeway, see below)
+    const eg = (x, z) => { const gy = ground(x, z); return gy <= SEA + 1 ? SEA + 1 : gy; };
     const street = (job) => { if (DEFER) streetJobs.push(job); else job(); };
     for (let r = 0; r < nR; r++) {
       yield;
@@ -711,7 +719,7 @@
       if (AXIS) ang = a0 + r * Math.PI * 2 / nR;   // (the draw above is kept: the plan's other draws stay in step)
       const L = HOME ? (r === 0 ? 140 : 70 + rng.int(24)) : S.modern ? RAD - 6 : V2 ? Math.round((54 + rng.int(20)) * (AIRY ? 1.3 : 1)) : 30 + rng.int(20);
       const pts = [];
-      let x = cx + Math.cos(ang) * (PR + 1), z = cz + Math.sin(ang) * (PR + 1);
+      let x = cx + Math.cos(ang) * (PR + 1), z = cz + Math.sin(ang) * (PR + 1), wetRun = 0;
       let curve = HOME && r === 0 ? 0 : (rng.next() - 0.5) * (HOME ? 0.05 : 0.03);
       if (AXIS) { curve = 0; if (mansionLot && Math.sin(ang) < -0.7) continue; }   // (straight; none toward the hall)
       for (let t = 0; t < L; t++) {
@@ -720,13 +728,30 @@
         const ix = Math.round(x), iz = Math.round(z);
         const o0 = oi(ix, iz);
         if (o0 < 0 || Math.hypot(ix - cx, iz - cz) > RAD - 4 || occ[o0] === 7) break;
+        if (T23) {
+          if (ground(ix, iz) <= SEA + 1) {
+            if (!wetRun) {   // (the first step into water: is there land within 16 steps along the way?)
+              let land = false, xx = x, zz = z, aa = ang;
+              for (let q = 1; q <= 16 && !land; q++) { aa += curve; xx += Math.cos(aa); zz += Math.sin(aa); const jx = Math.round(xx), jz = Math.round(zz), oq = oi(jx, jz); if (oq < 0 || Math.hypot(jx - cx, jz - cz) > RAD - 4 || occ[oq] === 7) break; if (ground(jx, jz) > SEA + 1) land = true; }
+              if (!land) break;
+            }
+            wetRun++;
+          } else wetRun = 0;
+          if (pts.length && Math.abs(eg(ix, iz) - eg(pts[pts.length - 1][0], pts[pts.length - 1][1])) > 3) break;
+        }
         pts.push([ix, iz, ang, x, z]);   // (v0.56.5: the float centre too — the finishing pass draws the band by distance to it)
       }
       // smoothed heights along the road (terraced lanes)
-      const hs = pts.map(p => ground(p[0], p[1]));
+      const hs = pts.map(p => (T23 ? eg(p[0], p[1]) : ground(p[0], p[1])));
       const sm = hs.map((h, k) => { let s2 = 0, n2 = 0; for (let q = -3; q <= 3; q++) { const hh2 = hs[k + q]; if (hh2 !== undefined) { s2 += hh2; n2++; } } return Math.round(s2 / n2); });
       // ease into the plaza height
       for (let k = 0; k < Math.min(6, sm.length); k++) sm[k] = Math.round(py + (sm[k] - py) * (k / 6));
+      if (T23) {
+        for (let k = 1; k < sm.length; k++) sm[k] = Math.max(sm[k - 1] - 1, Math.min(sm[k - 1] + 1, sm[k]));
+        let end = sm.length;
+        for (let k = 6; k < sm.length; k++) { const dv = sm[k] - hs[k]; if (dv > 3 || dv < -2) { end = k; break; } }
+        if (end < pts.length) { pts.length = end; hs.length = end; sm.length = end; }
+      }
       const road = { pts: [], ang: pts.length ? pts[0][2] : ang };
       const zk = [];   // (v0.56.5: where this road's zebra crossings are, by point)
       let lastC = null;
@@ -802,6 +827,12 @@
         const hs = pts.map((p, k) => pin[k] !== undefined ? pin[k] : ground(p[0], p[1]));
         const sm = hs.map((h, k) => { if (pin[k] !== undefined) return pin[k]; let s2 = 0, n2 = 0; for (let q = -3; q <= 3; q++) { const hh2 = hs[k + q]; if (hh2 !== undefined) { s2 += hh2; n2++; } } return Math.round(s2 / n2); });
         for (let it = 0; it < 3; it++) { for (let k = 1; k < sm.length; k++) if (pin[k] === undefined) sm[k] = Math.max(sm[k - 1] - 1, Math.min(sm[k - 1] + 1, sm[k])); for (let k = sm.length - 2; k >= 0; k--) if (pin[k] === undefined) sm[k] = Math.max(sm[k + 1] - 1, Math.min(sm[k + 1] + 1, sm[k])); }
+        if (T23) {   // (vgen 23: the ring keeps to the ground as the streets do — it ends where it would need more than 3 blocks of fill or 2 of cut)
+          let end = sm.length;
+          for (let k = 0; k < sm.length; k++) { const dv = sm[k] - ground(pts[k][0], pts[k][1]); if (pin[k] === undefined && (dv > 3 || dv < -2)) { end = k; break; } }
+          if (end < pts.length) { pts.length = end; sm.length = end; }
+          if (pts.length < 12) continue;
+        }
         const road = { pts: [], ang: pts[0][2], ring: true }, zk = [];
         for (let k = 0; k < pts.length; k++) {
           const [px, pz, pa] = pts[k], ry = sm[k], nx = -Math.sin(pa), nz = Math.cos(pa);
@@ -901,7 +932,7 @@
     for (const [x, z, y, walk] of roadCells) {
       if ((++steps & 255) === 0) yield;
       const gy = ground(x, z);
-      if (gy < y) fill(x, z, gy + 1, y - 1, st(site.style === 'desert' ? 'sandstone' : 'dirt'));
+      if (gy < y) fill(x, z, gy + 1, y - 1, st(T23 && gy <= SEA ? 'stone_bricks' : site.style === 'desert' ? 'sandstone' : 'dirt'));   // (vgen 23: over water a causeway of stone, not a dam of earth)
       fill(x, z, y + 1, Math.max(y + 4, gy + 2), AIR);
       if (walk && walkS) { put(x, y, z, walkS); continue; }
       if (zebra.has(x + ',' + z)) { put(x, y, z, st('asphalt_zebra', { axis: zebra.get(x + ',' + z) })); continue; }
@@ -943,6 +974,9 @@
         if (inner && (u === 0 || u === w - 1 || v === 0 || v === d - 1 || (u === du && v === d >> 1))) { const y = ground(x, z); if (y <= SEA) return null; mn = Math.min(mn, y); mx = Math.max(mx, y); }
       }
       if (mx - mn > (kind === 'base' || (S.modern && (kind === 'hall' || kind === 'factory' || kind === 'school')) ? 9 : (S.modern && (kind === 'home' || kind === 'lot')) ? 8 : V2 ? 6 : 5)) return VG.fail('steep');
+      // (vgen 23: a house's plinth stays a plinth — its floor at most 7 blocks over the lowest ground under its walls (8 for
+      // a hall, a factory or a school), whether the slope or a road that runs higher than the ground lifts it)
+      if (T23 && Math.max(mx, road.pts[k][1] - 1) + 1 - mn > (kind === 'base' || kind === 'hall' || kind === 'factory' || kind === 'school' ? 8 : 7)) return VG.fail('steep');
       for (let u = -MU; u < w + MU; u++) for (let v = -MV; v < d + MU; v++) {
         const q = ROT[r](u, v), o = oi(ox + q[0], oz + q[1]);
         const inner = u >= 0 && u < w && v >= 0 && v < d;
