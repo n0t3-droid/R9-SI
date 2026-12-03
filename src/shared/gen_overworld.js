@@ -24,6 +24,17 @@
     return (g000 * (1 - fx) + g100 * fx) * (1 - fz) + (g010 * (1 - fx) + g110 * fx) * fz;
   }
   const BASE = [[-1, 22], [-0.6, 26], [-0.4, 38], [-0.24, 50], [-0.15, 58], [-0.09, 62], [-0.04, 65], [0.1, 68], [0.3, 74], [0.55, 84], [1, 96]];
+  // vgen 23's aquifer (aquiferCells, aquiferAt): wet cells per thousand — about the water the caves held before; and a
+  // voxel's twelve candidate cells by where it sits (local z ≥ 5, local x ≥ 5, the lowest of its three cell layers,
+  // (y + 1) / 12 − 1) as indices into the 3 × 5 × 3 cells round its chunk
+  const AQ_WET = 300;
+  const AQ_CAND = [];
+  for (let kz = 0; kz < 2; kz++) for (let kx = 0; kx < 2; kx++) for (let jr = 0; jr < 3; jr++) {
+    const c = new Int32Array(12); let t = 0;
+    for (let k = 0; k < 2; k++) for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) c[t++] = ((kz + k) * 5 + jr + j) * 3 + kx + i;
+    AQ_CAND.push(c);
+  }
+  const AQ_D = new Int32Array(12);
 
   // trees per 16 x 16 chunk by biome key (features)
   const TREE_DENS = {
@@ -304,9 +315,11 @@
           } else if (y <= SEA) blocks[i] = S.water;
         }
       }
-      // caves
-      this.carveCaves(blocks, cx, cz, H, climate, biome);
-      this.carveRavines(blocks, cx, cz, H);
+      // caves (vgen 23: the carvers only mark the voxels they open, and aquifer() decides what fills each of them)
+      const open = this.vgen >= GEN.AQUA_VGEN ? this.openMask() : null;
+      this.carveCaves(blocks, cx, cz, H, climate, biome, open);
+      this.carveRavines(blocks, cx, cz, H, open);
+      if (open) this.aquifer(blocks, cx, cz, open);
       // surface
       const topY = new Uint8Array(256);
       this.surface(blocks, cx, cz, H, climate, biome, topY);
@@ -319,6 +332,7 @@
       const chests = [];
       const w = new GEN.ColumnWriter(cx, cz, blocks);
       w.v13 = GEN.treeFix(this); w.t18 = GEN.trees2(this);   // (f-arrival, vgen 13: the trees' tops on their crowns — gen_common.js)
+      w.v23 = this.vgen >= GEN.AQUA_VGEN;   // (vgen 23: the structures hold the aquifer's water back — STRUCT.dungeon)
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) this.features(w, cx + dx, cz + dz, chests);
       // vegetation (own column)
       this.vegetation(blocks, cx, cz, biome, climate, rng);
@@ -331,7 +345,8 @@
       return out;
     }
 
-    carveCaves(blocks, cx, cz, H, climate, biome) {
+    // open (vgen ≥ 23): a mask of the chunk's voxels; the cave is marked there and its blocks are left as they are
+    carveCaves(blocks, cx, cz, H, climate, biome, open) {
       const S = GEN.S();
       const x0 = cx * 16, z0 = cz * 16;
       // sample grid 5x5 x (maxY/4)
@@ -371,6 +386,7 @@
             spag = r < width;
           }
           if (cheese || spag) {
+            if (open) { open[bi] = 1; continue; }
             if (y < 11) blocks[bi] = S.lava;
             else if (y < 40 && cheese) {
               // aquifer: regional water level
@@ -383,7 +399,7 @@
         }
       }
     }
-    carveRavines(blocks, cx, cz, H) {
+    carveRavines(blocks, cx, cz, H, open) {
       const S = GEN.S();
       const x0 = cx * 16, z0 = cz * 16;
       for (let rz = cz - 5; rz <= cz + 5; rz++) for (let rx = cx - 5; rx <= cx + 5; rx++) {
@@ -408,8 +424,95 @@
             for (let y = y0; y <= y1; y++) {
               const dy = (y + 0.5 - py) / hgt; if (dd + dy * dy * 0.7 >= 1) continue;
               const bi = (y << 8) | col; const b = blocks[bi];
-              if (b === S.stone || b === S.deep || b === S.dirt || b === S.gravel) blocks[bi] = y < 11 ? S.lava : 0;
+              if (b === S.stone || b === S.deep || b === S.dirt || b === S.gravel) { if (open) open[bi] = 1; else blocks[bi] = y < 11 ? S.lava : 0; }
             }
+          }
+        }
+      }
+    }
+
+    // ---------------- vgen 23: the caves' water, decided together with the caves ----------------
+    // Up to vgen 22 a cheese cave below y 40 took its water from 48 × 20 × 48 regions, while the spaghetti caves and the
+    // ravines (carved after it) stayed dry: wherever a dry tunnel cut a flooded cave, or a wet region met a dry one, the
+    // water stood as a wall, and at a region layer's floor (y 20, 40) as a ceiling over air — the audit of 3 Dec 2026 found
+    // such walls under ground in 17–18 % of all chunks. Now every voxel a carver opens takes its fill from aquiferAt, a
+    // function of its world position alone, so a chunk needs nothing from its neighbours: the dam one side of a chunk
+    // border builds is the one the other side builds too. What aquiferAt leaves over (where a voxel's twelve candidate
+    // cells change, inside the chunk) a last pass closes.
+    openMask() { const m = this._open || (this._open = new Uint8Array(65536)); m.fill(0); return m; }
+    // The water levels belong to small cells, 16 × 12 × 16 blocks, each with its centre somewhere in its corner's
+    // 10 × 10 × 10 blocks (so the borders between them are slanted planes, not a grid one can see), three in ten wet,
+    // a wet one's level within its own height (the centre's y − 4 … + 4). A voxel belongs to the nearest centre among
+    // the twelve that can be nearest — two cells along x and z, three along y (cells are lower than wide). Below y 11
+    // every open voxel is lava, as it always was; from y 40 up it is air (no cell's water reaches past y 39).
+    // The 3 × 5 × 3 cells round a chunk (x: cx − 1 … cx + 1, the cell layers 0 … 4 that the voxels 11 … 39 can see,
+    // z: cz − 1 … cz + 1): centres and levels, a dry cell's level −1. One hash a cell, read as decimal digits.
+    aquiferCells(cx, cz) {
+      const A = this._aqCells || (this._aqCells = { X: new Int32Array(45), Y: new Int32Array(45), Z: new Int32Array(45), L: new Int32Array(45), cx: 0, cz: 0, ok: false });
+      if (A.ok && A.cx === cx && A.cz === cz) return A;
+      for (let k = 0; k < 3; k++) for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) {
+        const n = (k * 5 + j) * 3 + i, ci = cx - 1 + i, ck = cz - 1 + k;
+        const h = M.hash3(ci, j, ck, this.seed + 0x6a17);
+        A.X[n] = ci * 16 + h % 10; A.Y[n] = j * 12 + ((h / 10) | 0) % 10; A.Z[n] = ck * 16 + ((h / 100) | 0) % 10;
+        A.L[n] = ((h / 1000) | 0) % 1000 < AQ_WET ? A.Y[n] - 4 + ((h / 1e6) | 0) % 9 : -1;
+      }
+      A.cx = cx; A.cz = cz; A.ok = true;
+      return A;
+    }
+    // The fill of an open voxel at chunk-local (lx, y, lz), 11 ≤ y < 40: water, air, or −1 — it stays rock. Rock where
+    // the voxel lies within 0.75 blocks of the plane halfway between its own cell's centre and another candidate's, and
+    // the two cells disagree at this height: |d₂² − d₁²| / (2 |c₁ − c₂|) is the distance to that plane, so the test needs
+    // no root. Every other candidate is asked, not only the second and third nearest: where four cells meet, the cell
+    // across a face can be the fourth, and at a chunk border no later pass would see the gap. Two neighbouring voxels on
+    // opposite sides of a plane are at most one block apart across it, so one of them is always within 0.5 of it: water
+    // and air in different cells never touch, as long as both voxels see the same twelve cells (always so across a chunk
+    // border: the candidates change between local x 4 and 5, z 4 and 5).
+    aquiferAt(A, cx, cz, lx, y, lz) {
+      const x = cx * 16 + lx, z = cz * 16 + lz;
+      const c0 = AQ_CAND[((lz >= 5 ? 2 : 0) + (lx >= 5 ? 1 : 0)) * 3 + (((y + 1) / 12) | 0) - 1], D = AQ_D;
+      let best = 0, bd = Infinity;
+      for (let t = 0; t < 12; t++) {
+        const n = c0[t], dx = x - A.X[n], dy = y - A.Y[n], dz = z - A.Z[n], d = dx * dx + dy * dy + dz * dz;
+        D[t] = d; if (d < bd) { bd = d; best = t; }
+      }
+      const a = c0[best], wet = y <= A.L[a];
+      for (let t = 0; t < 12; t++) {
+        const n = c0[t];
+        if (t === best || (y <= A.L[n]) === wet) continue;
+        const gap = D[t] - bd, ex = A.X[a] - A.X[n], ey = A.Y[a] - A.Y[n], ez = A.Z[a] - A.Z[n];
+        if (gap * gap < 2.25 * (ex * ex + ey * ey + ez * ez)) return -1;
+      }
+      return wet ? 1 : 0;
+    }
+    aquifer(blocks, cx, cz, open) {
+      const S = GEN.S(), A = this.aquiferCells(cx, cz);
+      const x0 = cx * 16, z0 = cz * 16;
+      let yTop = 0;
+      for (let y = 5; y < 256; y++) {
+        const yo = y << 8;
+        for (let col = 0; col < 256; col++) {
+          const bi = yo | col;
+          if (!open[bi]) continue;
+          yTop = y;
+          if (y < 11) { blocks[bi] = S.lava; continue; }
+          if (y >= 40) { blocks[bi] = 0; continue; }
+          const f = this.aquiferAt(A, cx, cz, col & 15, y, col >> 4);
+          if (f < 0) continue;   // the dam: the voxel keeps its stone or deepstone
+          // no water on lava (the open voxels below 11): a lid of rock between them
+          if (f === 1) { if (y === 11 && open[bi - 256]) continue; blocks[bi] = S.water; } else blocks[bi] = 0;
+        }
+      }
+      // the last pass: water or lava that still has air beside it or under it — where a voxel and its neighbour see
+      // different candidate cells, or a cave meets the sea — becomes the rock it was carved from. Turning fluid into rock
+      // opens no new face, so one pass is enough.
+      for (let y = 5; y <= yTop + 1 && y < 255; y++) {
+        const yo = y << 8;
+        for (let col = 0; col < 256; col++) {
+          const bi = yo | col, b = blocks[bi];
+          if (b !== S.water && b !== S.lava) continue;
+          const lx = col & 15, lz = col >> 4;
+          if (blocks[bi - 256] === 0 || (lx > 0 && blocks[bi - 1] === 0) || (lx < 15 && blocks[bi + 1] === 0) || (lz > 0 && blocks[bi - 16] === 0) || (lz < 15 && blocks[bi + 16] === 0)) {
+            blocks[bi] = y < 16 || (y < 24 && M.hash3(x0 + lx, y, z0 + lz, this.seed + 1) / 4294967296 < (24 - y) / 8) ? S.deep : S.stone;   // (generate's own rule)
           }
         }
       }
@@ -617,7 +720,15 @@
           } else if (bio === BI.sulfur_caves) {
             if (belowSolid && rng.chance(0.08)) { const len = 1 + rng.int(3); for (let k = 0; k < len; k++) { if (blocks[((y + k) << 8) | col] !== 0) break; blocks[((y + k) << 8) | col] = st('sulfur_spike', { dir: 0 }); } }
             else if (aboveSolid && rng.chance(0.1)) { const len = 1 + rng.int(3); for (let k = 0; k < len; k++) { if (blocks[((y - k) << 8) | col] !== 0) break; blocks[((y - k) << 8) | col] = st('sulfur_spike', { dir: 1 }); } }
-            else if (belowSolid && rng.chance(0.05)) { blocks[bi] = S.water; blocks[((y - 1) << 8) | col] = S.fuming; }
+            else if (belowSolid && rng.chance(0.05)) {
+              if (this.vgen >= GEN.AQUA_VGEN) {
+                // (vgen 23: the hot spring sunk into the floor, rock on its four sides — a cube of water standing on the
+                // floor showed its sides as walls; at the chunk's rim, where the side across the border is unknown, none)
+                const fy = y - 1, fi = (fy << 8) | col;
+                const held = (d) => { const nb = blocks[fi + d]; return nb !== 0 && nb !== S.water && nb !== S.lava && (R.T.flags[nb] & VR.F.OPAQUE); };
+                if (lx > 0 && lx < 15 && lz > 0 && lz < 15 && fy > 6 && held(-1) && held(1) && held(-16) && held(16)) { blocks[fi] = S.water; blocks[fi - 256] = S.fuming; }
+              } else { blocks[bi] = S.water; blocks[((y - 1) << 8) | col] = S.fuming; }
+            }
           } else if (bio === BI.ice_caves) {
             const belowB = blocks[((y - 1) << 8) | col];
             if (belowSolid) {

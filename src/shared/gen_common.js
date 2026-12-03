@@ -517,7 +517,7 @@
     const cob = GEN.S().cobble, mossy = GEN.S().mossycobble;
     for (let dx = -rx - 1; dx <= rx + 1; dx++) for (let dz = -rz - 1; dz <= rz + 1; dz++) for (let dy = -1; dy <= 4; dy++) {
       const edge = dx === -rx - 1 || dx === rx + 1 || dz === -rz - 1 || dz === rz + 1 || dy === -1 || dy === 4;
-      if (edge) { const cur = w.get(x + dx, y + dy, z + dz); if (cur > 0 && (R.T.flags[cur] & VR.F.SOLID)) w.set(x + dx, y + dy, z + dz, dy === -1 && rng.chance(0.7) ? mossy : cob); }
+      if (edge) { const cur = w.get(x + dx, y + dy, z + dz); if (cur > 0 && ((R.T.flags[cur] & VR.F.SOLID) || (w.v23 && (R.T.flags[cur] & VR.F.FLUID)))) w.set(x + dx, y + dy, z + dz, dy === -1 && rng.chance(0.7) ? mossy : cob); }   // (vgen 23: a room dug into a flooded cave gets its wall where the water was, not a wall of water)
       else w.set(x + dx, y + dy, z + dz, 0);
     }
     w.set(x, y, z, st('monster_cage', { mob: rng.int(4) }));
