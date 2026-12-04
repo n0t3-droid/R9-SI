@@ -56237,7 +56237,10 @@ play:{n:1/30,s:1/50,e: -1/900,social:1},
 learn:{n:1/50},
 };
 const K=['e','f','s','n'];
-D.fresh=(seed)=>({e:0.8,f:0.7,s:0.6,n:0.6,m:0.65,V:{},W:{},last:'',temp:0.08+((seed>>>5)%100)/400,h:seed|0});
+
+
+const hs=(x)=>{let h=Math.imul((x|0)^0x9e3779b9,2654435761)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return(h>>>0)/4294967296;};
+D.fresh=(seed)=>({e:0.8,f:0.7,s:0.6,n:0.6,m:0.65,V:{},W:{},last:'',temp:0.08+((seed>>>5)%100)/400,h:seed|0,ext:0.6+hs(seed+11),open:0.6+hs(seed+23)});
 const clamp=(x)=>(x<0?0:x>1?1:x);
 
 D.need=(d)=>{let s=0,w=0;for(const k of K){const lack=1-d[k],wk=0.5+2*lack*lack;s+=d[k]*wk;w+=wk;}return s/w;};
@@ -56250,8 +56253,9 @@ const sleep=act==='sleep';
 d.e=clamp(d.e+min*(sleep?R.es: -(act==='work'||act==='school'?R.ew:R.e)));
 d.f=clamp(d.f-min*R.f*(sleep?0.25:1));
 const comp=Math.min(1,(near||0)/3)*(1+Math.min(1,liked||0));
-d.s=clamp(d.s+min*(comp>0.15?comp/200: -R.s*(sleep?0.2:1)));
-d.n=clamp(d.n-min*R.n*(sleep?0:act===d.last?1.4:0.6));
+const ext=d.ext||1,open=d.open||1;
+d.s=clamp(d.s+min*(comp>0.15?comp/200: -R.s*ext*(sleep?0.2:1)));
+d.n=clamp(d.n-min*R.n*open*(sleep?0:act===d.last?1.4:0.6));
 if(ef)for(const k of K)if(ef[k])d[k]=clamp(d[k]+min*ef[k]);
 if(act==='breakfast')d.f=clamp(d.f+min/30);
 const target=0.25+0.75*D.need(d);
@@ -56263,7 +56267,10 @@ const ef=D.EFF[act];if(!ef)return-1;
 const t={e:d.e,f:d.f,s:d.s,n:d.n};
 for(const k of K)if(ef[k])t[k]=clamp(t[k]+60*ef[k]);
 if(act===d.last)t.n=clamp(t.n-60*D.RATE.n*0.8);
-return D.need(t)-D.need(d)+(d.V[act]||0);
+
+
+const ext=d.ext||1,open=d.open||1;
+return D.need(t)-D.need(d)+((ef.social||0)*0.04+(t.s-d.s)*0.3)*(ext-1)+(t.n-d.n)*0.12*(open-1)+(d.V[act]||0);
 };
 
 D.choose=function(d,opts,r){
@@ -59311,7 +59318,7 @@ return m;
 HI.bytes=function(layers){let n=0;for(let lv=0;lv<HI.LEVELS;lv++)n+=(HI.N>>lv)*(HI.N>>lv)*4*2*layers;return n;};
 })(VR);
 
-VR.TEX_SRC_HASH="c0ce0eceace754f1";
+VR.TEX_SRC_HASH="a9392a9daddffb67";
 
 
 
@@ -64520,6 +64527,7 @@ VR.I18N.add('en',{
 "g.dr.s":["I've hardly seen anyone today.","A bit of company would be nice.","Is anyone at the square?","It's so quiet on my own."],
 "g.dr.n":["Always the same … I need something new.","I'll take a different path today.","Let's see what's over there.","I'm bored."],
 "g.dr.good":["What a lovely day!","I feel really good today.","Everything is just right.","Can you hear the birds?"],
+"g.dr.you":["Good to see you again!","There you are again!","I was just thinking of you.","Hello, friend! How are you?"],
 "g.dr.fav":["There's {n}! I'll go over.","{n}! Wait for me!","I'm looking for {n}, we wanted to go together."],
 "g.se.when.now":"earlier",
 "g.se.when.today":"today",
@@ -69671,6 +69679,7 @@ VR.I18N.add('de',{
 "g.dr.s":["Ich hab heute kaum jemanden gesehen.","Ein bisschen Gesellschaft wäre schön.","Ist jemand am Platz?","Allein ist es so still."],
 "g.dr.n":["Immer dasselbe … ich brauch mal was Neues.","Heute geh ich einen anderen Weg.","Mal sehen, was es da hinten gibt.","Mir ist langweilig."],
 "g.dr.good":["Was für ein schöner Tag!","Mir geht's richtig gut heute.","Alles ist gerade genau richtig.","Hörst du die Vögel?"],
+"g.dr.you":["Schön, dich wiederzusehen!","Da bist du ja wieder!","Ich hab schon an dich gedacht.","Hallo, Freund! Wie geht's dir?"],
 "g.dr.fav":["Da ist ja {n}! Ich geh mal rüber.","{n}! Warte auf mich!","Ich such {n}, wir wollten zusammen los."],
 "g.se.when.now":"vorhin",
 "g.se.when.today":"heute",
@@ -108595,6 +108604,13 @@ this.runAct(a,dt,tod);
 if(!a.inBoat)this.move(a,dt);
 this.social(a,dt,tod);
 if(a.dr)this.needWords(a,dt);
+
+const thN=this.g.thunderN|0;
+if(a.thSeen===undefined)a.thSeen=thN;
+if(thN!==a.thSeen){
+a.thSeen=thN;
+if(a.pose!=='sleep'){if(!a.expr){a.expr='wow';a.exprT=1.2;}if(a.dr){let fear=0.03;try{const m=a.seM;if(m&&VR.Seelen&&VR.Seelen.has(m,'fearStorm'))fear=0.09;}catch(e){}a.dr.m=Math.max(0,a.dr.m-fear);}}
+}
 }
 danger(a){
 const E=this.g.entities;if(!E)return null;
@@ -108605,7 +108621,12 @@ return best;
 
 think(a,tod){
 const vil=a.vil,P=vil.plan;
-const want=this.schedule(a,tod);
+let want=this.schedule(a,tod);
+
+
+const wet=this.g.env&&this.g.env.rain>0.5;
+if(want==='work'&&a.act&&a.act.type==='stroll')a.workStrolls=true;
+if(wet&&a.role!=='ranger'&&(/^(stroll|plaza|park|garden)$/.test(want)||(want==='work'&&a.workStrolls)))want='home';
 const threat=this.danger(a);
 if(threat){
 if(a.role==='ranger'){if(!a.act||a.act.type!=='fight')this.setAct(a,{type:'fight',mob:threat});else a.act.mob=threat;return;}
@@ -108630,6 +108651,7 @@ let d=a.dr;
 if(!d){
 let m=null;try{m=VR.SeelenGame&&VR.SeelenGame.mind&&a.vil?VR.SeelenGame.mind(this.g,a):null;}catch(e){m=null;}
 d=m?(m.dr||(m.dr=D.fresh(a.p.seed|0))):D.fresh(a.p.seed|0);
+if(d.ext===undefined){const f=D.fresh(a.p.seed|0);d.ext=f.ext;d.open=f.open;}
 a.dr=d;a.drTod=tod;return d;
 }
 let dtk=tod-a.drTod;if(dtk<0)dtk+=24000;
@@ -108641,6 +108663,9 @@ const t=a.act?a.act.type:'';
 const kind=t==='sleep'?'sleep':t==='work'||t==='school'||t==='patrol'?'work':t==='breakfast'?'breakfast':D.EFF[t]?t:t==='talk'?'plaza':'';
 const ids=[];
 for(const b of this.agents){if(b===a||b.vil!==a.vil||b.pose==='sleep')continue;if((b.pos[0]-a.pos[0])**2+(b.pos[2]-a.pos[2])**2<36)ids.push(b.p.home+':'+b.p.idx);}
+
+const pp=this.g.player&&this.g.player.pos;
+if(pp&&(pp[0]-a.pos[0])**2+(pp[2]-a.pos[2])**2<36&&Math.abs(pp[1]-a.pos[1])<4)ids.push('you');
 D.tick(d,min,kind,ids.length,D.liking(d,ids));
 if(ids.length)D.near(d,ids,min);
 a.drNear=ids;
@@ -108650,12 +108675,23 @@ return d;
 
 freeChoice(a,tod,win,opts,fb){
 const D=VR.Drives,d=a.dr;
+
+
+const wet=this.g.env&&this.g.env.rain>0.5;
+if(wet){opts=opts.filter((o)=>o==='cafe'||o==='home');if(!opts.length)opts=['home'];win+=':rain';fb=opts.indexOf(fb)>=0?fb:opts[0];}
 if(!D|| !d|| !opts.length)return fb;
 const c=a.drCh;
 if(c&&c.win===win&&opts.indexOf(c.ch)>=0){let el=tod-c.at;if(el<0)el+=24000;if(el<1000)return c.ch;}
 if(c)D.learn(d,c.ch,c.m0);
 const r=((Math.imul((a.p.seed|0)^(tod|0),2654435761)>>>0)%10007)/10007;
-const ch=D.choose(d,opts,r);
+let ch=D.choose(d,opts,r);
+
+
+for(const b of a.vil.agents||[]){
+if(b===a|| !b.drCh||b.drCh.win!==win||opts.indexOf(b.drCh.ch)<0)continue;
+const w=d.W[b.p.home+':'+b.p.idx]||0;
+if(w>0.25&&r<w&&(b.pos[0]-a.pos[0])**2+(b.pos[2]-a.pos[2])**2<900){ch=b.drCh.ch;a.drWith=b;break;}
+}
 a.drCh={win,ch,at:tod,m0:d.m};
 return ch;
 }
@@ -108672,7 +108708,16 @@ return best;
 }
 
 needWords(a,dt){
-const d=a.dr;if(!d||a.bubble||a.talkCool>0||a.pose==='sleep'|| !this.near(a,10))return;
+const d=a.dr;if(!d||a.bubble||a.pose==='sleep')return;
+
+const nearYou=this.near(a,7);
+if(nearYou&& !a.youNear&&(d.W.you||0)>0.35&&this.time-(a.youSeen|| -1e9)>240){
+const L=TL?TL('g.dr.you'):[];
+if(L.length){a.say(L[Math.floor(Math.random()*L.length)],3.5);a.waveT=Math.max(a.waveT||0,1.4);a.talkCool=Math.max(a.talkCool||0,15);}
+}
+if(nearYou)a.youSeen=this.time;
+a.youNear=nearYou;
+if(a.talkCool>0|| !this.near(a,10))return;
 if(Math.random()>dt*0.012)return;
 const k=VR.Drives.lack(d)||(d.m>0.78?'good':'');
 if(!k)return;
@@ -109031,6 +109076,7 @@ act.pal=true;best.act.pal=true;best.act.spot=act.spot.slice();best.act.rest=0;
 }
 
 kidGames(a,vil){
+if(this.g.env&&this.g.env.rain>0.5&&((a.p.seed>>6)&3)!==0)return'home';
 if(a.act&&a.act.type==='play')return'play';
 return(vil.nPlay||0)<VR.Crowd.STREET.kids?'play':'stroll';
 }
@@ -109423,7 +109469,7 @@ let s=0.42*(1-d/12)+Math.min(0.35,close*0.09)+(this.lookTarget===a?0.22:0);
 
 
 if(!(st.kT>0)){st.kT=5;st.know=0;const SG=VR.SeelenGame,S=VR.Seelen;if(SG&&SG.mind&&S&&S.has&&a.vil){try{const m=SG.mind(g,a);st.know=S.has(m,'waryWanderer')?0.12:S.has(m,'likesWanderer')?0.08:0;}catch(e){st.know=0;}}}
-st.kT-=step;s+=st.know;
+st.kT-=step;s+=st.know+(a.dr&&a.dr.W.you?0.15*a.dr.W.you:0);
 c.push({id:'you',s});
 }
 st.pd=d<12?d: -1;

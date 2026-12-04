@@ -49713,7 +49713,10 @@ play:{n:1/30,s:1/50,e: -1/900,social:1},
 learn:{n:1/50},
 };
 const K=['e','f','s','n'];
-D.fresh=(seed)=>({e:0.8,f:0.7,s:0.6,n:0.6,m:0.65,V:{},W:{},last:'',temp:0.08+((seed>>>5)%100)/400,h:seed|0});
+
+
+const hs=(x)=>{let h=Math.imul((x|0)^0x9e3779b9,2654435761)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return(h>>>0)/4294967296;};
+D.fresh=(seed)=>({e:0.8,f:0.7,s:0.6,n:0.6,m:0.65,V:{},W:{},last:'',temp:0.08+((seed>>>5)%100)/400,h:seed|0,ext:0.6+hs(seed+11),open:0.6+hs(seed+23)});
 const clamp=(x)=>(x<0?0:x>1?1:x);
 
 D.need=(d)=>{let s=0,w=0;for(const k of K){const lack=1-d[k],wk=0.5+2*lack*lack;s+=d[k]*wk;w+=wk;}return s/w;};
@@ -49726,8 +49729,9 @@ const sleep=act==='sleep';
 d.e=clamp(d.e+min*(sleep?R.es: -(act==='work'||act==='school'?R.ew:R.e)));
 d.f=clamp(d.f-min*R.f*(sleep?0.25:1));
 const comp=Math.min(1,(near||0)/3)*(1+Math.min(1,liked||0));
-d.s=clamp(d.s+min*(comp>0.15?comp/200: -R.s*(sleep?0.2:1)));
-d.n=clamp(d.n-min*R.n*(sleep?0:act===d.last?1.4:0.6));
+const ext=d.ext||1,open=d.open||1;
+d.s=clamp(d.s+min*(comp>0.15?comp/200: -R.s*ext*(sleep?0.2:1)));
+d.n=clamp(d.n-min*R.n*open*(sleep?0:act===d.last?1.4:0.6));
 if(ef)for(const k of K)if(ef[k])d[k]=clamp(d[k]+min*ef[k]);
 if(act==='breakfast')d.f=clamp(d.f+min/30);
 const target=0.25+0.75*D.need(d);
@@ -49739,7 +49743,10 @@ const ef=D.EFF[act];if(!ef)return-1;
 const t={e:d.e,f:d.f,s:d.s,n:d.n};
 for(const k of K)if(ef[k])t[k]=clamp(t[k]+60*ef[k]);
 if(act===d.last)t.n=clamp(t.n-60*D.RATE.n*0.8);
-return D.need(t)-D.need(d)+(d.V[act]||0);
+
+
+const ext=d.ext||1,open=d.open||1;
+return D.need(t)-D.need(d)+((ef.social||0)*0.04+(t.s-d.s)*0.3)*(ext-1)+(t.n-d.n)*0.12*(open-1)+(d.V[act]||0);
 };
 
 D.choose=function(d,opts,r){
@@ -77119,6 +77126,7 @@ VR.I18N.add('en',{
 "g.dr.s":["I've hardly seen anyone today.","A bit of company would be nice.","Is anyone at the square?","It's so quiet on my own."],
 "g.dr.n":["Always the same … I need something new.","I'll take a different path today.","Let's see what's over there.","I'm bored."],
 "g.dr.good":["What a lovely day!","I feel really good today.","Everything is just right.","Can you hear the birds?"],
+"g.dr.you":["Good to see you again!","There you are again!","I was just thinking of you.","Hello, friend! How are you?"],
 "g.dr.fav":["There's {n}! I'll go over.","{n}! Wait for me!","I'm looking for {n}, we wanted to go together."],
 "g.se.when.now":"earlier",
 "g.se.when.today":"today",
@@ -82270,6 +82278,7 @@ VR.I18N.add('de',{
 "g.dr.s":["Ich hab heute kaum jemanden gesehen.","Ein bisschen Gesellschaft wäre schön.","Ist jemand am Platz?","Allein ist es so still."],
 "g.dr.n":["Immer dasselbe … ich brauch mal was Neues.","Heute geh ich einen anderen Weg.","Mal sehen, was es da hinten gibt.","Mir ist langweilig."],
 "g.dr.good":["Was für ein schöner Tag!","Mir geht's richtig gut heute.","Alles ist gerade genau richtig.","Hörst du die Vögel?"],
+"g.dr.you":["Schön, dich wiederzusehen!","Da bist du ja wieder!","Ich hab schon an dich gedacht.","Hallo, Freund! Wie geht's dir?"],
 "g.dr.fav":["Da ist ja {n}! Ich geh mal rüber.","{n}! Warte auf mich!","Ich such {n}, wir wollten zusammen los."],
 "g.se.when.now":"vorhin",
 "g.se.when.today":"heute",
