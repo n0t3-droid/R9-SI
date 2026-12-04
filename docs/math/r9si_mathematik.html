@@ -80,8 +80,9 @@ Höhlen.</p>
 <p>Danach formen weiche Masken die Landschaft weiter — jede ist ein Produkt von smoothsteps:</p>
 \[ \text{Plateau: } H\leftarrow \mathrm{lerp}\big(H,\max(H,118+10p_v),\,0{,}6\,P\big),\quad P=\mathrm{ss}(0{,}35;0{,}7;c)\,\mathrm{ss}(-0{,}45;-0{,}2;e)\,\big(1-\mathrm{ss}(-0{,}1;0{,}2;e)\big) \]
 \[ \text{Fluss: } \rho=\big(1-\mathrm{ss}(0{,}018;0{,}085;|w|)\big)\,\mathrm{ss}(-0{,}16;-0{,}04;c)\,(1-0{,}8\mu),\qquad H\leftarrow\mathrm{lerp}(H,\,y_{\text{Meer}}-4,\,\rho) \]
-<p>Die Flüsse liegen also genau dort, wo das Verwerfungsfeld \(w\) durch null geht — ein schmales Band, das sich über
-Kontinente schlängelt.</p>
+<p>Bis vgen 23 liegen die Flüsse also genau dort, wo das Verwerfungsfeld \(w\) durch null geht — ein schmales Band, das
+sich über Kontinente schlängelt, überall auf Meereshöhe. Seit vgen 24 entscheidet ein Abflussnetz, wo Wasser fließt
+(2.4).</p>
 
 <h3>2.3 Das Dichtefeld</h3>
 <p>Ein Block ist fest, wenn die Dichte positiv ist. Die Rauhigkeit \(A\) wächst in den Bergen:</p>
@@ -91,6 +92,53 @@ an jeder vierten Ecke in \(x,z\) und jeder achten Höhe ausgewertet und dazwisch
 33 Rauschproben pro Säule statt 256.</p>
 <div class="box">Versionierung: jede Welt speichert ihre Generator-Version <code>vgen</code>. <code>test/gen_same.js</code>
 prüft mit Referenz-Hashes, dass eine alte Welt für immer byte-gleich entsteht.</div>
+
+<h3>2.4 Flüsse, die bergab fließen (vgen 24)</h3>
+<p class="src">src/shared/gen_rivers.js · test/rivers24.js</p>
+<p>Knoten auf einem verwackelten 64-Block-Gitter tragen die Höhe des Landes, bevor ein Fluss es formt
+(\(h_1,h_2\in[0,1)\) aus dem Hash von \(I,J\)):</p>
+\[ \mathbf p_{IJ}=64\,\big(I+\tfrac12+0{,}7(h_1-\tfrac12),\; J+\tfrac12+0{,}7(h_2-\tfrac12)\big),\qquad E_{IJ}=H(\mathbf p_{IJ}) \]
+<p><b>Priority-Flood.</b> Über alle Wege zum Meer der niedrigste höchste Punkt — die Höhe, auf die ein Tropfen steigen
+muss, um abzufließen. Eine Senke füllt sich bis \(F\):</p>
+\[ F(n)=\min_{\text{Weg } n\to\text{Meer}}\;\max_{m\in\text{Weg}} E(m) \]
+<p>Gerechnet wird wie bei Dijkstra: vom Meer aus wird stets der niedrigste Knoten des Randes genommen, ein Nachbar erhält
+\(F(m)=\max(E(m),F(k))\). Für einen Block von 16 × 16 Knoten genügt ein Fenster von 12 Knoten ringsum, solange die Senke
+eines Knotens den Fensterrand nicht berührt — dann kann kein Weg außerhalb tiefer sein; sonst wächst das Fenster auf 32.</p>
+<p><b>Abfluss ohne Schleifen.</b> Jeder Knoten fließt zum Nachbarn mit dem kleinsten \(F<F(n)\); in einer gefüllten Senke
+(gleiches \(F\)) zum Nachbarn, der einen Schritt näher an ihrem Ausgang liegt (\(P_2\), Schritte bis zu einem tieferen
+Nachbarn). Entlang jedes Abflusses fällt das Paar \((F,P_2)\) streng lexikographisch (erst \(F\), bei Gleichstand
+\(P_2\)) — also kehrt kein Fluss zu sich zurück, und jeder endet im Meer.</p>
+<p>Ein Fluss beginnt, wo drei Knoten hintereinander abfließen. Seine Breite wächst mit den Knoten \(A_8\), die aus bis zu
+acht Schritten flussauf in ihn münden:</p>
+\[ b=3+1{,}8\sqrt{A_8}\quad\text{(6 Blöcke an der Quelle, 13 bei 30 Knoten)} \]
+<p><b>Pegel.</b> Das Meer hat den Meeresspiegel. Sonst liegt der Pegel 5 unter dem Land, nie unter dem des nächsten
+Knotens \(d\) und nie steiler darüber als \(s=0{,}10+0{,}14\mu\) (\(\mu\): Gebirge):</p>
+\[ L(n)=\mathrm{round}\Big(\min\big(\max(E_n-5,\;L(d)),\;L(d)+s\,|\mathbf p_n-\mathbf p_d|\big)\Big) \]
+<div class="box">Satz: \(L(n)\ge L(d(n))\). Beide Argumente des Minimums sind mindestens \(L(d)\), und Runden bewahrt das,
+weil \(L(d)\) ganz ist. In einer Senke ist \(E_n-5<L(d)\): alle Knoten der Senke tragen den Pegel ihres Ausgangs — ein
+ebener See.</div>
+<p>Zwischen zwei Knoten folgt der Pegel dem tiefsten Land unter dem Fluss und 20 Blöcke zu beiden Seiten (\(\boldsymbol\nu\)
+senkrecht zum Lauf), als laufendes Minimum, nie unter \(L(d)\); dann von hinten her nie steiler als ein Block auf drei:</p>
+\[ g_j=\min\big(H(\mathbf q_j)-5,\;H(\mathbf q_j\pm 20\boldsymbol\nu)-2\big),\qquad \ell_k=\max\Big(L(d),\,\min\big(L(n),\min_{j\le k} g_j\big)\Big) \]
+\[ \ell_k\leftarrow\min\big(\ell_k,\;\ell_{k+1}+\tfrac13|\mathbf q_{k+1}-\mathbf q_k|\big)\quad(k=K-1,\dots,0) \]
+<p>Das laufende Minimum fällt, das Maximum mit einer Konstanten und das Minimum mit dem fallenden Nachbarn bewahren das: der
+Pegel steigt nirgends. Auf steilen Strecken wird er auf ganze Stufen von \(h=2\) oder 3 Blöcken über \(L(d)\) gelegt
+(weniger, höhere Stufen mit längeren Becken dazwischen):</p>
+\[ y_{\text{Wasser}}=L(d)+h\,\Big\lfloor\frac{\ell-L(d)+\frac12}{h}\Big\rfloor \]
+<p><b>Der Lauf.</b> Eine Hermite-Kurve von Knoten zu Knoten, tangential zum nächsten Abschnitt (\(\mathbf T_d\)), so
+münden Fluss und Zufluss ohne Knick; dazu eine oder zwei Biegungen, die an den Enden verschwinden:</p>
+\[ \mathbf p(t)=h_{00}\mathbf p_n+h_{10}\Delta\,\mathbf T_n+h_{01}\mathbf p_d+h_{11}\Delta\,\mathbf T_d+\Delta\sin^2(\pi t)\,\big(a_1+a_2\sin 2\pi t\big)\,\boldsymbol\nu \]
+<p><b>Das Tal.</b> Die Höhe des Klimas wird zu einer Aue geschnitten, steiler im Gebirge (\(d'\): Abstand vom Ufer):</p>
+\[ H\leftarrow\min\Big(H,\;y_{\text{Wasser}}+1+s_1 d'+s_2\max(0,d'-4)^2\Big),\qquad s_1=0{,}28+0{,}6\mu,\; s_2=0{,}012+0{,}03\mu \]
+<p><b>Stufen statt Wasserwände.</b> Eine Wassersäule neben höherem Wasser wird Fels bis zum höheren Pegel − 1; jede Säule
+neben Wasser schließt ihre Luft in dessen Höhe.</p>
+<div class="box">Satz: Kein Wasserblock steht neben Luft (seitlich oder darunter). Neben einem Wasserblock auf Höhe \(y\)
+liegt entweder Wasser, oder eine Stufe (Fels bis mindestens \(y\)), oder eine Säule ohne Wasser, die ihre Luft bis zum
+Pegel des Nachbarn geschlossen hat; darunter liegt das Flussbett aus zwei festen Lagen. Jede Entscheidung liest nur den Ort
+— zwei Nachbarchunks entscheiden über ihre Grenze gleich. Gemessen: 0 in neun Kästen von 12 × 12 Chunks.</div>
+<p><b>Seen.</b> Ein See füllt eine Senke bis zum Pegel ihres Ausgangs und deckt nur Land, das unter diesem Pegel mit dem See
+verbunden ist (eine Breitensuche auf dem 4-Block-Gitter, bis 104 Blöcke vom Knoten); Täler anderer Flüsse schneiden seinen
+Rand nicht weg, und ein tieferer Fluss behält 4 Blöcke Land zu ihm. So läuft jeder See über genau einen Ausgang ab.</p>
 
 <h2 id="licht">3 · Licht und Schatten der Blöcke</h2>
 <p class="lead">Zwei Lichtfelder mit je 16 Stufen, eine Umgebungsverdeckung pro Ecke und ein Vertex in 16 Bytes.</p>

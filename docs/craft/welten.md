@@ -2,17 +2,19 @@
 
 **Kurz:** Die Regeln, nach denen R9-SI seine Welten erzeugt und prüft — gelernt aus dem, was Leute, die solche Welten
 bauen, frei weitergeben (Vorträge, Artikel, freie Papers, offener Code). Jede Regel hat eine Messung. Was das Spiel
-schon erfüllt, ist mit ✓ markiert; was noch offen ist, mit ○. Jede Änderung am Generator kommt hinter eine neue vgen und
+schon erfüllt, ist mit ✓ markiert, was es zum Teil erfüllt mit ◐, was noch offen ist, mit ○. Jede Änderung am Generator kommt hinter eine neue vgen und
 wird an diesen Regeln gemessen, mit Bildern vorher und nachher.
 
 **In short:** the rules R9-SI's world generator follows and is measured by, learned from what people who build such
-worlds give away for free. Every rule comes with a check. ✓ = the game meets it (since the vgen named), ○ = open.
+worlds give away for free. Every rule comes with a check. ✓ = the game meets it (since the vgen named), ◐ = in part,
+○ = open.
 
 ## The checks
 
 | Check | What it measures |
 |---|---|
-| `node test/vgen_keep.js` | older generator versions unchanged: 48 chunks of vgen 20–22 against recorded hashes |
+| `node test/vgen_keep.js` | older generator versions unchanged: 64 chunks of vgen 20–23 against recorded hashes |
+| `node test/rivers24.js` | rivers above the sea, water rising along a river (network and blocks), water against air near rivers and lakes, pools without a way down, chunk order, time a chunk |
 | `node test/aquifer23.js` | fluid against air under ground, inside chunks and across borders; flooded share; time a chunk |
 | `node test/towns23.js` | road trenches through water, causeway length, steps per block, roads off the ground, floor over the ground, buildings kept |
 | `node lab/tools/slice.js --seed S --vgen V --z Z --x A,B --y C,D` | a vertical cut: caves, aquifers, foundations; water against air marked red |
@@ -28,14 +30,25 @@ A threshold marked † is a starting value for 1-block voxels, not taken from a 
 - ✓ **W2 Water and caves are decided together** (vgen 23): every voxel a carver opens takes its fill from one function of
   its position — a level per jittered 16 × 12 × 16 cell, rock where two cells disagree within 0.75 blocks of their
   bisector. Chunk-independent by construction. Check: W1 across chunk borders — 0.
-- ○ **W3 Rivers flow downhill.** The water surface never rises downstream; every river ends in the sea, a lake or a dry
-  basin; no loops. Check: share of centreline samples whose downstream neighbour is higher — 0. Today: every river is a
-  flat canal at sea level, some in slot gorges 35–42 blocks deep.
-- ○ **W4 Size follows the catchment.** Width ∝ area^~0.37 (w = 3.35·Q^0.54, Q ∝ A^0.69), never narrower downstream;
+- ✓ **W3 Rivers flow downhill** (vgen 24, src/shared/gen_rivers.js). The water surface never rises downstream; every
+  river ends in the sea or a lake; no loops: a node drains to a neighbour of lower F (the Priority-Flood height: over all
+  ways to the sea, the lowest highest point), in a filled hollow a step nearer its way out — F never rises, so a flow
+  cannot come back. Check: test/rivers24.js b — 0 rising steps in 89 569 steps of the network over 8 × 8 km of three
+  seeds and in 3 551 blocks of generated river. Before: every river a flat canal at sea level, some in slot gorges
+  35–42 blocks deep.
+- ◐ **W4 Size follows the catchment.** Width ∝ area^~0.37 (w = 3.35·Q^0.54, Q ∝ A^0.69), never narrower downstream;
   meanders only on flats (wavelength 10–14 widths, bend radius 2–3 widths); straight, stepped torrents on steep ground.
-- ○ **W5 Lakes sit at their spill height** with one outflow in wet climates (Priority-Flood fills each pit to its
-  outlet). Check: lake level = lowest rim.
-- ○ **W6 Waterfalls only at steps, with a pool** about as deep as the fall (up to 4–6) and 1.5–2 channel widths across.
+  vgen 24: width = 3 + 1.8·√(nodes draining in, counted 8 steps up) — 6 blocks at a source, 13 where 30 nodes drain;
+  one or two seeded bends a stretch on any ground; steep stretches fall in steps of 2–3. Open: bends by slope, the width
+  exponent.
+- ✓ **W5 Lakes sit at their spill height** with one outflow (vgen 24): every hollow of the node grid fills to its F (its
+  lowest way out) and drains over that one node; its water lies 5 under the rim and covers only land joined to the lake
+  below that level (a breadth-first fill on the 4-block grid — a hollow behind a ridge stays dry); the valleys of other
+  rivers keep off its rim, a lower river keeps 4 blocks of land from it. Check: test/rivers24.js d — every pool above the
+  sea touches lower water within a step (0 of 37 without).
+- ◐ **W6 Waterfalls only at steps, with a pool.** vgen 24: a river falls only at steps of rock (1–3 blocks), never
+  steeper than a block in three, so each step has pools of water above and below; no water curtain (W1 holds for rivers:
+  test/rivers24.js c — 0). Open: tall falls with deep plunge pools.
 - ○ **W7 Coasts:** a concave sea floor (depth = A·x^(2/3), A ≈ 0.1–0.3); sand where the land behind is gentle (< 1:4†),
   cliffs where it is steep; beach width varies (coefficient of variation > 0.3†).
 
@@ -114,8 +127,9 @@ A threshold marked † is a starting value for 1-block voxels, not taken from a 
 
 ## 6 · The next rounds
 
-1. **Rivers that flow** (W3–W6): a downhill river graph on a 64 m lattice, looked up per chunk; water surfaces stepping
-   down in riffles, never a bare water face; lakes at their spill height; valleys instead of slot gorges.
+1. ~~**Rivers that flow** (W3–W6)~~ — done in v0.59 (vgen 24): a downhill river graph on a 64 m lattice, looked up per
+   chunk; water surfaces stepping down over rock, never a bare water face; lakes at their spill height; valleys instead
+   of slot gorges.
 2. **Terrain composition** (T3–T7): fewer, linear cliffs; a soft edge to the home disc; biome borders without lines.
 3. **Organic towns** (S4–S11): form from the land, a hierarchy of streets, plots facing them, enclosed squares, landmarks.
 4. **A building grammar** (B1–B7): layered facades, overhanging roofs, palettes, families of houses.
