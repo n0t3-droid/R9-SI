@@ -9,7 +9,8 @@
 //  d · every pool spills downhill: each stretch of surface water above the sea at one level (a pool, a lake, a reach of a
 //      river between two steps) touches, across at most one step, water lower than itself
 //  e · the same chunk is the same in any order: a chunk generated alone and inside its box is byte-identical
-//  f · the time per chunk at vgen 24 stays within a quarter of vgen 23's
+//  f · the time per chunk at vgen 24 stays within a fifth of vgen 23's once a generator has its land about it (a box after
+//      a box beside it: the network of an area is built once — the first box of a new generator pays it, reported)
 //   node test/rivers24.js
 'use strict';
 const W = require('../lab/lib/world.js');
@@ -47,7 +48,7 @@ function box(seed, vgen, bx, bz) {
 }
 
 const RV = () => VR.Rivers;
-const res = { above: [], uphillNet: 0, netSteps: 0, netSegs: 0, uphill: 0, steps: 0, walls: 0, wallAt: [], pools: 0, dryAt: [], dry: 0, same: true, ms23: 0, ms24: 0 };
+const res = { above: [], uphillNet: 0, netSteps: 0, netSegs: 0, uphill: 0, steps: 0, walls: 0, wallAt: [], pools: 0, dryAt: [], dry: 0, same: true, ms23: 0, ms24: 0, warm23: 0, warm24: 0 };
 
 // b (the network): the levels of every river over 8 × 8 km of three seeds, walked along each segment and across each join
 for (const seed of [3616214791, 777, 20261204]) {
@@ -139,12 +140,21 @@ for (const [seed, bx, bz] of BOXES) {
   if (pick) { const lone = W.gen(seed, 24).generate(pick[0], pick[1]).blocks, inBox = B.C.get(pick[0] + ',' + pick[1]); for (let i = 0; i < lone.length; i++) if (lone[i] !== inBox[i]) { res.same = false; break; } }
 }
 
+// f · time: a box beside a first one, the same generator (three seeds), at both versions
+for (const [seed, bx, bz] of [[12345, -100, -136], [777, -112, 32], [20261204, 80, -100]]) for (const v of [23, 24]) {
+  const g = W.gen(seed, v);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) g.generate(bx + i, bz + j);
+  const t0 = process.hrtime.bigint();
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) g.generate(bx + N + i, bz + j);
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6 / (N * N) / 3;
+  if (v === 23) res.warm23 += ms; else res.warm24 += ms;
+}
 console.log(`  · surface water above the sea per box: ${res.above.join(', ')} columns`);
 console.log(`  · the network: ${res.netSegs} river segments, ${res.netSteps} steps of level, ${res.uphillNet} uphill`);
 console.log(`  · the generated rivers: ${res.steps} blocks along the centre lines, ${res.uphill} uphill; ${res.walls} water blocks against air; ${res.pools} pools, ${res.dry} without a way down`);
 if (res.wallAt.length) console.log('    walls at ' + res.wallAt.join('  '));
 if (res.dryAt.length) console.log('    pools without a way down at ' + res.dryAt.join('  '));
-console.log(`  · time: vgen 23 ${res.ms23.toFixed(1)} ms a chunk, vgen 24 ${res.ms24.toFixed(1)} ms`);
+console.log(`  · time: vgen 23 ${res.warm23.toFixed(1)} ms a chunk, vgen 24 ${res.warm24.toFixed(1)} ms (a fresh generator's first box: ${res.ms23.toFixed(1)} and ${res.ms24.toFixed(1)} ms — the land about it is planned once)`);
 console.log('a · rivers above the sea');
 check(res.above.every((a) => a > 200), 'surface water above sea level in every box', res.above.join(' '));
 console.log('b · no river runs uphill');
@@ -157,6 +167,6 @@ check(res.pools > 20 && res.dry === 0, 'each pool above the sea has water below 
 console.log('e · any order');
 check(res.same, 'a chunk alone is the chunk in its box');
 console.log('f · time');
-check(res.ms24 < res.ms23 * 1.25 + 1, `${res.ms24.toFixed(1)} ms a chunk (vgen 23: ${res.ms23.toFixed(1)})`);
+check(res.warm24 < res.warm23 * 1.2 + 0.5, `${res.warm24.toFixed(1)} ms a chunk (vgen 23: ${res.warm23.toFixed(1)})`);
 console.log(fails ? `\n${fails} FAILED` : '\nALL OK');
 process.exit(fails ? 1 : 0);

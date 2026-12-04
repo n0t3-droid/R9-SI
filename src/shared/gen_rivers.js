@@ -36,8 +36,9 @@
   RV.WALL_R = 1050;   // the Heartland keeps its own waters (its designed river and lake): no river nearer the origin
   RV.RQ = 56;         // a river shapes the land this far from its centre line
   RV.LAKE_R = 104;    // a lake's water reaches this far from a node of its hollow (where the ground is lower than its level)
+  RV.RIM = 4;         // a lake keeps its rim against a valley's cut this far (in 4-block corners) round its water
   RV.PADS = [12, 32]; // the search for the sea round a block of nodes: this far, then further
-  RV.LAT = [14, 28];  // … and the land beside a river, this far to each side, lies at least DL above its surface
+  RV.LAT = [20];      // … and the land beside a river, this far to each side, lies at least DL above its surface
   RV.DL = 2;
   RV.MAXNODES = 150000;   // (about 40 MB of nodes at most; past it every cache is dropped and rebuilt as needed)
   const ss = M.smoothstep, lerp = M.lerp;
@@ -262,8 +263,25 @@
       if (n.mask) return n.mask;
       const R = RV.LAKE_R >> 2, W = 2 * R + 1, X0 = (Math.round(n.x / 4) - R) * 4, Z0 = (Math.round(n.z / 4) - R) * 4;
       const m = new Uint8Array(W * W), q = new Int32Array(W * W), lim = n.lk + 0.5;
+      // (a river lower than the lake keeps a strip of land between them: its course, widened by 4 blocks past its banks, is
+      //  closed to the lake's water before the fill — m = 2)
+      const T = RV.S, R4 = R * 4;
+      for (let TJ = Math.floor((Z0) / T); TJ <= Math.floor((Z0 + 2 * R4) / T); TJ++) for (let TI = Math.floor((X0) / T); TI <= Math.floor((X0 + 2 * R4) / T); TI++) {
+        for (const sg of this.tile(TI, TJ)) {
+          if (sg.maxx + 16 < X0 || sg.minx - 16 > X0 + 2 * R4 || sg.maxz + 16 < Z0 || sg.minz - 16 > Z0 + 2 * R4) continue;
+          const lv = this.levels(sg), P = sg.pts;
+          for (let k = 0; k <= sg.K; k++) {
+            if (Math.floor(lv[k] + 0.5) >= n.lk) continue;
+            const rr = (sg.hw0 + (sg.hw1 - sg.hw0) * k / sg.K + 4) / 4, ci = (P[2 * k] - X0) / 4, cj = (P[2 * k + 1] - Z0) / 4;
+            for (let jj = Math.max(0, Math.floor(cj - rr)); jj <= Math.min(W - 1, Math.ceil(cj + rr)); jj++) for (let ii = Math.max(0, Math.floor(ci - rr)); ii <= Math.min(W - 1, Math.ceil(ci + rr)); ii++) {
+              if ((ii - ci) * (ii - ci) + (jj - cj) * (jj - cj) <= rr * rr) m[jj * W + ii] = 2;
+            }
+          }
+        }
+      }
       let qh = 0, qt = 0;
       const c0 = R * W + R;
+      if (m[c0] === 2) { m.fill(0); return (n.mask = { m, dist: new Uint8Array(W * W).fill(255), W, X0, Z0 }); }
       m[c0] = 1; q[qt++] = c0;
       while (qh < qt) {
         const c = q[qh++], ci = c % W, cj = (c / W) | 0;
@@ -276,7 +294,37 @@
           m[cc] = 1; q[qt++] = cc;
         }
       }
-      return (n.mask = { m, W, X0, Z0 });
+      for (let c = 0; c < W * W; c++) if (m[c] === 2) m[c] = 0;
+      // the rim: for each corner outside the water within RIM corners of it, its distance to the water (a breadth-first ring)
+      const dist = new Uint8Array(W * W).fill(255);
+      qh = 0; qt = 0;
+      for (let c = 0; c < W * W; c++) if (m[c]) { dist[c] = 0; q[qt++] = c; }
+      while (qh < qt) {
+        const c = q[qh++], ci = c % W, cj = (c / W) | 0, d = dist[c] + 1;
+        if (d > RV.RIM) continue;
+        for (let k = 0; k < 4; k++) {
+          const ii = ci + (k === 0 ? 1 : k === 1 ? -1 : 0), jj = cj + (k === 2 ? 1 : k === 3 ? -1 : 0);
+          if (ii < 0 || jj < 0 || ii >= W || jj >= W) continue;
+          const cc = jj * W + ii; if (dist[cc] <= d) continue;
+          dist[cc] = d; q[qt++] = cc;
+        }
+      }
+      return (n.mask = { m, dist, W, X0, Z0 });
+    }
+    // the height a lake's rim keeps against the valleys (the climate's carving): over the land within RIM corners of a lake's
+    // water, its level + 1 rising half a block a block outward; 0 where no lake is near
+    rimAt(X, Z) {
+      const list = this.tileLakes(Math.floor(X / RV.S), Math.floor(Z / RV.S));
+      let h = 0;
+      for (let i = 0; i < list.length; i++) {
+        const n = list[i], k = this.lakeMask(n), ii = Math.round((X - k.X0) / 4), jj = Math.round((Z - k.Z0) / 4);
+        if (ii < 0 || jj < 0 || ii >= k.W || jj >= k.W) continue;
+        const d = k.dist[jj * k.W + ii];
+        if (d === 0 || d === 255) continue;
+        const r = n.lk + 1 + d * 2;
+        if (r > h) h = r;
+      }
+      return h;
     }
     // the lake a column lies in: the nearest lake node whose water reaches the column's corner and stands over its ground
     lakeAt(x, z, tc) {
@@ -336,10 +384,14 @@
       lv[K] = L1;
       // … and never steeper than a block in three on the way (from the next node back up: the river cuts into a steep slope
       // rather than tumbling down it step on step — each step of rock has two blocks of water below it)
+      let len = 0;
       for (let k = K - 1; k >= 0; k--) {
-        const st = Math.hypot(pts[2 * k + 2] - pts[2 * k], pts[2 * k + 3] - pts[2 * k + 1]) * RV.SSTEP;
+        const dl = Math.hypot(pts[2 * k + 2] - pts[2 * k], pts[2 * k + 3] - pts[2 * k + 1]), st = dl * RV.SSTEP;
         if (lv[k] > lv[k + 1] + st) lv[k] = lv[k + 1] + st;
+        len += dl;
       }
+      const slope = (lv[0] - lv[K]) / Math.max(1, len);
+      sg.qh = slope > 0.2 ? 3 : slope > 0.1 ? 2 : 1;
       return (sg.lv = lv);
     }
     // the segment a segment flows into (null at the sea or a pit)
@@ -387,7 +439,10 @@
       const o = out || {};
       o.d = bd; o.hw = best.hw0 + (best.hw1 - best.hw0) * (bk + bu) / best.K;
       o.L = best.lv[bk] + (best.lv[bk + 1] - best.lv[bk]) * bu;
-      o.top = Math.floor(o.L + 0.5);
+      // the top water block: the level rounded, on a steep stretch to whole steps of 2 or 3 blocks above the next node's level
+      // (fewer, higher steps with longer pools between them; the floor keeps it falling, and at the next node it is that level)
+      const qh = best.qh, qb = best.lv[best.K];
+      o.top = qh > 1 ? qb + qh * Math.floor((o.L - qb + 0.5) / qh) : Math.floor(o.L + 0.5);
       o.dep = 1 + Math.round(o.hw * 0.5);
       o.t = best.t; o.seg = best;
       return o;
@@ -422,9 +477,10 @@
     c.rvTop = 0;
     const net = RV.net(this), q = net.query(X, Z, QC);
     if (!q) { const lk = net.lakeAt(X, Z, c.H); if (lk >= 0) c.rvTop = lk; return c; }
-    const dp = Math.max(0, q.d - q.hw), mt = c.mountain || 0;
+    const dp = Math.max(0, q.d - q.hw), mt = c.mountain || 0, H0 = c.H;
     const Hv = q.top + 1 + dp * (0.28 + 0.6 * mt) + (dp > 4 ? (dp - 4) * (dp - 4) * (0.012 + 0.03 * mt) : 0);
     if (Hv < c.H) c.H = lerp(Hv, c.H, ss(RV.RQ - 16, RV.RQ, q.d));
+    if (c.H < H0) { const rim = net.rimAt(X, Z); if (rim > c.H) c.H = Math.min(H0, rim); }   // (a lake's rim is not cut away)
     c.A = lerp(c.A, Math.min(c.A, 1), 1 - ss(q.hw + 2, q.hw + 24, q.d));
     c.river = Math.max(c.river || 0, 1 - ss(q.hw, q.hw + 8, q.d));
     if (q.d < q.hw + 1) c.rvTop = q.top;
@@ -496,7 +552,7 @@
         const topRock = wt[k];
         for (let y = Math.max(1, from - 1); y <= topRock; y++) {
           const bi = (y << 8) | col;
-          if (!solid(blocks[bi])) blocks[bi] = y === topRock ? ((M.hash3(x, y, z, g.seed) & 3) === 0 ? S.cobble : S.mossycobble) : S.stone;
+          if (!solid(blocks[bi])) blocks[bi] = y === topRock ? ((M.hash3(x, y, z, g.seed) & 3) === 0 ? S.andesite : S.mossycobble) : S.stone;
         }
         if (kind[k] === 1) for (let y = topRock + 1; y <= tc; y++) blocks[(y << 8) | col] = 0;
         if (kind[k] !== 3) biome[col] = rb;
