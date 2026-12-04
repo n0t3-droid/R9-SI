@@ -21352,6 +21352,7 @@ GEN.STRATA2_VGEN=19;
 GEN.TREES3_VGEN=20;
 GEN.AQUA_VGEN=23;
 GEN.TOWN23_VGEN=23;
+GEN.RIVER_VGEN=24;
 GEN.trees3=(g)=> !!g&&(g.vgen|0)>=GEN.TREES3_VGEN;
 GEN.trees2=(g)=> !!g&&(g.vgen|0)>=GEN.TREE2_VGEN;
 const plant2=(w,name,x,y,z,rng)=>{
@@ -21941,7 +21942,8 @@ const plateau=smoothstep(0.35,0.7,c)*smoothstep(-0.45,-0.2,e)*(1-smoothstep(-0.1
 H=lerp(H,Math.max(H,118+pv*10),plateau*0.6);
 const riverW=1-smoothstep(0.018,0.085,Math.abs(w));
 const riverAllowed=smoothstep(-0.16,-0.04,c)*(1-mountain*0.8);
-const river=riverW*riverAllowed;
+let river=riverW*riverAllowed;
+if(this.vgen>=GEN.RIVER_VGEN)river=0;
 if(river>0)H=lerp(H,SEA-4,river);
 const swampy=smoothstep(0.45,0.75,e)*inland*(1-mountain);
 H=lerp(H,Math.min(H,64.3),swampy*0.85);
@@ -22085,6 +22087,8 @@ const open=this.vgen>=GEN.AQUA_VGEN?this.openMask():null;
 this.carveCaves(blocks,cx,cz,H,climate,biome,open);
 this.carveRavines(blocks,cx,cz,H,open);
 if(open)this.aquifer(blocks,cx,cz,open);
+
+if(this.vgen>=GEN.RIVER_VGEN&&VR.Rivers&&VR.Rivers.on(this))VR.Rivers.chunk(this,cx,cz,blocks,H,biome,climate);
 
 const topY=new Uint8Array(256);
 this.surface(blocks,cx,cz,H,climate,biome,topY);
@@ -22539,6 +22543,9 @@ const bio0=this.biomeFor(cl0,h0),key0=BIOMES[bio0].key;
 const T=GEN.TREES,SS=GEN.STRUCT;
 const S=GEN.S();
 
+const R24=this.vgen>=GEN.RIVER_VGEN&& !!this.waterTop;
+const dry=(x,z,r)=> !R24||(this.waterTop(x,z)<0&&(!r||(this.waterTop(x-r,z-r)<0&&this.waterTop(x+r,z-r)<0&&this.waterTop(x-r,z+r)<0&&this.waterTop(x+r,z+r)<0)));
+
 const dens=TREE_DENS[key0]||0;
 let n=Math.floor(dens)+(rng.next()<dens%1?1:0);
 for(let i=0;i<n;i++){
@@ -22550,6 +22557,7 @@ if(y<=SEA-1)continue;
 const cl=this._treeCl=this.climateAt(x,z,this._treeCl);
 const bio=this.biomeFor(cl,y-1),key=BIOMES[bio].key;
 if(key.indexOf('ocean')>=0||key==='river'||key==='beach'||key==='stony_shore'||key==='desert')continue;
+if(!dry(x,z))continue;
 this.tree(w,key,x,y,z,rng);
 }
 
@@ -22559,14 +22567,14 @@ if(rng.next()>0.5)continue;
 const x=fx0+2+rng.int(12),z=fz0+2+rng.int(12),y=this.surfaceY(x,z)+1;
 if(y<SEA+2||y>SEA+7)continue;
 const cl=this._treeCl=this.climateAt(x,z,this._treeCl);
-if(BIOMES[this.biomeFor(cl,y-1)].key!=='beach')continue;
+if(BIOMES[this.biomeFor(cl,y-1)].key!=='beach'|| !dry(x,z))continue;
 GEN.palmTree((px,py,pz,name,props)=>w.place(px,py,pz,R.S(name,props),1),x,y,z,0,rng);
 }
 
-if((key0==='old_growth_pine_taiga'||key0==='old_growth_spruce_taiga')&&rng.chance(0.5)){const x=fx0+rng.int(16),z=fz0+rng.int(16);T.boulder(w,x,this.surfaceY(x,z)+1,z,rng);}
-if(key0==='ice_spikes')for(let i=0;i<2;i++)if(rng.chance(0.6)){const x=fx0+3+rng.int(10),z=fz0+3+rng.int(10);T.spike(w,x,this.surfaceY(x,z)+1,z,rng);}
-if(key0==='dappled_forest'&&rng.chance(0.5)){const x=fx0+2+rng.int(8),z=fz0+2+rng.int(8);T.fallenLog(w,x,this.surfaceY(x,z)+1,z,rng);}
-if((key0==='dark_forest'||key0==='mushroom_fields')&&rng.chance(0.4)){const x=fx0+3+rng.int(10),z=fz0+3+rng.int(10);const y=this.surfaceY(x,z)+1;if(y>SEA+1)T.hugeMushroom(w,x,y,z,rng,rng.chance(0.5));}
+if((key0==='old_growth_pine_taiga'||key0==='old_growth_spruce_taiga')&&rng.chance(0.5)){const x=fx0+rng.int(16),z=fz0+rng.int(16);if(dry(x,z,2))T.boulder(w,x,this.surfaceY(x,z)+1,z,rng);}
+if(key0==='ice_spikes')for(let i=0;i<2;i++)if(rng.chance(0.6)){const x=fx0+3+rng.int(10),z=fz0+3+rng.int(10);if(dry(x,z,2))T.spike(w,x,this.surfaceY(x,z)+1,z,rng);}
+if(key0==='dappled_forest'&&rng.chance(0.5)){const x=fx0+2+rng.int(8),z=fz0+2+rng.int(8);if(dry(x,z,4))T.fallenLog(w,x,this.surfaceY(x,z)+1,z,rng);}
+if((key0==='dark_forest'||key0==='mushroom_fields')&&rng.chance(0.4)){const x=fx0+3+rng.int(10),z=fz0+3+rng.int(10);const y=this.surfaceY(x,z)+1;if(y>SEA+1&&dry(x,z,3))T.hugeMushroom(w,x,y,z,rng,rng.chance(0.5));}
 if(key0.indexOf('frozen_ocean')>=0&&rng.chance(0.3)){const x=fx0+3+rng.int(10),z=fz0+3+rng.int(10);for(let i=0;i<1;i++){const h=5+rng.int(12),r=3+rng.int(4);for(let dy= -6;dy<h;dy++){const rr=Math.round(r*(1-Math.max(0,dy)/h));for(let dx= -rr;dx<=rr;dx++)for(let dz= -rr;dz<=rr;dz++)if(dx*dx+dz*dz<=rr*rr+rng.next())w.set(x+dx,SEA+dy,z+dz,dy>h-3&&rng.chance(0.5)?S.snowblock:rng.chance(0.08)?S.blueice:S.packed);}}}
 
 const sr=rng.next();
@@ -22577,12 +22585,12 @@ const sr=rng.next();
 const designed=this.vgen>=9&&VR.Heart&&VR.Heart.noRandom&&VR.Heart.noRandom(this,fx0+8,fz0+8);
 if(sr<0.11){const x=fx0+4+rng.int(8),z=fz0+4+rng.int(8),y=12+rng.int(40);if(y<this.surfaceY(x,z)-10)SS.dungeon(w,x,y,z,rng,chests);}
 else if(designed){}
-else if(sr<0.14&&key0==='desert'){const x=fx0+8,z=fz0+8;SS.well(w,x,this.surfaceY(x,z)+1,z,rng);}
-else if(sr<0.16&&h0>SEA+2&&key0!=='river'){const x=fx0+6,z=fz0+6;SS.ruinedGate(w,x,this.surfaceY(x,z)+1,z,rng,chests);}
-else if(sr<0.2&&key0==='dappled_forest'){const x=fx0+8,z=fz0+8;SS.camp(w,x,this.surfaceY(x,z)+1,z,rng,chests);}
-else if(sr<0.215&&(key0==='plains'||key0==='meadow'||key0==='forest'||key0==='windswept_hills')&&h0>SEA+3){const x=fx0+8,z=fz0+8;SS.tower(w,x,this.surfaceY(x,z)+1,z,rng,chests);}
+else if(sr<0.14&&key0==='desert'){const x=fx0+8,z=fz0+8;if(dry(x,z,4))SS.well(w,x,this.surfaceY(x,z)+1,z,rng);}
+else if(sr<0.16&&h0>SEA+2&&key0!=='river'){const x=fx0+6,z=fz0+6;if(dry(x,z,6))SS.ruinedGate(w,x,this.surfaceY(x,z)+1,z,rng,chests);}
+else if(sr<0.2&&key0==='dappled_forest'){const x=fx0+8,z=fz0+8;if(dry(x,z,6))SS.camp(w,x,this.surfaceY(x,z)+1,z,rng,chests);}
+else if(sr<0.215&&(key0==='plains'||key0==='meadow'||key0==='forest'||key0==='windswept_hills')&&h0>SEA+3){const x=fx0+8,z=fz0+8;if(dry(x,z,6))SS.tower(w,x,this.surfaceY(x,z)+1,z,rng,chests);}
 if(rng.chance(0.045)){const x=fx0+5+rng.int(6),z=fz0+5+rng.int(6),y=12+rng.int(36);if(y<this.surfaceY(x,z)-12)SS.geode(w,x,y,z,rng,GEN.noCry(this));}
-if(!designed&&(cl0.w< -0.4&&cl0.e>0.2)&&rng.chance(0.12)&&h0>SEA+1&&h0<110){const x=fx0+6+rng.int(4),z=fz0+6+rng.int(4);SS.sulfurSpring(w,x,this.surfaceY(x,z),z,rng);}
+if(!designed&&(cl0.w< -0.4&&cl0.e>0.2)&&rng.chance(0.12)&&h0>SEA+1&&h0<110){const x=fx0+6+rng.int(4),z=fz0+6+rng.int(4);if(dry(x,z,5))SS.sulfurSpring(w,x,this.surfaceY(x,z),z,rng);}
 }
 tree(w,key,x,y,z,rng){
 const T=GEN.TREES;
@@ -26424,11 +26432,22 @@ if(!bk||bk.ocean||(BAD.test(bk.key)&& !(home&&relax>1&& /beach|shore|stony/.test
 if(cl.canyon>0.18||cl.ember>0.45||cl.river>0.3)continue;
 
 let mn=h,mx=h,sum=h,n=1,wet=0,mn2=h,mx2=h;
+const R24= !!(VR.Rivers&&VR.Rivers.on(g)&&g.waterTop);
+if(R24){
+const net=VR.Rivers.net(g),Q={};
+let near=false;
+for(let dz= -28;dz<=28&& !near;dz+=7)for(let dx= -28;dx<=28;dx+=7){
+if(dx*dx+dz*dz>28*28)continue;
+const rq=net.query(x+dx,z+dz,Q);
+if((rq&&rq.d<rq.hw+3)||net.lakeAt(x+dx,z+dz,g.surfaceY(x+dx,z+dz))>=0){near=true;break;}
+}
+if(near)continue;
+}
 for(let a=0;a<12;a++)for(const r of[12,26]){
 const px=Math.round(x+Math.cos(a*0.5236)*r),pz=Math.round(z+Math.sin(a*0.5236)*r);
-const y=g.surfaceY(px,pz);
-if(r===12){if(y<=SEA+1)wet=99;mn=Math.min(mn,y);mx=Math.max(mx,y);sum+=y;n++;}
-else{if(y<=SEA)wet++;else{mn2=Math.min(mn2,y);mx2=Math.max(mx2,y);}}
+const y=g.surfaceY(px,pz),rw=R24&&g.waterTop(px,pz)>=0;
+if(r===12){if(y<=SEA+1||rw)wet=99;mn=Math.min(mn,y);mx=Math.max(mx,y);sum+=y;n++;}
+else{if(y<=SEA||rw)wet++;else{mn2=Math.min(mn2,y);mx2=Math.max(mx2,y);}}
 }
 if(wet>5||mx-mn>8*relax||mx2-mn2>18*relax)continue;
 if(g.nearestOutpost){const o=g.nearestOutpost(x,z);if(o&&(o.x-x)**2+(o.z-z)**2<125*125)continue;}
@@ -26549,6 +26568,11 @@ const oi=(x,z)=>{const lx=x-cx+RAD,lz=z-cz+RAD;return(lx<0||lz<0||lx>=SZ||lz>=SZ
 const hcache=new Map();
 const ground=(x,z)=>{const k=x*65536+z;let h=hcache.get(k);if(h===undefined){h=g.surfaceY(x,z);hcache.set(k,h);}return h;};
 
+
+const R24= !!(VR.Rivers&&VR.Rivers.on(g)&&g.waterTop),wcache=new Map();
+const wtop=(x,z)=>{if(!R24)return-1;const k=x*65536+z;let w=wcache.get(k);if(w===undefined){w=g.waterTop(x,z);wcache.set(k,w);}return w;};
+const wetR=(x,z)=>R24&&wtop(x,z)>=0;
+
 const ops=tupleList(4),fills=tupleList(5);
 const crownCands=[];
 const palms=[],drops=[];
@@ -26657,7 +26681,7 @@ if(S.modern&&VG.modern){
 const[mw,md]=VG.modern.DIMS.hall[0],du=mw>>1;
 const fcx=cx,fcz=cz-PR-6,ox=fcx+du,oz=fcz;
 let ok=true,mn=999,mx= -999;
-for(let u= -3;u<mw+3&&ok;u++)for(let v= -3;v<md+3;v++){const x=ox-u,z=oz-v,o=oi(x,z);if(o<0||occ[o]===2){ok=false;break;}if(u>=0&&u<mw&&v>=0&&v<md){const y=ground(x,z);if(y<=SEA){ok=false;break;}mn=Math.min(mn,y);mx=Math.max(mx,y);}}
+for(let u= -3;u<mw+3&&ok;u++)for(let v= -3;v<md+3;v++){const x=ox-u,z=oz-v,o=oi(x,z);if(o<0||occ[o]===2){ok=false;break;}if(wetR(x,z)){ok=false;break;}if(u>=0&&u<mw&&v>=0&&v<md){const y=ground(x,z);if(y<=SEA){ok=false;break;}mn=Math.min(mn,y);mx=Math.max(mx,y);}}
 if(ok&&mx-mn<=12){
 for(let u= -3;u<mw+3;u++)for(let v= -3;v<md+3;v++){const o=oi(ox-u,oz-v);const inner=u>=0&&u<mw&&v>=0&&v<md;occ[o]=inner?3:7;}
 mansionLot={kind:'hall',w:mw,d:md,r:2,ox,oz,F:Math.max(py,mx-3)+1,road:0,fcx,fcz,mn,py:g.vgen>=21?py:undefined};
@@ -26683,7 +26707,15 @@ const DEFER=g.vgen>=22,streetJobs=[];
 
 const T23=g.vgen>=VR.GEN.TOWN23_VGEN;
 
-const eg=(x,z)=>{const gy=ground(x,z);return gy<=SEA+1?SEA+1:gy;};
+const eg=(x,z)=>{
+const gy=ground(x,z);
+if(R24){
+let w= -1;
+for(let dz= -3;dz<=3;dz+=3)for(let dx= -3;dx<=3;dx+=3){const t=wtop(x+dx,z+dz);if(t>w)w=t;}
+if(w>=0)return Math.max(gy<=SEA+1?SEA+1:gy,w+1);
+}
+return gy<=SEA+1?SEA+1:gy;
+};
 const street=(job)=>{if(DEFER)streetJobs.push(job);else job();};
 for(let r=0;r<nR;r++){
 yield;
@@ -26701,10 +26733,10 @@ const ix=Math.round(x),iz=Math.round(z);
 const o0=oi(ix,iz);
 if(o0<0||Math.hypot(ix-cx,iz-cz)>RAD-4||occ[o0]===7)break;
 if(T23){
-if(ground(ix,iz)<=SEA+1){
+if(ground(ix,iz)<=SEA+1||wetR(ix,iz)){
 if(!wetRun){
 let land=false,xx=x,zz=z,aa=ang;
-for(let q=1;q<=16&& !land;q++){aa+=curve;xx+=Math.cos(aa);zz+=Math.sin(aa);const jx=Math.round(xx),jz=Math.round(zz),oq=oi(jx,jz);if(oq<0||Math.hypot(jx-cx,jz-cz)>RAD-4||occ[oq]===7)break;if(ground(jx,jz)>SEA+1)land=true;}
+for(let q=1;q<=16&& !land;q++){aa+=curve;xx+=Math.cos(aa);zz+=Math.sin(aa);const jx=Math.round(xx),jz=Math.round(zz),oq=oi(jx,jz);if(oq<0||Math.hypot(jx-cx,jz-cz)>RAD-4||occ[oq]===7)break;if(ground(jx,jz)>SEA+1&& !wetR(jx,jz))land=true;}
 if(!land)break;
 }
 wetRun++;
@@ -26788,7 +26820,7 @@ const ix=Math.round(cx+Math.cos(an)*Rr),iz=Math.round(cz+Math.sin(an)*Rr);
 if(last&&last[0]===ix&&last[1]===iz)continue;
 last=[ix,iz];
 const o=oi(ix,iz),gy=ground(ix,iz);
-if(o<0||occ[o]===2||occ[o]===7||gy<=SEA+1){seg=null;continue;}
+if(o<0||occ[o]===2||occ[o]===7||gy<=SEA+1||wetR(ix,iz)){seg=null;continue;}
 if(!seg){seg=[];segs.push(seg);}
 seg.push([ix,iz,an+Math.PI/2,cx+Math.cos(an)*Rr,cz+Math.sin(an)*Rr]);
 }
@@ -26796,7 +26828,7 @@ for(const pts of segs){
 yield;
 if(pts.length<12)continue;
 const pin=pts.map(p=>roadY.get(p[0]+','+p[1]));
-const hs=pts.map((p,k)=>pin[k]!==undefined?pin[k]:ground(p[0],p[1]));
+const hs=pts.map((p,k)=>pin[k]!==undefined?pin[k]:R24?eg(p[0],p[1]):ground(p[0],p[1]));
 const sm=hs.map((h,k)=>{if(pin[k]!==undefined)return pin[k];let s2=0,n2=0;for(let q= -3;q<=3;q++){const hh2=hs[k+q];if(hh2!==undefined){s2+=hh2;n2++;}}return Math.round(s2/n2);});
 for(let it=0;it<3;it++){for(let k=1;k<sm.length;k++)if(pin[k]===undefined)sm[k]=Math.max(sm[k-1]-1,Math.min(sm[k-1]+1,sm[k]));for(let k=sm.length-2;k>=0;k--)if(pin[k]===undefined)sm[k]=Math.max(sm[k+1]-1,Math.min(sm[k+1]+1,sm[k]));}
 if(T23){
@@ -26904,7 +26936,7 @@ let steps=0;
 for(const[x,z,y,walk]of roadCells){
 if((++steps&255)===0)yield;
 const gy=ground(x,z);
-if(gy<y)fill(x,z,gy+1,y-1,st(T23&&gy<=SEA?'stone_bricks':site.style==='desert'?'sandstone':'dirt'));
+if(gy<y)fill(x,z,gy+1,y-1,st(T23&&(gy<=SEA||wetR(x,z))?'stone_bricks':site.style==='desert'?'sandstone':'dirt'));
 fill(x,z,y+1,Math.max(y+4,gy+2),AIR);
 if(walk&&walkS){put(x,y,z,walkS);continue;}
 if(zebra.has(x+','+z)){put(x,y,z,st('asphalt_zebra',{axis:zebra.get(x+','+z)}));continue;}
@@ -26943,7 +26975,8 @@ if(inner){if(c!==0&&c!==6)return VG.fail('inner'+c);}
 else if(c===3||c===2)return VG.fail('margin'+c);
 else if(c===1&&BAND22&&u>= -1&&u<=w&&v>=0&&v<=d)return VG.fail('ring');
 if(Math.hypot(x-cx,z-cz)>RAD-2)return VG.fail('radius');
-if(inner&&(u===0||u===w-1||v===0||v===d-1||(u===du&&v===d>>1))){const y=ground(x,z);if(y<=SEA)return null;mn=Math.min(mn,y);mx=Math.max(mx,y);}
+if(inner&&(u===0||u===w-1||v===0||v===d-1||(u===du&&v===d>>1))){const y=ground(x,z);if(y<=SEA||wetR(x,z))return null;mn=Math.min(mn,y);mx=Math.max(mx,y);}
+else if(R24&&wetR(x,z))return VG.fail('wet');
 }
 if(mx-mn>(kind==='base'||(S.modern&&(kind==='hall'||kind==='factory'||kind==='school'))?9:(S.modern&&(kind==='home'||kind==='lot'))?8:V2?6:5))return VG.fail('steep');
 
@@ -28822,7 +28855,16 @@ VG.hallFits=function(g,x,z,seed){
 const r=(seed>>>3)&3;
 let wet=0,n=0,mn=1e9,mx= -1e9;
 for(let u= -48;u<=48;u+=12)for(let v= -80;v<=80;v+=16){const q=ROT[r](u,v),y=g.surfaceY(x+q[0],z+q[1]);n++;if(y<=SEA+1)wet++;mn=Math.min(mn,y);mx=Math.max(mx,y);}
-return wet*4<=n&&mx-mn<=64;
+if(!(wet*4<=n&&mx-mn<=64))return false;
+
+if(VR.Rivers&&VR.Rivers.on(g)){
+const net=VR.Rivers.net(g),Q={};
+for(let u= -56;u<=56;u+=8)for(let v= -88;v<=88;v+=8){
+const q=ROT[r](u,v),px=x+q[0],pz=z+q[1],rq=net.query(px,pz,Q);
+if((rq&&rq.d<rq.hw+6)||net.lakeAt(px,pz,g.surfaceY(px,pz))>=0)return false;
+}
+}
+return true;
 };
 
 const C=VG.HALL_CODE={OUT:0,WALL:1,STREET:2,PLAZA:3,LANE:4,FRONT:5,HOUSE:6,YARD:7,WALK:8,STALL:9,GALLERY:10,FORE:11,CROSS:12,LOGGIA:13,STAIR:14,PIER:15};
@@ -37406,6 +37448,597 @@ P.pieces.push({kind:'glow_ring',x,z,y:y0+1,i});
 
 
 
+
+
+
+(function(VR){
+'use strict';
+const M=VR.M,GEN=VR.GEN,SEA=VR.C.SEA;
+const OG=VR.OverworldGen&&VR.OverworldGen.prototype;
+if(!OG|| !GEN)return;
+const RV=VR.Rivers={};
+RV.S=64;
+RV.JIT=0.7;
+RV.SRC=3;
+RV.ACC_D=8;
+RV.DV=5;
+RV.SMAX=0.1;
+RV.SMTN=0.14;
+RV.SSTEP=0.34;
+RV.WALL_R=1050;
+RV.RQ=56;
+RV.LAKE_R=104;
+RV.RIM=4;
+RV.PADS=[12,32];
+RV.LAT=[20];
+RV.DL=2;
+RV.MAXNODES=150000;
+const ss=M.smoothstep,lerp=M.lerp;
+RV.on=(g)=> !!(g&&g.vgen>=GEN.RIVER_VGEN&&g.singleBiome<0&& !g.flat);
+RV.hw=(acc)=>Math.min(9,1.5+0.9*Math.sqrt(acc));
+const prevCompute=OG.computeClimate;
+RV.raw=(g,X,Z)=>prevCompute.call(g,X,Z);
+
+
+let SCR=null;
+function scratch(NN,own){
+if(own)return{n:own,E:new Float64Array(own),wl:new Uint8Array(own),F:new Float64Array(own),done:new Uint8Array(own),heap:new Int32Array(own*8+16),mark:new Int8Array(own),q:new Int32Array(own),seen:new Int32Array(own),stamp:0,P2:new Int16Array(own)};
+if(SCR&&SCR.n>=NN)return SCR;
+return(SCR={n:NN,E:new Float64Array(NN),wl:new Uint8Array(NN),F:new Float64Array(NN),done:new Uint8Array(NN),heap:new Int32Array(NN*8+16),mark:new Int8Array(NN),q:new Int32Array(NN),seen:new Int32Array(NN),stamp:0,P2:new Int16Array(NN)});
+}
+
+class Net{
+constructor(g){
+this.g=g;this.seed=g.seed>>>0;
+this.heart= !!(VR.Heart&&VR.Heart.on&&VR.Heart.on(g));
+this.rows=new Map();this.nn=0;
+this.blocks=new Map();this.tiles=new Map();this.ltiles=new Map();this.rawH=new Map();
+}
+h01(I,J,s){return(M.hash2(I|0,J|0,(this.seed^s)|0)>>>0)/4294967296;}
+
+trim(){if(this.nn>RV.MAXNODES){this.rows.clear();this.nn=0;this.blocks.clear();this.tiles.clear();this.ltiles.clear();this.rawH.clear();}}
+node(I,J){
+let row=this.rows.get(I);
+if(row!==undefined){const n=row.get(J);if(n!==undefined)return n;}else{row=new Map();this.rows.set(I,row);}
+const S=RV.S,x=(I+0.5+(this.h01(I,J,0x51)-0.5)*RV.JIT)*S,z=(J+0.5+(this.h01(I,J,0x52)-0.5)*RV.JIT)*S;
+const c=RV.raw(this.g,Math.round(x/4)*4,Math.round(z/4)*4);
+const wall=(this.heart&&Math.hypot(x,z)<RV.WALL_R)||(c.ember||0)>0.2||(c.prism||0)>0.2||(c.canyon||0)>0.05;
+const n={I,J,x,z,E:c.H,mtn:c.mountain||0,t:c.t||0,wall,sea: !wall&&c.H<SEA-0.5,F:undefined,P2:0,lk:undefined,mask:null,down: -1,dI:0,dJ:0,kids:null,up:0,acc:0,L: -1,seg:undefined};
+row.set(J,n);this.nn++;
+return n;
+}
+
+rawAt(x,z){
+const X=Math.round(x/4)*4,Z=Math.round(z/4)*4;
+let row=this.rawH.get(X);
+if(row!==undefined){const h=row.get(Z);if(h!==undefined)return h;}else{row=new Map();this.rawH.set(X,row);}
+const h=RV.raw(this.g,X,Z).H;row.set(Z,h);
+return h;
+}
+
+
+
+
+
+F(n){if(n.F===undefined)this.fill(n);return n.F;}
+P2(n){if(n.F===undefined)this.fill(n);return n.P2;}
+fill(n){
+const BI=Math.floor(n.I/16),BJ=Math.floor(n.J/16),b=this.fblock(BI,BJ),k=(n.J-BJ*16)*16+(n.I-BI*16);
+n.F=b.F[k];n.P2=b.P2[k];
+}
+fblock(BI,BJ){
+let row=this.blocks.get(BI);
+if(row!==undefined){const b=row.get(BJ);if(b!==undefined)return b;}else{row=new Map();this.blocks.set(BI,row);}
+const I0=BI*16,J0=BJ*16,out={F:new Float64Array(256).fill(-1),P2:new Int16Array(256).fill(0)};
+const nested=this.flooding;this.flooding=true;
+try{this.flood(I0,J0,out,nested);}finally{this.flooding=nested;}
+row.set(BJ,out);
+return out;
+}
+flood(I0,J0,out,nested){
+for(let pi=0;pi<RV.PADS.length;pi++){
+const P=RV.PADS[pi],last=pi===RV.PADS.length-1,Wd=16+2*P,NN=Wd*Wd;
+const B=nested?scratch(0,NN):scratch(NN),E=B.E,wl=B.wl,F=B.F,done=B.done,heap=B.heap;
+wl.fill(0,0,NN);F.fill(Infinity,0,NN);done.fill(0,0,NN);
+let hn=0;
+const push=(k)=>{let i=hn++;heap[i]=k;while(i>0){const p=(i-1)>>1;if(F[heap[p]]<=F[k])break;heap[i]=heap[p];i=p;}heap[i]=k;};
+const pop=()=>{const top=heap[0],k=heap[--hn];let i=0;for(;;){let c=2*i+1;if(c>=hn)break;if(c+1<hn&&F[heap[c+1]]<F[heap[c]])c++;if(F[heap[c]]>=F[k])break;heap[i]=heap[c];i=c;}heap[i]=k;return top;};
+for(let j=0;j<Wd;j++)for(let i=0;i<Wd;i++){
+const nd=this.node(I0-P+i,J0-P+j),k=j*Wd+i;
+E[k]=nd.E;
+if(nd.wall)wl[k]=1;else if(nd.sea){F[k]=nd.E;push(k);}
+}
+while(hn>0){
+const k=pop();if(done[k])continue;done[k]=1;
+const i=k%Wd,j=(k/Wd)|0;
+for(let dj= -1;dj<=1;dj++){
+const jj=j+dj;if(jj<0||jj>=Wd)continue;
+for(let di= -1;di<=1;di++){
+const ii=i+di;if((di===0&&dj===0)||ii<0||ii>=Wd)continue;
+const kk=jj*Wd+ii;if(wl[kk]||done[kk])continue;
+const f=E[kk]>F[k]?E[kk]:F[k];
+if(f<F[kk]){F[kk]=f;push(kk);}
+}
+}
+}
+
+let ok=true;
+const mark=B.mark,q=B.q,seen=B.seen;
+mark.fill(0,0,NN);
+for(let j=P;j<P+16&&(ok||last);j++)for(let i=P;i<P+16;i++){
+const k=j*Wd+i;
+if(wl[k])continue;
+if(F[k]===Infinity){ok=false;continue;}
+if(!(E[k]<F[k])||mark[k]===1)continue;
+
+const f=F[k];let qh=0,qt=0,edge=false;
+const st= ++B.stamp;seen[k]=st;q[qt++]=k;
+while(qh<qt){
+const c=q[qh++],ci=c%Wd,cj=(c/Wd)|0;
+if(ci===0||cj===0||ci===Wd-1||cj===Wd-1){edge=true;break;}
+for(let dj= -1;dj<=1;dj++)for(let di= -1;di<=1;di++){
+if(di===0&&dj===0)continue;
+const cc=(cj+dj)*Wd+ci+di;
+if(seen[cc]===st||wl[cc]|| !(E[cc]<f))continue;
+seen[cc]=st;q[qt++]=cc;
+}
+}
+if(edge)ok=false;else for(let t=0;t<qt;t++)if(F[q[t]]===f)mark[q[t]]=1;
+}
+if(!ok&& !last)continue;
+
+const P2=B.P2;P2.fill(-1,0,NN);let qh=0,qt=0;
+for(let k=0;k<NN;k++){
+if(wl[k]||F[k]===Infinity)continue;
+const i=k%Wd,j=(k/Wd)|0;
+let low=false;
+for(let dj= -1;dj<=1&& !low;dj++)for(let di= -1;di<=1;di++){
+const ii=i+di,jj=j+dj;if((di===0&&dj===0)||ii<0||jj<0||ii>=Wd||jj>=Wd)continue;
+const kk=jj*Wd+ii;if(!wl[kk]&&F[kk]<F[k]){low=true;break;}
+}
+if(low||E[k]<SEA-0.5){P2[k]=0;q[qt++]=k;}
+}
+while(qh<qt){
+const c=q[qh++],ci=c%Wd,cj=(c/Wd)|0;
+for(let dj= -1;dj<=1;dj++)for(let di= -1;di<=1;di++){
+const ii=ci+di,jj=cj+dj;if((di===0&&dj===0)||ii<0||jj<0||ii>=Wd||jj>=Wd)continue;
+const cc=jj*Wd+ii;
+if(wl[cc]||P2[cc]>=0||F[cc]!==F[c])continue;
+P2[cc]=P2[c]+1;q[qt++]=cc;
+}
+}
+for(let j=0;j<16;j++)for(let i=0;i<16;i++){
+const k=(j+P)*Wd+(i+P);
+if(wl[k]||F[k]===Infinity)continue;
+out.F[j*16+i]=F[k];out.P2[j*16+i]=P2[k]<0?9999:P2[k];
+}
+break;
+}
+}
+
+
+down(n){
+if(n.down>=0)return n.down?this.node(n.dI,n.dJ):null;
+n.down=0;
+if(n.sea||n.wall)return null;
+const f=this.F(n);
+let best=null,bF=Infinity,bE=Infinity,flat=null,fP=Infinity,fE=Infinity;
+for(let dj= -1;dj<=1;dj++)for(let di= -1;di<=1;di++){
+if(di===0&&dj===0)continue;
+const m=this.node(n.I+di,n.J+dj);
+if(m.wall)continue;
+if(f<0){if(m.E<n.E&&m.E<bE){bE=m.E;best=m;}continue;}
+const fm=this.F(m);
+if(fm<0)continue;
+if(fm<f){if(fm<bF||(fm===bF&&m.E<bE)){bF=fm;bE=m.E;best=m;}}
+else if(fm===f){const p=this.P2(m);if(p<this.P2(n)&&(p<fP||(p===fP&&m.E<fE))){fP=p;fE=m.E;flat=m;}}
+}
+const d=best||flat;
+if(d){n.down=1;n.dI=d.I;n.dJ=d.J;}
+return d;
+}
+kids(n){
+if(n.kids)return n.kids;
+const out=[];
+for(let dj= -1;dj<=1;dj++)for(let di= -1;di<=1;di++){
+if(di===0&&dj===0)continue;
+const m=this.node(n.I+di,n.J+dj),d=this.down(m);
+if(d&&d.I===n.I&&d.J===n.J)out.push(m);
+}
+return(n.kids=out);
+}
+
+up(n){if(n.up)return n.up;let m=0;for(const k of this.kids(n)){const u=this.up(k);if(u>m)m=u;if(m+1>=RV.SRC)break;}return(n.up=Math.min(RV.SRC,m+1));}
+
+acc(n){return n.acc||(n.acc=this.accR(n,RV.ACC_D));}
+accR(n,r){let s=1;if(r>0)for(const k of this.kids(n))s+=this.accR(k,r-1);return s;}
+
+
+level(n){
+if(n.L>=0)return n.L;
+if(n.sea)return(n.L=SEA);
+const d=this.down(n),g=n.E-RV.DV;
+if(!d)return(n.L=Math.max(SEA,Math.round(g)));
+const ld=this.level(d),len=Math.hypot(d.x-n.x,d.z-n.z),smax=RV.SMAX+RV.SMTN*n.mtn;
+return(n.L=Math.round(Math.min(Math.max(g,ld),ld+smax*len)));
+}
+
+lake(n){
+if(n.lk!==undefined)return n.lk;
+n.lk= -1;
+if(n.sea||n.wall)return-1;
+const f=this.F(n);
+if(!(f>n.E))return-1;
+
+let m=n;
+for(let s=0;s<400;s++){const d=this.down(m);if(!d)return-1;if(this.F(d)<f)break;m=d;}
+if(!this.visible(m))return-1;
+const L=this.level(n);
+return(n.lk=L>=n.E-0.5?L: -1);
+}
+
+tileLakes(TI,TJ){
+let row=this.ltiles.get(TI);
+if(row!==undefined){const t=row.get(TJ);if(t!==undefined)return t;}else{row=new Map();this.ltiles.set(TI,row);}
+const T=RV.S,R=RV.LAKE_R,x0=TI*T-R,z0=TJ*T-R,x1=TI*T+T+R,z1=TJ*T+T+R,out=[];
+for(let J=Math.floor(z0/T);J<=Math.floor(z1/T);J++)for(let I=Math.floor(x0/T);I<=Math.floor(x1/T);I++){
+const n=this.node(I,J);
+if(n.x<x0||n.x>x1||n.z<z0||n.z>z1||this.lake(n)<0)continue;
+out.push(n);
+}
+row.set(TJ,out);
+return out;
+}
+
+
+lakeMask(n){
+if(n.mask)return n.mask;
+const R=RV.LAKE_R>>2,W=2*R+1,X0=(Math.round(n.x/4)-R)*4,Z0=(Math.round(n.z/4)-R)*4;
+const m=new Uint8Array(W*W),q=new Int32Array(W*W),lim=n.lk+0.5;
+
+
+const T=RV.S,R4=R*4;
+for(let TJ=Math.floor((Z0)/T);TJ<=Math.floor((Z0+2*R4)/T);TJ++)for(let TI=Math.floor((X0)/T);TI<=Math.floor((X0+2*R4)/T);TI++){
+for(const sg of this.tile(TI,TJ)){
+if(sg.maxx+16<X0||sg.minx-16>X0+2*R4||sg.maxz+16<Z0||sg.minz-16>Z0+2*R4)continue;
+const lv=this.levels(sg),P=sg.pts;
+for(let k=0;k<=sg.K;k++){
+if(Math.floor(lv[k]+0.5)>=n.lk)continue;
+const rr=(sg.hw0+(sg.hw1-sg.hw0)*k/sg.K+4)/4,ci=(P[2*k]-X0)/4,cj=(P[2*k+1]-Z0)/4;
+for(let jj=Math.max(0,Math.floor(cj-rr));jj<=Math.min(W-1,Math.ceil(cj+rr));jj++)for(let ii=Math.max(0,Math.floor(ci-rr));ii<=Math.min(W-1,Math.ceil(ci+rr));ii++){
+if((ii-ci)*(ii-ci)+(jj-cj)*(jj-cj)<=rr*rr)m[jj*W+ii]=2;
+}
+}
+}
+}
+let qh=0,qt=0;
+const c0=R*W+R;
+if(m[c0]===2){m.fill(0);return(n.mask={m,dist:new Uint8Array(W*W).fill(255),W,X0,Z0});}
+m[c0]=1;q[qt++]=c0;
+while(qh<qt){
+const c=q[qh++],ci=c%W,cj=(c/W)|0;
+for(let k=0;k<4;k++){
+const ii=ci+(k===0?1:k===1? -1:0),jj=cj+(k===2?1:k===3? -1:0);
+if(ii<0||jj<0||ii>=W||jj>=W)continue;
+const cc=jj*W+ii;
+if(m[cc]||(ii-R)*(ii-R)+(jj-R)*(jj-R)>R*R)continue;
+if(this.rawAt(X0+ii*4,Z0+jj*4)>=lim)continue;
+m[cc]=1;q[qt++]=cc;
+}
+}
+for(let c=0;c<W*W;c++)if(m[c]===2)m[c]=0;
+
+const dist=new Uint8Array(W*W).fill(255);
+qh=0;qt=0;
+for(let c=0;c<W*W;c++)if(m[c]){dist[c]=0;q[qt++]=c;}
+while(qh<qt){
+const c=q[qh++],ci=c%W,cj=(c/W)|0,d=dist[c]+1;
+if(d>RV.RIM)continue;
+for(let k=0;k<4;k++){
+const ii=ci+(k===0?1:k===1? -1:0),jj=cj+(k===2?1:k===3? -1:0);
+if(ii<0||jj<0||ii>=W||jj>=W)continue;
+const cc=jj*W+ii;if(dist[cc]<=d)continue;
+dist[cc]=d;q[qt++]=cc;
+}
+}
+return(n.mask={m,dist,W,X0,Z0});
+}
+
+
+rimAt(X,Z){
+const list=this.tileLakes(Math.floor(X/RV.S),Math.floor(Z/RV.S));
+let h=0;
+for(let i=0;i<list.length;i++){
+const n=list[i],k=this.lakeMask(n),ii=Math.round((X-k.X0)/4),jj=Math.round((Z-k.Z0)/4);
+if(ii<0||jj<0||ii>=k.W||jj>=k.W)continue;
+const d=k.dist[jj*k.W+ii];
+if(d===0||d===255)continue;
+const r=n.lk+1+d*2;
+if(r>h)h=r;
+}
+return h;
+}
+
+lakeAt(x,z,tc){
+const list=this.tileLakes(Math.floor(x/RV.S),Math.floor(z/RV.S));
+let best= -1,bd=RV.LAKE_R*RV.LAKE_R;
+for(let i=0;i<list.length;i++){
+const n=list[i],d2=(n.x-x)*(n.x-x)+(n.z-z)*(n.z-z);
+if(d2>=bd|| !(tc<n.lk))continue;
+const k=this.lakeMask(n),ii=Math.round((x-k.X0)/4),jj=Math.round((z-k.Z0)/4);
+if(ii<0||jj<0||ii>=k.W||jj>=k.W|| !k.m[jj*k.W+ii])continue;
+bd=d2;best=n.lk;
+}
+return best;
+}
+visible(n){return!n.sea&& !n.wall&& !!this.down(n)&&this.up(n)>=RV.SRC;}
+
+seg(n){
+if(n.seg!==undefined)return n.seg;
+if(!this.visible(n))return(n.seg=null);
+const d=this.down(n);
+const ax=n.x,az=n.z,bx=d.x,bz=d.z,len=Math.hypot(bx-ax,bz-az);
+const t0x=(bx-ax)/len,t0z=(bz-az)/len;
+let t1x=t0x,t1z=t0z;
+const dd=d.sea?null:this.down(d);
+if(dd){const l2=Math.hypot(dd.x-bx,dd.z-bz);t1x=(dd.x-bx)/l2;t1z=(dd.z-bz)/l2;}
+const a1=(this.h01(n.I,n.J,0x53)-0.5)*0.36,a2=(this.h01(n.I,n.J,0x54)-0.5)*0.24;
+const K=Math.max(8,Math.ceil(len/4));
+const pts=new Float64Array(2*(K+1)),lv=new Float64Array(K+1);
+let minx=Infinity,minz=Infinity,maxx= -Infinity,maxz= -Infinity;
+for(let k=0;k<=K;k++){
+const t=k/K,t2=t*t,t3=t2*t;
+const h00=2*t3-3*t2+1,h10=t3-2*t2+t,h01= -2*t3+3*t2,h11=t3-t2;
+const sn=Math.sin(Math.PI*t),o=len*sn*sn*(a1+a2*Math.sin(2*Math.PI*t));
+const x=h00*ax+h10*t0x*len+h01*bx+h11*t1x*len-t0z*o;
+const z=h00*az+h10*t0z*len+h01*bz+h11*t1z*len+t0x*o;
+pts[2*k]=x;pts[2*k+1]=z;
+if(x<minx)minx=x;if(x>maxx)maxx=x;if(z<minz)minz=z;if(z>maxz)maxz=z;
+}
+return(n.seg={I:n.I,J:n.J,dI:d.I,dJ:d.J,sea:d.sea,pts,lv:null,K,hw0:RV.hw(this.acc(n)),hw1:RV.hw(this.acc(d)),mtn:n.mtn,t:n.t,minx,minz,maxx,maxz});
+}
+
+
+
+levels(sg){
+if(sg.lv)return sg.lv;
+const K=sg.K,pts=sg.pts,lv=new Float64Array(K+1);
+const L0=this.level(this.node(sg.I,sg.J)),L1=this.level(this.node(sg.dI,sg.dJ));
+let m=L0;
+lv[0]=L0;
+for(let k=1;k<K;k++){
+const x=pts[2*k],z=pts[2*k+1],dx=pts[2*k+2]-pts[2*k-2],dz=pts[2*k+3]-pts[2*k-1],dl=Math.hypot(dx,dz)||1,nx= -dz/dl,nz=dx/dl;
+let g=this.rawAt(x,z)-RV.DV;
+for(const r of RV.LAT){const a=this.rawAt(x+nx*r,z+nz*r)-RV.DL,b=this.rawAt(x-nx*r,z-nz*r)-RV.DL;if(a<g)g=a;if(b<g)g=b;}
+if(g<m)m=g;
+lv[k]=m>L1?m:L1;
+}
+lv[K]=L1;
+
+
+let len=0;
+for(let k=K-1;k>=0;k--){
+const dl=Math.hypot(pts[2*k+2]-pts[2*k],pts[2*k+3]-pts[2*k+1]),st=dl*RV.SSTEP;
+if(lv[k]>lv[k+1]+st)lv[k]=lv[k+1]+st;
+len+=dl;
+}
+const slope=(lv[0]-lv[K])/Math.max(1,len);
+sg.qh=slope>0.2?3:slope>0.1?2:1;
+return(sg.lv=lv);
+}
+
+next(sg){if(sg.sea)return null;return this.seg(this.node(sg.dI,sg.dJ));}
+
+tile(TI,TJ){
+let row=this.tiles.get(TI);
+if(row!==undefined){const t=row.get(TJ);if(t!==undefined)return t;}else{row=new Map();this.tiles.set(TI,row);}
+const T=RV.S,x0=TI*T,z0=TJ*T,x1=x0+T,z1=z0+T,R=RV.RQ,out=[];
+for(let J=TJ-4;J<=TJ+4;J++)for(let I=TI-4;I<=TI+4;I++){
+const sg=this.seg(this.node(I,J));
+if(!sg||sg.maxx+R<x0||sg.minx-R>x1||sg.maxz+R<z0||sg.minz-R>z1)continue;
+out.push(sg);
+}
+row.set(TJ,out);
+return out;
+}
+
+
+query(x,z,out){
+this.trim();
+const T=RV.S,list=this.tile(Math.floor(x/T),Math.floor(z/T));
+if(list.length===0)return null;
+const R=RV.RQ;
+let best=null,bs=Infinity,bd=0,bk=0,bu=0;
+for(let s=0;s<list.length;s++){
+const sg=list[s];
+if(x<sg.minx-R||x>sg.maxx+R||z<sg.minz-R||z>sg.maxz+R)continue;
+const P=sg.pts;
+let md=Infinity,mk=0,mu=0;
+for(let k=0;k<sg.K;k++){
+const ax=P[2*k],az=P[2*k+1],dx=P[2*k+2]-ax,dz=P[2*k+3]-az,l2=dx*dx+dz*dz;
+let u=l2>0?((x-ax)*dx+(z-az)*dz)/l2:0;
+u=u<0?0:u>1?1:u;
+const ex=ax+dx*u-x,ez=az+dz*u-z,d2=ex*ex+ez*ez;
+if(d2<md){md=d2;mk=k;mu=u;}
+}
+const d=Math.sqrt(md);
+if(d>=R)continue;
+const hw=sg.hw0+(sg.hw1-sg.hw0)*(mk+mu)/sg.K,sc=d-hw;
+if(sc<bs){bs=sc;best=sg;bd=d;bk=mk;bu=mu;}
+}
+if(!best)return null;
+if(!best.lv)this.levels(best);
+const o=out||{};
+o.d=bd;o.hw=best.hw0+(best.hw1-best.hw0)*(bk+bu)/best.K;
+o.L=best.lv[bk]+(best.lv[bk+1]-best.lv[bk])*bu;
+
+
+const qh=best.qh,qb=best.lv[best.K];
+o.top=qh>1?qb+qh*Math.floor((o.L-qb+0.5)/qh):Math.floor(o.L+0.5);
+o.dep=1+Math.round(o.hw*0.5);
+o.t=best.t;o.seg=best;
+return o;
+}
+
+segmentsIn(x0,z0,x1,z1){
+const T=RV.S,out=[],seen=new Set();
+for(let TJ=Math.floor(z0/T);TJ<=Math.floor(z1/T);TJ++)for(let TI=Math.floor(x0/T);TI<=Math.floor(x1/T);TI++){
+for(const sg of this.tile(TI,TJ)){
+const k=sg.I+','+sg.J;
+if(seen.has(k)||sg.maxx<x0||sg.minx>x1||sg.maxz<z0||sg.minz>z1)continue;
+seen.add(k);
+const o=Object.assign({},sg);
+o.pts=[];for(let i=0;i<=sg.K;i++)o.pts.push([sg.pts[2*i],sg.pts[2*i+1]]);
+o.lv=Array.from(this.levels(sg));
+const nx=this.next(sg);o.next=nx?{lv:Array.from(this.levels(nx))}:null;
+out.push(o);
+}
+}
+return out;
+}
+}
+RV.Net=Net;
+RV.net=(g)=>g._rivers||(g._rivers=new Net(g));
+
+
+
+const QC={};
+OG.computeClimate=function(X,Z){
+const c=prevCompute.call(this,X,Z);
+if(!RV.on(this))return c;
+c.rvTop=0;
+const net=RV.net(this),q=net.query(X,Z,QC);
+if(!q){const lk=net.lakeAt(X,Z,c.H);if(lk>=0)c.rvTop=lk;return c;}
+const dp=Math.max(0,q.d-q.hw),mt=c.mountain||0,H0=c.H;
+const Hv=q.top+1+dp*(0.28+0.6*mt)+(dp>4?(dp-4)*(dp-4)*(0.012+0.03*mt):0);
+if(Hv<c.H)c.H=lerp(Hv,c.H,ss(RV.RQ-16,RV.RQ,q.d));
+if(c.H<H0){const rim=net.rimAt(X,Z);if(rim>c.H)c.H=Math.min(H0,rim);}
+c.A=lerp(c.A,Math.min(c.A,1),1-ss(q.hw+2,q.hw+24,q.d));
+c.river=Math.max(c.river||0,1-ss(q.hw,q.hw+8,q.d));
+if(q.d<q.hw+1)c.rvTop=q.top;
+else{const lk=net.lakeAt(X,Z,c.H);if(lk>=0)c.rvTop=lk;}
+return c;
+};
+
+
+
+
+const QW={};
+OG.waterTop=function(x,z){
+if(!RV.on(this))return-1;
+const net=RV.net(this),q=net.query(x,z,QW);
+if(q&&q.d<q.hw)return q.top;
+return net.lakeAt(x,z,this.surfaceY(x,z));
+};
+
+
+
+
+
+
+
+
+const Q={};
+RV.chunk=function(g,cx,cz,blocks,top,biome,climate){
+const net=RV.net(g),S=GEN.S(),T=RV.S,x0=cx*16,z0=cz*16;
+let any=false;
+for(let TJ=Math.floor((z0-2)/T);TJ<=Math.floor((z0+17)/T)&& !any;TJ++)for(let TI=Math.floor((x0-2)/T);TI<=Math.floor((x0+17)/T);TI++)if(net.tile(TI,TJ).length){any=true;break;}
+if(!any){
+for(let TJ=Math.floor((z0-2)/T);TJ<=Math.floor((z0+17)/T)&& !any;TJ++)for(let TI=Math.floor((x0-2)/T);TI<=Math.floor((x0+17)/T);TI++)if(net.tileLakes(TI,TJ).length){any=true;break;}
+if(!any)return;
+}
+const N=20,Wt=new Int16Array(N*N),kind=new Uint8Array(N*N),lo=new Int16Array(N*N),tp=new Int16Array(N*N),wt=new Int16Array(N*N).fill(-1);
+let wet=false,lk= -1;
+for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+const x=x0-2+i,z=z0-2+j,k=j*N+i,own=i>=2&&i<18&&j>=2&&j<18;
+const tc=own?top[(j-2)*16+(i-2)]:g.surfaceY(x,z);
+tp[k]=tc;
+const r=net.query(x,z,Q);
+if(r&&r.d<r.hw){
+const bed=Math.min(tc,r.top-Math.max(1,Math.round(r.dep*(1-(r.d/r.hw)*(r.d/r.hw)))));
+Wt[k]=r.top+1;kind[k]=1;lo[k]=bed+1;wet=true;
+}else if((lk=net.lakeAt(x,z,tc))>=0){
+Wt[k]=lk+1;kind[k]=2;lo[k]=tc+1;wet=true;
+}else if(tc<SEA){
+Wt[k]=SEA+1;kind[k]=3;lo[k]=tc+1;
+}
+}
+if(!wet)return;
+
+for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){
+const k=j*N+i;if(!Wt[k])continue;
+const mx=Math.max(Wt[k-1],Wt[k+1],Wt[k-N],Wt[k+N]);
+if(mx>Wt[k])wt[k]=mx-1;
+}
+const We=(k)=>(wt[k]>=0?0:Wt[k]);
+const solid=(b)=>b!==0&&(VR.R.T.flags[b]&VR.F.SOLID)!==0;
+const fluid=(b)=>b===S.water||b===S.lava;
+for(let j=2;j<18;j++)for(let i=2;i<18;i++){
+const k=j*N+i,col=(j-2)*16+(i-2),tc=tp[k];
+const x=x0+i-2,z=z0+j-2;
+const rb=climate&&climate[col]&&climate[col].t< -0.45?VR.BIOME.frozen_river:VR.BIOME.river;
+if(wt[k]>=0&&kind[k]!==0){
+
+let from=kind[k]===3?lo[k]:Math.min(lo[k],tc+1);
+for(const nk of[k-1,k+1,k-N,k+N])if(Wt[nk]>Wt[k]&&We(nk)>0&&lo[nk]<from)from=lo[nk];
+const topRock=wt[k];
+for(let y=Math.max(1,from-1);y<=topRock;y++){
+const bi=(y<<8)|col;
+if(!solid(blocks[bi]))blocks[bi]=y===topRock?((M.hash3(x,y,z,g.seed)&3)===0?S.andesite:S.mossycobble):S.stone;
+}
+if(kind[k]===1)for(let y=topRock+1;y<=tc;y++)blocks[(y<<8)|col]=0;
+if(kind[k]!==3)biome[col]=rb;
+}else if(kind[k]===1){
+const W=Wt[k],b0=lo[k]-1;
+for(let y=Math.max(1,b0-1);y<=b0;y++){const bi=(y<<8)|col;if(!solid(blocks[bi]))blocks[bi]=S.stone;}
+for(let y=b0+1;y<W;y++)blocks[(y<<8)|col]=S.water;
+for(let y=W;y<=tc;y++)blocks[(y<<8)|col]=0;
+biome[col]=rb;
+}else if(kind[k]===2){
+const W=Wt[k];
+for(let y=Math.max(1,tc-1);y<=tc;y++){const bi=(y<<8)|col;if(!solid(blocks[bi]))blocks[bi]=S.stone;}
+for(let y=tc+1;y<W;y++){const bi=(y<<8)|col,b=blocks[bi];if(b===0||fluid(b))blocks[bi]=S.water;}
+biome[col]=rb;
+}
+const ownW=We(k);
+for(const nk of[k-1,k+1,k-N,k+N]){
+
+const wn=We(nk);
+if(wn>0&&kind[nk]!==3&&wn>ownW){
+for(let y=Math.max(1,lo[nk]);y<wn;y++){const bi=(y<<8)|col;if(blocks[bi]===0)blocks[bi]=S.stone;}
+}
+
+if(kind[nk]===1){
+const a0=wt[nk]>=0?wt[nk]+1:Wt[nk];
+for(let y=a0;y<=tp[nk];y++){
+if(y<ownW)continue;
+const bi=(y<<8)|col;if(fluid(blocks[bi]))blocks[bi]=S.stone;
+}
+}
+}
+}
+};
+})(VR);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 (function(VR){
 'use strict';
 const LAND=VR.Land,HEART=VR.Heart,R=VR.R,M=VR.M,GEN=VR.GEN,SEA=VR.C.SEA;
@@ -38786,6 +39419,15 @@ let t=mixc(tint(grassTop,B.grass,1.0),dirt,0),s=mixc(dirt,t,0.18),cliff=stone;
 let kd=0,h=y+1,ax=0;
 const water=y<SEA;
 const ember=cl.ember>0.45||key==='ember_canyons';
+
+const rv=cl.rvTop||0;
+if(!water&&rv>SEA&&y<=rv){
+t=pn>0.25?clay:sand;s=t;cliff=sandstone;
+if(cold||B.frozen){kd=6;h=rv+1;t=ice;}
+else{kd=1;h=rv+0.9;ax=Math.min(62,(rv-y+1)& ~1);}
+o.t=t;o.s=s;o.cliff=cliff;o.kd=kd;o.h=h;o.ax=ax;o.water=true;o.cold=cold;
+return o;
+}
 if(water){
 const deep=SEA-y>6;
 t=deep?(B.warm?sand:gravel):(pn>0.25?clay:sand);
@@ -58479,7 +59121,7 @@ return m;
 HI.bytes=function(layers){let n=0;for(let lv=0;lv<HI.LEVELS;lv++)n+=(HI.N>>lv)*(HI.N>>lv)*4*2*layers;return n;};
 })(VR);
 
-VR.TEX_SRC_HASH="8b39fe8683ca9240";
+VR.TEX_SRC_HASH="3a18a154114d9003";
 
 
 
@@ -125054,7 +125696,7 @@ this.renderer&&(this.renderer.visDirty=true);
 async createWorld(o){
 const seedStr=o.seed;
 let seed=seedStr?(/^-?\d+$/.test(seedStr)?(parseInt(seedStr,10)>>>0):VR.seedFromString(seedStr)):(Math.floor(Math.random()*4294967295)>>>0);
-const meta={id:'w'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),name:o.name,seed,mode:o.mode,difficulty:o.difficulty||(VR.Peace?VR.Peace.DEFAULT:'peaceful'),type:o.type,cheats:o.cheats!==false,keep: !!o.keep,kit:o.kit!==false,created:Date.now(),lastPlayed:Date.now(),player:null,time:1000,dim:'overworld',vgen:o.vgen? +o.vgen:23};
+const meta={id:'w'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),name:o.name,seed,mode:o.mode,difficulty:o.difficulty||(VR.Peace?VR.Peace.DEFAULT:'peaceful'),type:o.type,cheats:o.cheats!==false,keep: !!o.keep,kit:o.kit!==false,created:Date.now(),lastPlayed:Date.now(),player:null,time:1000,dim:'overworld',vgen:o.vgen? +o.vgen:24};
 if(o.first&&VR.First)VR.First.mark(this,meta);
 await this.store.saveWorld(meta);
 this.startWorld(meta,true);
