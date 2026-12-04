@@ -1,0 +1,62 @@
+// v0.61 · Bedürfnisse (src/shared/drives.js): the people's needs as a few neurons — rested, fed, company, novelty, mood —
+// choose their free time; what a choice left behind is learned; who they like grows from time spent together.
+//  a · a hungry person goes to eat, a lonely one to people, a bored one somewhere new
+//  b · a month of free hours: no person does one thing all the time, and two people do not live the same month
+//  c · a choice that always leaves the mood worse is learned and chosen less
+//  d · Hebb: two who spend their evenings together like each other more than a stranger; each is the other's favourite
+//  e · everything stays bounded (levels 0…1, liking for at most WMAX people)
+//  f · the mood follows the body: fed, rested, in company is happier than hungry, tired and alone
+//   node test/drives.js
+'use strict';
+const VR = require('./load_shared.js');
+const D = VR.Drives;
+let fails = 0;
+const check = (ok, msg, info) => { if (!ok) fails++; console.log((ok ? '  ✓ ' : '  ✗ ') + msg + (info !== undefined ? '  (' + info + ')' : '')); };
+let rs = 12345; const rnd = () => { rs = (rs * 1103515245 + 12345) >>> 0; return rs / 4294967296; };
+const OPTS = ['lunch', 'cafe', 'plaza', 'stroll', 'park', 'home'];
+console.log('drives');
+{
+  const hungry = Object.assign(D.fresh(7), { f: 0.1, temp: 0.03 }), lonely = Object.assign(D.fresh(7), { s: 0.1, temp: 0.03 }), bored = Object.assign(D.fresh(7), { n: 0.08, f: 0.9, s: 0.9, temp: 0.03 });
+  const pick = (d) => { const c = {}; for (let i = 0; i < 200; i++) { const o = D.choose(d, OPTS, rnd()); c[o] = (c[o] || 0) + 1; } return c; };
+  const h = pick(hungry), l = pick(lonely), b = pick(bored);
+  check(((h.lunch || 0) + (h.cafe || 0)) > 150, 'a · hungry → eat', JSON.stringify(h));
+  check(((l.plaza || 0) + (l.cafe || 0)) > 150, 'a · lonely → to people', JSON.stringify(l));
+  check(((b.stroll || 0) + (b.park || 0)) > 150, 'a · bored → somewhere new', JSON.stringify(b));
+}
+// a month: each day work 8 h, two free blocks (lunch hour, evening 3 h in hour steps), sleep 8 h
+function month(seed, days, hook) {
+  const d = D.fresh(seed), count = {};
+  const free = (hours) => { for (let k = 0; k < hours; k++) { const o = D.choose(d, OPTS, rnd()), m0 = d.m; count[o] = (count[o] || 0) + 1; D.tick(d, 60, o, D.EFF[o].social ? 3 : 0, 0); if (hook) hook(d, o); D.learn(d, o, m0); } };
+  for (let day = 0; day < days; day++) { D.tick(d, 30, 'breakfast', 2, 0); D.tick(d, 240, 'work', 2, 0); free(1); D.tick(d, 240, 'work', 2, 0); free(3); D.tick(d, 480, 'sleep', 0, 0); }
+  return { d, count };
+}
+{
+  const A = month(11, 30), B = month(9999, 30);
+  const tot = (c) => Object.values(c).reduce((x, y) => x + y, 0);
+  const maxShare = (c) => Math.max(...Object.values(c)) / tot(c);
+  const diff = OPTS.reduce((s, o) => s + Math.abs((A.count[o] || 0) - (B.count[o] || 0)), 0) / tot(A.count);
+  check(maxShare(A.count) < 0.6 && maxShare(B.count) < 0.6 && Object.keys(A.count).length >= 4, 'b · no one thing all the time', JSON.stringify(A.count) + ' · ' + JSON.stringify(B.count));
+  check(diff > 0.1, 'b · two people live different months', 'difference ' + (diff * 100).toFixed(0) + ' %');
+  // c · the park always leaves them worse (a cold wind there, say)
+  const base = month(21, 30).count.park || 0;
+  const sad = month(21, 30, (d, o) => { if (o === 'park') d.m = Math.max(0, d.m - 0.15); }), sp = sad.count.park || 0;
+  check(sp < base * 0.6 && (sad.d.V.park || 0) < 0, 'c · a choice that leaves the mood worse is chosen less', 'park ' + base + ' → ' + sp + ', value ' + (sad.d.V.park || 0).toFixed(3));
+  // e
+  const ok = ['e', 'f', 's', 'n', 'm'].every((k) => A.d[k] >= 0 && A.d[k] <= 1);
+  check(ok, 'e · levels stay within 0…1', ['e', 'f', 's', 'n', 'm'].map((k) => k + ' ' + A.d[k].toFixed(2)).join(' '));
+}
+{
+  const a = Object.assign(D.fresh(1), { m: 0.8 }), b = Object.assign(D.fresh(2), { m: 0.8 });
+  for (let day = 0; day < 20; day++) { D.near(a, ['b'], 180); D.near(b, ['a'], 180); D.near(a, ['x' + day], 20); }
+  check((a.W.b || 0) > 3 * (a.W.x5 || 0) && D.favourite(a, ['b', 'x5', 'x19']) === 'b' && D.favourite(b, ['a', 'zz']) === 'a', 'd · Hebb: those who spend evenings together like each other', 'a→b ' + (a.W.b || 0).toFixed(3) + ', a→stranger ' + (a.W.x5 || 0).toFixed(3));
+  const c = D.fresh(3); c.m = 0.9;
+  for (let i = 0; i < 400; i++) D.near(c, ['p' + i], 30);
+  check(Object.keys(c.W).length <= D.WMAX, 'e · liking for at most ' + D.WMAX + ' people', Object.keys(c.W).length + '');
+}
+{
+  const good = Object.assign(D.fresh(5), { e: 0.9, f: 0.9, s: 0.9, n: 0.8 }), bad = Object.assign(D.fresh(5), { e: 0.15, f: 0.1, s: 0.2, n: 0.6 });
+  D.tick(good, 120, 'plaza', 3, 0.5); D.tick(bad, 120, 'work', 0, 0);
+  check(good.m > bad.m + 0.25, 'f · the mood follows the body', good.m.toFixed(2) + ' vs ' + bad.m.toFixed(2));
+}
+console.log(fails ? fails + ' FAILED' : 'all passed');
+process.exit(fails ? 1 : 0);

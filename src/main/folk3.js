@@ -171,6 +171,12 @@
     if (tod >= 12900 && tod < 22800) return { k: null, lids: 0, smile: 0, yawn: 0 };
     return { k: null, lids: 0, smile: 0.04, yawn: 0 };
   };
+  // v0.61 · the face from the person's own needs (drives.js) instead of the clock alone: tired lids and yawns from the rest
+  // that is gone, smiles from the mood (a glad one smiles often, a low one hardly), the clock's name kept for the rest
+  F3.moodOf = function (d, clock) {
+    const tired = d.e < 0.35 ? (0.35 - d.e) / 0.35 : 0;
+    return { k: clock.k, lids: Math.min(0.55, Math.max(clock.lids * 0.5, tired * 0.55)), smile: 0.005 + 0.25 * Math.max(0, d.m - 0.45), yawn: tired * 0.08 };
+  };
   F3.FAR_FACE = 6;
   F3.farFace = (d) => d >= F3.FAR_FACE;
   // the draw's options for a smooth person (villages.js draw → here, then FolkGPU.queue): the far face with a little
@@ -323,7 +329,7 @@
       const a = this.agents[i];
       if ((a.pos[0] - p.pos[0]) ** 2 + (a.pos[2] - p.pos[2]) ** 2 > 900) { a.mood = null; continue; }
       if (a.pose === 'sleep') { a.mood = null; continue; }
-      const m = a.mood = F3.mood(tod, a.p.seed || i);
+      const m = a.mood = a.dr ? F3.moodOf(a.dr, F3.mood(tod, a.p.seed || i)) : F3.mood(tod, a.p.seed || i);   // (v0.61: from the person's needs)
       if (a.expr || a.talkAnim > 0 || a.bubble) continue;
       if (m.smile && Math.random() < m.smile * 0.5) { a.expr = 'joy'; a.exprT = 1.4 + Math.random() * 1.6; }
       else if (m.yawn && Math.random() < m.yawn * 0.5 && Math.hypot(a.vel[0], a.vel[2]) < 0.3) { a.expr = 'wow'; a.exprT = 1.1; a.stretchT = 2.4; }

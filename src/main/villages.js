@@ -496,6 +496,7 @@
       this.runAct(a, dt, tod);
       if (!a.inBoat) this.move(a, dt);
       this.social(a, dt, tod);
+      if (a.dr) this.needWords(a, dt);
     }
     danger(a) {
       const E = this.g.entities; if (!E) return null;
@@ -522,24 +523,86 @@
       this.setAct(a, { type: want });
       void P;
     }
+    // v0.61 · Bedürfnisse (drives.js): the person's needs, ticked with the time they spent at what they did and the people
+    // near them (6 blocks, their own village — Hebb: liking grows from time together in a good mood); kept in their soul
+    // (seelen.js mind.dr) so they survive a save. A jump of the clock (a night slept through) wakes them rested and hungry
+    drives(a, tod) {
+      const D = VR.Drives; if (!D) return null;
+      let d = a.dr;
+      if (!d) {
+        let m = null; try { m = VR.SeelenGame && VR.SeelenGame.mind && a.vil ? VR.SeelenGame.mind(this.g, a) : null; } catch (e) { m = null; }
+        d = m ? (m.dr || (m.dr = D.fresh(a.p.seed | 0))) : D.fresh(a.p.seed | 0);
+        a.dr = d; a.drTod = tod; return d;
+      }
+      let dtk = tod - a.drTod; if (dtk < 0) dtk += 24000;
+      a.drTod = tod;
+      if (dtk > 2000) { d.e = Math.max(d.e, 0.85); d.f = Math.max(0, d.f - 0.25); return d; }
+      const min = dtk / (24000 / 1440);
+      if (min <= 0) return d;
+      const t = a.act ? a.act.type : '';
+      const kind = t === 'sleep' ? 'sleep' : t === 'work' || t === 'school' || t === 'patrol' ? 'work' : t === 'breakfast' ? 'breakfast' : D.EFF[t] ? t : t === 'talk' ? 'plaza' : '';
+      const ids = [];
+      for (const b of this.agents) { if (b === a || b.vil !== a.vil || b.pose === 'sleep') continue; if ((b.pos[0] - a.pos[0]) ** 2 + (b.pos[2] - a.pos[2]) ** 2 < 36) ids.push(b.p.home + ':' + b.p.idx); }
+      D.tick(d, min, kind, ids.length, D.liking(d, ids));
+      if (ids.length) D.near(d, ids, min);
+      a.drNear = ids;
+      return d;
+    }
+    // v0.61: a free hour's choice by the needs (drives.js), kept for the window and at least a game hour (1000 ticks); when it
+    // changes, what the last one left in the mood is learned. Without the drives: the old seeded choice (fb)
+    freeChoice(a, tod, win, opts, fb) {
+      const D = VR.Drives, d = a.dr;
+      if (!D || !d || !opts.length) return fb;
+      const c = a.drCh;
+      if (c && c.win === win && opts.indexOf(c.ch) >= 0) { let el = tod - c.at; if (el < 0) el += 24000; if (el < 1000) return c.ch; }
+      if (c) D.learn(d, c.ch, c.m0);
+      const r = ((Math.imul((a.p.seed | 0) ^ (tod | 0), 2654435761) >>> 0) % 10007) / 10007;
+      const ch = D.choose(d, opts, r);
+      a.drCh = { win, ch, at: tod, m0: d.m };
+      return ch;
+    }
+    // v0.61: the person this one likes most (drives.js W), awake and out in the village within 40 blocks, or null
+    favOut(a) {
+      const D = VR.Drives, d = a.dr; if (!D || !d) return null;
+      let best = null, bw = 0.08;
+      for (const b of a.vil.agents || this.agents) {
+        if (b === a || b.pose === 'sleep' || !b.act || !/stroll|plaza|park|cafe/.test(b.act.type)) continue;
+        const w = d.W[b.p.home + ':' + b.p.idx] || 0;
+        if (w > bw && (b.pos[0] - a.pos[0]) ** 2 + (b.pos[2] - a.pos[2]) ** 2 < 1600) { bw = w; best = b; }
+      }
+      return best;
+    }
+    // v0.61: now and then, when you are near, a person says how they are (their strongest need, or that all is well)
+    needWords(a, dt) {
+      const d = a.dr; if (!d || a.bubble || a.talkCool > 0 || a.pose === 'sleep' || !this.near(a, 10)) return;
+      if (Math.random() > dt * 0.012) return;
+      const k = VR.Drives.lack(d) || (d.m > 0.78 ? 'good' : '');
+      if (!k) return;
+      const L = TL ? TL('g.dr.' + k) : [];
+      if (L.length) { a.say(L[Math.floor(Math.random() * L.length)], 3.2); a.talkCool = Math.max(a.talkCool || 0, 20); }
+    }
     schedule(a, tod) {
       const role = a.role, vil = a.vil;
+      const d = this.drives(a, tod);
       const school = (vil.workOf.teacher || [])[0], cafe = (vil.workOf.barista || [])[0], park = (vil.workOf.gardener || []).find(w => w.seats && w.seats.length);
       if (tod >= 13000 && tod < 23300) return role === 'ranger' && (a.p.idx === 0 || a.p.fam % 2 === 0) ? 'patrol' : 'sleep';
       if (tod >= 23300 || tod < 900) return 'breakfast';
-      if (tod >= 5600 && tod < 6900) return (a.p.seed & 1) ? (cafe && !a.kid && ((a.p.seed >> 4) & 1) ? 'cafe' : 'plaza') : 'lunch';
+      if (tod >= 5600 && tod < 6900) { const fb = (a.p.seed & 1) ? (cafe && !a.kid && ((a.p.seed >> 4) & 1) ? 'cafe' : 'plaza') : 'lunch'; return a.kid ? fb : this.freeChoice(a, tod, 'lunch', cafe ? ['lunch', 'cafe', 'plaza'] : ['lunch', 'plaza'], fb); }
       // dusk (the street's budget, src/shared/folkcrowd.js): each person walks home at its own time, so the streets empty
       // gradually; the adults who are out roam the village roads, a few sit at the plaza's benches, the children run
       if (tod >= 10600 && tod < 12300) {
-        if (tod >= VR.Crowd.homeAt(a.p.seed)) return 'home';
+        // (v0.61: a tired person goes home early, a rested one who enjoys the evening stays out a little longer)
+        const late = d ? (d.e < 0.25 ? -800 : d.e > 0.7 && d.m > 0.6 ? 300 : 0) : 0;
+        if (tod >= Math.min(12250, VR.Crowd.homeAt(a.p.seed) + late)) return 'home';
         if (a.kid) return this.kidGames(a, vil);
-        if ((a.p.seed >> 1) & 1) { if (park && (a.elder || ((a.p.seed >> 5) & 1))) return 'park'; if (VR.Crowd.plazaPerson(a.p.seed)) return 'plaza'; }
-        return 'stroll';
+        let fb = 'stroll';
+        if ((a.p.seed >> 1) & 1) { if (park && (a.elder || ((a.p.seed >> 5) & 1))) fb = 'park'; else if (VR.Crowd.plazaPerson(a.p.seed)) fb = 'plaza'; }
+        return this.freeChoice(a, tod, 'eve', park ? ['stroll', 'plaza', 'park', 'home'] : ['stroll', 'plaza', 'home'], fb);
       }
       if (tod >= 12300) return 'home';
       // school hours: every kid sits in class while the teacher teaches (the small ones go a little later)
       if (a.kid) { if (school && tod >= 1200 + (a.p.years < 7 ? 600 : 0) && tod < 5600) return 'school'; return (a.p.seed >> 2) & 1 && tod > 3000 && !school ? 'learn' : this.kidGames(a, vil); }
-      if (a.elder) return (a.p.seed >> 3) & 1 ? 'garden' : park && tod > 2500 ? 'park' : 'stroll';
+      if (a.elder) { const fb = (a.p.seed >> 3) & 1 ? 'garden' : park && tod > 2500 ? 'park' : 'stroll'; return this.freeChoice(a, tod, 'elder', park ? ['garden', 'park', 'stroll', 'plaza', 'home'] : ['garden', 'stroll', 'plaza', 'home'], fb); }
       return 'work';
     }
     setAct(a, act) {
@@ -637,7 +700,7 @@
       if (a.pose === 'sleep' || a.pose === 'sit' || a.pose === 'sitground') { a.vel[0] = 0; a.vel[2] = 0; a.walkAmt += (0 - a.walkAmt) * Math.min(1, dt * 6); return; }
       if (tx !== null) {
         const dx = tx - a.pos[0], dz = tz - a.pos[2], d = Math.hypot(dx, dz) || 1;
-        const sp = a.act && a.act.run ? a.speed * 1.5 : a.speed;
+        const sp = (a.act && a.act.run ? a.speed * 1.5 : a.speed) * (a.dr ? 0.84 + 0.16 * a.dr.e + 0.08 * (a.dr.m - 0.5) : 1);   // (v0.61: tired feet are slower, a glad heart a little quicker — drives.js)
         // x-robo: the wanted velocity through ORCA (folkrobo.js Robo.avoid) — people pass each other and the player
         // politely instead of meeting nose to nose; within 40 b of the player, not on a stair's climb
         let wvx = dx / d * sp, wvz = dz / d * sp;
@@ -731,7 +794,12 @@
             }
           } else {
             // a purposeful walk along the village roads (the light-line paths): a far point, a short pause there, the next
-            if (!act.spot) this.pickRoute(a, act, H2);
+            if (!act.spot) {
+              // (v0.61: half the time a walk goes to the one the person likes most, if they are out — drives.js, Hebb)
+              const f = (H2(31 + (act.legs = (act.legs | 0) + 1)) & 1) ? this.favOut(a) : null;
+              if (f) { act.spot = [Math.floor(f.pos[0] + 1.5), Math.floor(f.pos[1]), Math.floor(f.pos[2] + 1)]; if (this.near(a, 12) && !a.bubble && Math.random() < 0.5) { const L = TL ? TL('g.dr.fav') : []; if (L.length) a.say(L[H2(33) % L.length].replace('{n}', f.p.name), 3); } }
+              else this.pickRoute(a, act, H2);
+            }
             if (this.goTo(a, act.spot[0], act.spot[1], act.spot[2], 1.6)) { a.lookAt = null; act.rest = (act.rest || 0) + dt; if (act.rest > 2 + (H2(9) % 20) / 10) { act.spot = null; act.rest = 0; } }
           }
           return;

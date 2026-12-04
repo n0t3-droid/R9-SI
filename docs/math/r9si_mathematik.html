@@ -699,6 +699,27 @@ näher kommst, ob du die Person ansiehst und was ihre Seele (16 → seelen.js) v
 <p><b>Gemessen</b> (30 Schritte pro Sekunde, eine Minute neben einer Person): 47 % der Zeit auf dir, in 7 Blicken, der
 längste 7,2 s; eine scheue Person 33 %, eine kühne 61 %. Ein Donner nimmt den Blick nach 0,07 s und gibt ihn wieder frei.</p>
 
+<h3>16.12 Bedürfnisse — der freie Tag aus fünf Neuronen</h3>
+<p class="src">src/shared/drives.js · src/main/villages.js (drives, freeChoice, favOut) · test/drives.js</p>
+<p>Bis v0.60 entschied ein Bit des Personen-Keims, ob jemand mittags ins Café geht oder abends spazieren. Jetzt trägt jede
+Person fünf Pegel in \([0,1]\): ausgeruht \(e\), satt \(f\), Gesellschaft \(s\), Neues \(n\) und die Stimmung \(m\). Sie ändern
+sich mit jeder Spielminute nach dem, was die Person tut (\(\Delta_a\): was die Tätigkeit \(a\) pro Minute bringt) und wie
+viele Menschen \(k\) in ihrer Nähe sind. Die Stimmung folgt dem gewichteten Mittel, in dem der größte Mangel am meisten zählt:</p>
+\[ N(\mathbf x)=\frac{\sum_k x_k\,w_k}{\sum_k w_k},\quad w_k=\tfrac12+2(1-x_k)^2,\qquad
+\dot m=\tfrac{1}{60}\big(0{,}25+0{,}75\,N(e,f,s,n)-m\big) \]
+<p>Eine freie Stunde (Mittag, Abend, der Tag der Alten) wählt sie weich nach dem Wert jeder erlaubten Tätigkeit: wie sehr
+eine Stunde davon den Mangel stillt, plus was sie früher gebracht hat (\(V_a\), gelernt aus der Stimmung, die sie hinterließ):</p>
+\[ Q_a=N(\mathbf x+60\,\Delta_a)-N(\mathbf x)+V_a,\qquad P(a)=\frac{e^{Q_a/T}}{\sum_b e^{Q_b/T}},\qquad
+V_a\leftarrow V_a+\alpha\big((m_{\text{nach}}-m_{\text{vor}})-V_a\big),\ \alpha=0{,}25 \]
+<p>Die Temperatur \(T\in[0{,}08;\,0{,}33]\) gehört der Person: Manche tun fast immer dasselbe, andere probieren alles. Wen
+jemand mag, wächst nach Hebb aus der Zeit nahe beieinander in guter Stimmung und verblasst langsam:</p>
+\[ W_{ij}\leftarrow W_{ij}+\eta\,t\,\max(0,m-0{,}3)\,(1-W_{ij}),\qquad W_{ij}\leftarrow W_{ij}\,(1-\delta t),\quad\eta=0{,}004,\ \delta=0{,}0004 \]
+<p>Ein Spaziergang führt dann oft zu dem Menschen mit dem größten \(W\). Müde gehen langsamer und früher heim, wer satt,
+ausgeruht und froh ist, bleibt abends länger. Die Pegel leben in der Seele der Person und überstehen das Speichern.</p>
+<p><b>Gemessen</b> (Node-Test): Hungrige gehen zu 100 % essen, Einsame zu Menschen, Gelangweilte an neue Orte; in einem
+simulierten Monat tut niemand eine Sache mehr als 60 % der Zeit, zwei Personen leben verschiedene Monate; eine Tätigkeit,
+die die Stimmung immer drückt, wird seltener gewählt; zwei, die ihre Abende teilen, mögen sich 60-mal mehr als einen Fremden.</p>
+
 <h2 id="schluss">17 · Offen und frei</h2>
 <p>R9-SI ist ein unabhängiges, nicht-kommerzielles Hobbyprojekt. Der vollständige Quelltext liegt auf GitHub; das Spiel ist
 eine einzige HTML-Datei, die ohne Installation im Browser läuft. Jede Formel in diesem Heft lässt sich dort nachlesen und
