@@ -497,6 +497,13 @@
       if (!a.inBoat) this.move(a, dt);
       this.social(a, dt, tod);
       if (a.dr) this.needWords(a, dt);
+      // (v0.61: a thunderclap startles — the face, a little of the mood, more in one whose soul fears storms)
+      const thN = this.g.thunderN | 0;
+      if (a.thSeen === undefined) a.thSeen = thN;
+      if (thN !== a.thSeen) {
+        a.thSeen = thN;
+        if (a.pose !== 'sleep') { if (!a.expr) { a.expr = 'wow'; a.exprT = 1.2; } if (a.dr) { let fear = 0.03; try { const m = a.seM; if (m && VR.Seelen && VR.Seelen.has(m, 'fearStorm')) fear = 0.09; } catch (e) { /* no soul */ } a.dr.m = Math.max(0, a.dr.m - fear); } }
+      }
     }
     danger(a) {
       const E = this.g.entities; if (!E) return null;
@@ -507,7 +514,12 @@
     // choose what to do (keeps the current activity if it is still right)
     think(a, tod) {
       const vil = a.vil, P = vil.plan;
-      const want = this.schedule(a, tod);
+      let want = this.schedule(a, tod);
+      // (v0.61: in a heavy rain nobody strolls, sits at the square or plays in the park — they wait it out at home, the
+      // ranger keeps his round, one child in four plays on: kidGames)
+      const wet = this.g.env && this.g.env.rain > 0.5;
+      if (want === 'work' && a.act && a.act.type === 'stroll') a.workStrolls = true;   // (a work that is a walk: work() turns it into one)
+      if (wet && a.role !== 'ranger' && (/^(stroll|plaza|park|garden)$/.test(want) || (want === 'work' && a.workStrolls))) want = 'home';
       const threat = this.danger(a);
       if (threat) {
         if (a.role === 'ranger') { if (!a.act || a.act.type !== 'fight') this.setAct(a, { type: 'fight', mob: threat }); else a.act.mob = threat; return; }
@@ -532,6 +544,7 @@
       if (!d) {
         let m = null; try { m = VR.SeelenGame && VR.SeelenGame.mind && a.vil ? VR.SeelenGame.mind(this.g, a) : null; } catch (e) { m = null; }
         d = m ? (m.dr || (m.dr = D.fresh(a.p.seed | 0))) : D.fresh(a.p.seed | 0);
+        if (d.ext === undefined) { const f = D.fresh(a.p.seed | 0); d.ext = f.ext; d.open = f.open; }   // (a soul from v0.61: its kind)
         a.dr = d; a.drTod = tod; return d;
       }
       let dtk = tod - a.drTod; if (dtk < 0) dtk += 24000;
@@ -543,6 +556,9 @@
       const kind = t === 'sleep' ? 'sleep' : t === 'work' || t === 'school' || t === 'patrol' ? 'work' : t === 'breakfast' ? 'breakfast' : D.EFF[t] ? t : t === 'talk' ? 'plaza' : '';
       const ids = [];
       for (const b of this.agents) { if (b === a || b.vil !== a.vil || b.pose === 'sleep') continue; if ((b.pos[0] - a.pos[0]) ** 2 + (b.pos[2] - a.pos[2]) ** 2 < 36) ids.push(b.p.home + ':' + b.p.idx); }
+      // (you count as company too, and are liked the same way — W.you: the eyes and the greetings follow it)
+      const pp = this.g.player && this.g.player.pos;
+      if (pp && (pp[0] - a.pos[0]) ** 2 + (pp[2] - a.pos[2]) ** 2 < 36 && Math.abs(pp[1] - a.pos[1]) < 4) ids.push('you');
       D.tick(d, min, kind, ids.length, D.liking(d, ids));
       if (ids.length) D.near(d, ids, min);
       a.drNear = ids;
@@ -552,12 +568,23 @@
     // changes, what the last one left in the mood is learned. Without the drives: the old seeded choice (fb)
     freeChoice(a, tod, win, opts, fb) {
       const D = VR.Drives, d = a.dr;
+      // (v0.61: in the rain the free hour is spent under a roof — the café or home — and chosen anew when it starts or
+      // stops: the streets empty with the first heavy drops and fill again after)
+      const wet = this.g.env && this.g.env.rain > 0.5;
+      if (wet) { opts = opts.filter((o) => o === 'cafe' || o === 'home'); if (!opts.length) opts = ['home']; win += ':rain'; fb = opts.indexOf(fb) >= 0 ? fb : opts[0]; }
       if (!D || !d || !opts.length) return fb;
       const c = a.drCh;
       if (c && c.win === win && opts.indexOf(c.ch) >= 0) { let el = tod - c.at; if (el < 0) el += 24000; if (el < 1000) return c.ch; }
       if (c) D.learn(d, c.ch, c.m0);
       const r = ((Math.imul((a.p.seed | 0) ^ (tod | 0), 2654435761) >>> 0) % 10007) / 10007;
-      const ch = D.choose(d, opts, r);
+      let ch = D.choose(d, opts, r);
+      // (friends go together: if the one this person likes most has chosen this hour already, they join them as often as
+      // they like them — "Kommst du mit?")
+      for (const b of a.vil.agents || []) {
+        if (b === a || !b.drCh || b.drCh.win !== win || opts.indexOf(b.drCh.ch) < 0) continue;
+        const w = d.W[b.p.home + ':' + b.p.idx] || 0;
+        if (w > 0.25 && r < w && (b.pos[0] - a.pos[0]) ** 2 + (b.pos[2] - a.pos[2]) ** 2 < 900) { ch = b.drCh.ch; a.drWith = b; break; }
+      }
       a.drCh = { win, ch, at: tod, m0: d.m };
       return ch;
     }
@@ -574,7 +601,16 @@
     }
     // v0.61: now and then, when you are near, a person says how they are (their strongest need, or that all is well)
     needWords(a, dt) {
-      const d = a.dr; if (!d || a.bubble || a.talkCool > 0 || a.pose === 'sleep' || !this.near(a, 10)) return;
+      const d = a.dr; if (!d || a.bubble || a.pose === 'sleep') return;
+      // (one who has grown fond of you greets you when you come back after a while: a wave and a warm word)
+      const nearYou = this.near(a, 7);
+      if (nearYou && !a.youNear && (d.W.you || 0) > 0.35 && this.time - (a.youSeen || -1e9) > 240) {
+        const L = TL ? TL('g.dr.you') : [];
+        if (L.length) { a.say(L[Math.floor(Math.random() * L.length)], 3.5); a.waveT = Math.max(a.waveT || 0, 1.4); a.talkCool = Math.max(a.talkCool || 0, 15); }
+      }
+      if (nearYou) a.youSeen = this.time;
+      a.youNear = nearYou;
+      if (a.talkCool > 0 || !this.near(a, 10)) return;
       if (Math.random() > dt * 0.012) return;
       const k = VR.Drives.lack(d) || (d.m > 0.78 ? 'good' : '');
       if (!k) return;
@@ -933,6 +969,7 @@
     }
     // the children's games: at most VR.Crowd.STREET.kids play at a time (a child who plays keeps on playing)
     kidGames(a, vil) {
+      if (this.g.env && this.g.env.rain > 0.5 && ((a.p.seed >> 6) & 3) !== 0) return 'home';   // (v0.61: most children go in when it pours — one in four plays on in the rain)
       if (a.act && a.act.type === 'play') return 'play';
       return (vil.nPlay || 0) < VR.Crowd.STREET.kids ? 'play' : 'stroll';
     }
@@ -1325,7 +1362,7 @@
         // (their soul's belief about you, seelen.js — read every 5 s: one who likes you looks a little more, a wary one
         // keeps an eye on you)
         if (!(st.kT > 0)) { st.kT = 5; st.know = 0; const SG = VR.SeelenGame, S = VR.Seelen; if (SG && SG.mind && S && S.has && a.vil) { try { const m = SG.mind(g, a); st.know = S.has(m, 'waryWanderer') ? 0.12 : S.has(m, 'likesWanderer') ? 0.08 : 0; } catch (e) { st.know = 0; } } }
-        st.kT -= step; s += st.know;
+        st.kT -= step; s += st.know + (a.dr && a.dr.W.you ? 0.15 * a.dr.W.you : 0);   // (v0.61: and the liking they grew for you, drives.js)
         c.push({ id: 'you', s });
       }
       st.pd = d < 12 ? d : -1;

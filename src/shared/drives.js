@@ -35,7 +35,10 @@
     learn:   { n: 1 / 50 },
   };
   const K = ['e', 'f', 's', 'n'];
-  D.fresh = (seed) => ({ e: 0.8, f: 0.7, s: 0.6, n: 0.6, m: 0.65, V: {}, W: {}, last: '', temp: 0.08 + ((seed >>> 5) % 100) / 400, h: seed | 0 });
+  // a person's own kind, from the seed: ext (0.6 reserved … 1.6 outgoing: how fast company is missed), open (0.6 homely … 1.6
+  // curious: how fast the same grows dull)
+  const hs = (x) => { let h = Math.imul((x | 0) ^ 0x9e3779b9, 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+  D.fresh = (seed) => ({ e: 0.8, f: 0.7, s: 0.6, n: 0.6, m: 0.65, V: {}, W: {}, last: '', temp: 0.08 + ((seed >>> 5) % 100) / 400, h: seed | 0, ext: 0.6 + hs(seed + 11), open: 0.6 + hs(seed + 23) });
   const clamp = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
   // the weights of the needs in the mood: the most wanted counts most (a hungry person is unhappy whatever else is met)
   D.need = (d) => { let s = 0, w = 0; for (const k of K) { const lack = 1 - d[k], wk = 0.5 + 2 * lack * lack; s += d[k] * wk; w += wk; } return s / w; };
@@ -48,8 +51,9 @@
     d.e = clamp(d.e + min * (sleep ? R.es : -(act === 'work' || act === 'school' ? R.ew : R.e)));
     d.f = clamp(d.f - min * R.f * (sleep ? 0.25 : 1));
     const comp = Math.min(1, (near || 0) / 3) * (1 + Math.min(1, liked || 0));
-    d.s = clamp(d.s + min * (comp > 0.15 ? comp / 200 : -R.s * (sleep ? 0.2 : 1)));
-    d.n = clamp(d.n - min * R.n * (sleep ? 0 : act === d.last ? 1.4 : 0.6));
+    const ext = d.ext || 1, open = d.open || 1;
+    d.s = clamp(d.s + min * (comp > 0.15 ? comp / 200 : -R.s * ext * (sleep ? 0.2 : 1)));
+    d.n = clamp(d.n - min * R.n * open * (sleep ? 0 : act === d.last ? 1.4 : 0.6));
     if (ef) for (const k of K) if (ef[k]) d[k] = clamp(d[k] + min * ef[k]);
     if (act === 'breakfast') d.f = clamp(d.f + min / 30);
     const target = 0.25 + 0.75 * D.need(d);
@@ -61,7 +65,10 @@
     const t = { e: d.e, f: d.f, s: d.s, n: d.n };
     for (const k of K) if (ef[k]) t[k] = clamp(t[k] + 60 * ef[k]);
     if (act === d.last) t.n = clamp(t.n - 60 * D.RATE.n * 0.8);
-    return D.need(t) - D.need(d) + (d.V[act] || 0);
+    // (the person's kind weighs what a choice brings: the outgoing like being among people — the reserved find it a little
+    // tiring — and value company more, the curious what is new)
+    const ext = d.ext || 1, open = d.open || 1;
+    return D.need(t) - D.need(d) + ((ef.social || 0) * 0.04 + (t.s - d.s) * 0.3) * (ext - 1) + (t.n - d.n) * 0.12 * (open - 1) + (d.V[act] || 0);
   };
   // choose among the allowed choices: soft (the person's temperature), r a random number 0…1 (seeded by the caller)
   D.choose = function (d, opts, r) {

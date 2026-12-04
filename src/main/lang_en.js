@@ -5084,6 +5084,7 @@
     "g.dr.s": ["I've hardly seen anyone today.", "A bit of company would be nice.", "Is anyone at the square?", "It's so quiet on my own."],
     "g.dr.n": ["Always the same … I need something new.", "I'll take a different path today.", "Let's see what's over there.", "I'm bored."],
     "g.dr.good": ["What a lovely day!", "I feel really good today.", "Everything is just right.", "Can you hear the birds?"],
+    "g.dr.you": ["Good to see you again!", "There you are again!", "I was just thinking of you.", "Hello, friend! How are you?"],
     "g.dr.fav": ["There's {n}! I'll go over.", "{n}! Wait for me!", "I'm looking for {n}, we wanted to go together."],
     "g.se.when.now": "earlier",
     "g.se.when.today": "today",

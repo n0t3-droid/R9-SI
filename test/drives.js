@@ -6,6 +6,8 @@
 //  d · Hebb: two who spend their evenings together like each other more than a stranger; each is the other's favourite
 //  e · everything stays bounded (levels 0…1, liking for at most WMAX people)
 //  f · the mood follows the body: fed, rested, in company is happier than hungry, tired and alone
+//  g · personality: an outgoing person seeks people more than a reserved one, a curious one new places more
+//  h · the player is liked the same way: time near in a good mood, not in a bad one
 //   node test/drives.js
 'use strict';
 const VR = require('./load_shared.js');
@@ -24,8 +26,8 @@ console.log('drives');
   check(((b.stroll || 0) + (b.park || 0)) > 150, 'a · bored → somewhere new', JSON.stringify(b));
 }
 // a month: each day work 8 h, two free blocks (lunch hour, evening 3 h in hour steps), sleep 8 h
-function month(seed, days, hook) {
-  const d = D.fresh(seed), count = {};
+function month(seed, days, hook, set) {
+  const d = Object.assign(D.fresh(seed), set || {}), count = {};
   const free = (hours) => { for (let k = 0; k < hours; k++) { const o = D.choose(d, OPTS, rnd()), m0 = d.m; count[o] = (count[o] || 0) + 1; D.tick(d, 60, o, D.EFF[o].social ? 3 : 0, 0); if (hook) hook(d, o); D.learn(d, o, m0); } };
   for (let day = 0; day < days; day++) { D.tick(d, 30, 'breakfast', 2, 0); D.tick(d, 240, 'work', 2, 0); free(1); D.tick(d, 240, 'work', 2, 0); free(3); D.tick(d, 480, 'sleep', 0, 0); }
   return { d, count };
@@ -57,6 +59,20 @@ function month(seed, days, hook) {
   const good = Object.assign(D.fresh(5), { e: 0.9, f: 0.9, s: 0.9, n: 0.8 }), bad = Object.assign(D.fresh(5), { e: 0.15, f: 0.1, s: 0.2, n: 0.6 });
   D.tick(good, 120, 'plaza', 3, 0.5); D.tick(bad, 120, 'work', 0, 0);
   check(good.m > bad.m + 0.25, 'f · the mood follows the body', good.m.toFixed(2) + ' vs ' + bad.m.toFixed(2));
+}
+{
+  const soc = (c) => (c.plaza || 0) + (c.cafe || 0), nov = (c) => (c.stroll || 0) + (c.park || 0);
+  const out = month(31, 30, null, { ext: 1.6, open: 1 }).count, shy = month(31, 30, null, { ext: 0.6, open: 1 }).count;
+  check(soc(out) > soc(shy) * 1.15, 'g · an outgoing person seeks people more', soc(out) + ' vs ' + soc(shy));
+  const cur = month(41, 30, null, { ext: 1, open: 1.6 }).count, home = month(41, 30, null, { ext: 1, open: 0.6 }).count;
+  check(nov(cur) > nov(home) * 1.15, 'g · a curious person goes somewhere new more', nov(cur) + ' vs ' + nov(home));
+  const fr = D.fresh(4), seeds = new Set(); for (let i = 0; i < 50; i++) { const f = D.fresh(i * 7919); seeds.add(f.ext.toFixed(2) + f.open.toFixed(2)); }
+  check(fr.ext >= 0.6 && fr.ext <= 1.6 && seeds.size > 30, 'g · everyone their own (ext, open from the seed)', seeds.size + ' kinds in 50');
+}
+{
+  const glad = Object.assign(D.fresh(8), { m: 0.85 }), low = Object.assign(D.fresh(8), { m: 0.25 });
+  for (let k = 0; k < 10; k++) { D.near(glad, ['you'], 30); D.near(low, ['you'], 30); }
+  check((glad.W.you || 0) > 0.3 && (low.W.you || 0) === 0, 'h · liking for the player grows near in a good mood only', (glad.W.you || 0).toFixed(2) + ' vs ' + (low.W.you || 0).toFixed(2));
 }
 console.log(fails ? fails + ' FAILED' : 'all passed');
 process.exit(fails ? 1 : 0);

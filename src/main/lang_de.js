@@ -5084,6 +5084,7 @@
     "g.dr.s": ["Ich hab heute kaum jemanden gesehen.", "Ein bisschen Gesellschaft wäre schön.", "Ist jemand am Platz?", "Allein ist es so still."],
     "g.dr.n": ["Immer dasselbe … ich brauch mal was Neues.", "Heute geh ich einen anderen Weg.", "Mal sehen, was es da hinten gibt.", "Mir ist langweilig."],
     "g.dr.good": ["Was für ein schöner Tag!", "Mir geht's richtig gut heute.", "Alles ist gerade genau richtig.", "Hörst du die Vögel?"],
+    "g.dr.you": ["Schön, dich wiederzusehen!", "Da bist du ja wieder!", "Ich hab schon an dich gedacht.", "Hallo, Freund! Wie geht's dir?"],
     "g.dr.fav": ["Da ist ja {n}! Ich geh mal rüber.", "{n}! Warte auf mich!", "Ich such {n}, wir wollten zusammen los."],
     "g.se.when.now": "vorhin",
     "g.se.when.today": "heute",
