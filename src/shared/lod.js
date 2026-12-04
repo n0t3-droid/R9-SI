@@ -323,6 +323,15 @@
     let kd = 0, h = y + 1, ax = 0;
     const water = y < SEA;
     const ember = cl.ember > 0.45 || key === 'ember_canyons';
+    // vgen 24: a river or a lake above the sea (gen_rivers.js: the climate carries its top water block where it lies)
+    const rv = cl.rvTop || 0;
+    if (!water && rv > SEA && y <= rv) {
+      t = pn > 0.25 ? clay : sand; s = t; cliff = sandstone;
+      if (cold || B.frozen) { kd = 6; h = rv + 1; t = ice; }
+      else { kd = 1; h = rv + 0.9; ax = Math.min(62, (rv - y + 1) & ~1); }
+      o.t = t; o.s = s; o.cliff = cliff; o.kd = kd; o.h = h; o.ax = ax; o.water = true; o.cold = cold;
+      return o;
+    }
     if (water) {
       const deep = SEA - y > 6;
       t = deep ? (B.warm ? sand : gravel) : (pn > 0.25 ? clay : sand);

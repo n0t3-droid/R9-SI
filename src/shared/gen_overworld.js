@@ -176,7 +176,8 @@
       H = lerp(H, Math.max(H, 118 + pv * 10), plateau * 0.6);
       const riverW = 1 - smoothstep(0.018, 0.085, Math.abs(w));
       const riverAllowed = smoothstep(-0.16, -0.04, c) * (1 - mountain * 0.8);
-      const river = riverW * riverAllowed;
+      let river = riverW * riverAllowed;
+      if (this.vgen >= GEN.RIVER_VGEN) river = 0;   // (vgen 24: no more channels cut down to the sea along a noise's zero line — VR.Rivers carves the valleys)
       if (river > 0) H = lerp(H, SEA - 4, river);
       const swampy = smoothstep(0.45, 0.75, e) * inland * (1 - mountain);
       H = lerp(H, Math.min(H, 64.3), swampy * 0.85);
@@ -320,6 +321,8 @@
       this.carveCaves(blocks, cx, cz, H, climate, biome, open);
       this.carveRavines(blocks, cx, cz, H, open);
       if (open) this.aquifer(blocks, cx, cz, open);
+      // vgen 24: the rivers (gen_rivers.js) — channel, water, steps of rock, banks, lakes; after the caves, so nothing breaks in
+      if (this.vgen >= GEN.RIVER_VGEN && VR.Rivers && VR.Rivers.on(this)) VR.Rivers.chunk(this, cx, cz, blocks, H, biome, climate);
       // surface
       const topY = new Uint8Array(256);
       this.surface(blocks, cx, cz, H, climate, biome, topY);
@@ -773,6 +776,9 @@
       const bio0 = this.biomeFor(cl0, h0), key0 = BIOMES[bio0].key;
       const T = GEN.TREES, SS = GEN.STRUCT;
       const S = GEN.S();
+      // vgen 24: nothing grows or is built in a river or a lake (gen_rivers.js — the generator's surface does not see them)
+      const R24 = this.vgen >= GEN.RIVER_VGEN && !!this.waterTop;
+      const dry = (x, z, r) => !R24 || (this.waterTop(x, z) < 0 && (!r || (this.waterTop(x - r, z - r) < 0 && this.waterTop(x + r, z - r) < 0 && this.waterTop(x - r, z + r) < 0 && this.waterTop(x + r, z + r) < 0)));
       // how many trees
       const dens = TREE_DENS[key0] || 0;
       let n = Math.floor(dens) + (rng.next() < dens % 1 ? 1 : 0);
@@ -785,6 +791,7 @@
         const cl = this._treeCl = this.climateAt(x, z, this._treeCl);
         const bio = this.biomeFor(cl, y - 1), key = BIOMES[bio].key;
         if (key.indexOf('ocean') >= 0 || key === 'river' || key === 'beach' || key === 'stony_shore' || key === 'desert') continue;
+        if (!dry(x, z)) continue;
         this.tree(w, key, x, y, z, rng);
       }
       // t-trees2 (vgen 18; the owner: „bei Beaches wären Palmen super"): palms along the beaches — up to two a chunk, on
@@ -794,14 +801,14 @@
         const x = fx0 + 2 + rng.int(12), z = fz0 + 2 + rng.int(12), y = this.surfaceY(x, z) + 1;
         if (y < SEA + 2 || y > SEA + 7) continue;
         const cl = this._treeCl = this.climateAt(x, z, this._treeCl);
-        if (BIOMES[this.biomeFor(cl, y - 1)].key !== 'beach') continue;
+        if (BIOMES[this.biomeFor(cl, y - 1)].key !== 'beach' || !dry(x, z)) continue;
         GEN.palmTree((px, py, pz, name, props) => w.place(px, py, pz, R.S(name, props), 1), x, y, z, 0, rng);
       }
       // special vegetation / rocks
-      if ((key0 === 'old_growth_pine_taiga' || key0 === 'old_growth_spruce_taiga') && rng.chance(0.5)) { const x = fx0 + rng.int(16), z = fz0 + rng.int(16); T.boulder(w, x, this.surfaceY(x, z) + 1, z, rng); }
-      if (key0 === 'ice_spikes') for (let i = 0; i < 2; i++) if (rng.chance(0.6)) { const x = fx0 + 3 + rng.int(10), z = fz0 + 3 + rng.int(10); T.spike(w, x, this.surfaceY(x, z) + 1, z, rng); }
-      if (key0 === 'dappled_forest' && rng.chance(0.5)) { const x = fx0 + 2 + rng.int(8), z = fz0 + 2 + rng.int(8); T.fallenLog(w, x, this.surfaceY(x, z) + 1, z, rng); }
-      if ((key0 === 'dark_forest' || key0 === 'mushroom_fields') && rng.chance(0.4)) { const x = fx0 + 3 + rng.int(10), z = fz0 + 3 + rng.int(10); const y = this.surfaceY(x, z) + 1; if (y > SEA + 1) T.hugeMushroom(w, x, y, z, rng, rng.chance(0.5)); }
+      if ((key0 === 'old_growth_pine_taiga' || key0 === 'old_growth_spruce_taiga') && rng.chance(0.5)) { const x = fx0 + rng.int(16), z = fz0 + rng.int(16); if (dry(x, z, 2)) T.boulder(w, x, this.surfaceY(x, z) + 1, z, rng); }
+      if (key0 === 'ice_spikes') for (let i = 0; i < 2; i++) if (rng.chance(0.6)) { const x = fx0 + 3 + rng.int(10), z = fz0 + 3 + rng.int(10); if (dry(x, z, 2)) T.spike(w, x, this.surfaceY(x, z) + 1, z, rng); }
+      if (key0 === 'dappled_forest' && rng.chance(0.5)) { const x = fx0 + 2 + rng.int(8), z = fz0 + 2 + rng.int(8); if (dry(x, z, 4)) T.fallenLog(w, x, this.surfaceY(x, z) + 1, z, rng); }
+      if ((key0 === 'dark_forest' || key0 === 'mushroom_fields') && rng.chance(0.4)) { const x = fx0 + 3 + rng.int(10), z = fz0 + 3 + rng.int(10); const y = this.surfaceY(x, z) + 1; if (y > SEA + 1 && dry(x, z, 3)) T.hugeMushroom(w, x, y, z, rng, rng.chance(0.5)); }
       if (key0.indexOf('frozen_ocean') >= 0 && rng.chance(0.3)) { const x = fx0 + 3 + rng.int(10), z = fz0 + 3 + rng.int(10); for (let i = 0; i < 1; i++) { const h = 5 + rng.int(12), r = 3 + rng.int(4); for (let dy = -6; dy < h; dy++) { const rr = Math.round(r * (1 - Math.max(0, dy) / h)); for (let dx = -rr; dx <= rr; dx++) for (let dz = -rr; dz <= rr; dz++) if (dx * dx + dz * dz <= rr * rr + rng.next()) w.set(x + dx, SEA + dy, z + dz, dy > h - 3 && rng.chance(0.5) ? S.snowblock : rng.chance(0.08) ? S.blueice : S.packed); } } }
       // structures (rare)
       const sr = rng.next();
@@ -812,12 +819,12 @@
       const designed = this.vgen >= 9 && VR.Heart && VR.Heart.noRandom && VR.Heart.noRandom(this, fx0 + 8, fz0 + 8);
       if (sr < 0.11) { const x = fx0 + 4 + rng.int(8), z = fz0 + 4 + rng.int(8), y = 12 + rng.int(40); if (y < this.surfaceY(x, z) - 10) SS.dungeon(w, x, y, z, rng, chests); }
       else if (designed) { /* the designed land keeps its own pieces */ }
-      else if (sr < 0.14 && key0 === 'desert') { const x = fx0 + 8, z = fz0 + 8; SS.well(w, x, this.surfaceY(x, z) + 1, z, rng); }
-      else if (sr < 0.16 && h0 > SEA + 2 && key0 !== 'river') { const x = fx0 + 6, z = fz0 + 6; SS.ruinedGate(w, x, this.surfaceY(x, z) + 1, z, rng, chests); }
-      else if (sr < 0.2 && key0 === 'dappled_forest') { const x = fx0 + 8, z = fz0 + 8; SS.camp(w, x, this.surfaceY(x, z) + 1, z, rng, chests); }
-      else if (sr < 0.215 && (key0 === 'plains' || key0 === 'meadow' || key0 === 'forest' || key0 === 'windswept_hills') && h0 > SEA + 3) { const x = fx0 + 8, z = fz0 + 8; SS.tower(w, x, this.surfaceY(x, z) + 1, z, rng, chests); }
+      else if (sr < 0.14 && key0 === 'desert') { const x = fx0 + 8, z = fz0 + 8; if (dry(x, z, 4)) SS.well(w, x, this.surfaceY(x, z) + 1, z, rng); }
+      else if (sr < 0.16 && h0 > SEA + 2 && key0 !== 'river') { const x = fx0 + 6, z = fz0 + 6; if (dry(x, z, 6)) SS.ruinedGate(w, x, this.surfaceY(x, z) + 1, z, rng, chests); }
+      else if (sr < 0.2 && key0 === 'dappled_forest') { const x = fx0 + 8, z = fz0 + 8; if (dry(x, z, 6)) SS.camp(w, x, this.surfaceY(x, z) + 1, z, rng, chests); }
+      else if (sr < 0.215 && (key0 === 'plains' || key0 === 'meadow' || key0 === 'forest' || key0 === 'windswept_hills') && h0 > SEA + 3) { const x = fx0 + 8, z = fz0 + 8; if (dry(x, z, 6)) SS.tower(w, x, this.surfaceY(x, z) + 1, z, rng, chests); }
       if (rng.chance(0.045)) { const x = fx0 + 5 + rng.int(6), z = fz0 + 5 + rng.int(6), y = 12 + rng.int(36); if (y < this.surfaceY(x, z) - 12) SS.geode(w, x, y, z, rng, GEN.noCry(this)); }   // (vgen 9: a dripstone pocket, the same draws)
-      if (!designed && (cl0.w < -0.4 && cl0.e > 0.2) && rng.chance(0.12) && h0 > SEA + 1 && h0 < 110) { const x = fx0 + 6 + rng.int(4), z = fz0 + 6 + rng.int(4); SS.sulfurSpring(w, x, this.surfaceY(x, z), z, rng); }
+      if (!designed && (cl0.w < -0.4 && cl0.e > 0.2) && rng.chance(0.12) && h0 > SEA + 1 && h0 < 110) { const x = fx0 + 6 + rng.int(4), z = fz0 + 6 + rng.int(4); if (dry(x, z, 5)) SS.sulfurSpring(w, x, this.surfaceY(x, z), z, rng); }
     }
     tree(w, key, x, y, z, rng) {
       const T = GEN.TREES;

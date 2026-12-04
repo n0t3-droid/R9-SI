@@ -107,7 +107,16 @@
     const r = (seed >>> 3) & 3;
     let wet = 0, n = 0, mn = 1e9, mx = -1e9;
     for (let u = -48; u <= 48; u += 12) for (let v = -80; v <= 80; v += 16) { const q = ROT[r](u, v), y = g.surfaceY(x + q[0], z + q[1]); n++; if (y <= SEA + 1) wet++; mn = Math.min(mn, y); mx = Math.max(mx, y); }
-    return wet * 4 <= n && mx - mn <= 64;
+    if (!(wet * 4 <= n && mx - mn <= 64)) return false;
+    // vgen 24: its plinth would dam a river or fill a lake (gen_rivers.js) — no river bank and no lake under the footprint
+    if (VR.Rivers && VR.Rivers.on(g)) {
+      const net = VR.Rivers.net(g), Q = {};
+      for (let u = -56; u <= 56; u += 8) for (let v = -88; v <= 88; v += 8) {
+        const q = ROT[r](u, v), px = x + q[0], pz = z + q[1], rq = net.query(px, pz, Q);
+        if ((rq && rq.d < rq.hw + 6) || net.lakeAt(px, pz, g.surfaceY(px, pz)) >= 0) return false;
+      }
+    }
+    return true;
   };
   // the code of a cell of the town (the plan's grid: what stands there; the walkable ones carry the villager budget)
   const C = VG.HALL_CODE = { OUT: 0, WALL: 1, STREET: 2, PLAZA: 3, LANE: 4, FRONT: 5, HOUSE: 6, YARD: 7, WALK: 8, STALL: 9, GALLERY: 10, FORE: 11, CROSS: 12, LOGGIA: 13, STAIR: 14, PIER: 15 };

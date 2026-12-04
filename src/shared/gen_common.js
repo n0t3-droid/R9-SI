@@ -488,6 +488,7 @@
   GEN.TREES3_VGEN = 20;   // v0.56.2: lone trees keep clear of the woods, the lone blossom tree a sakura, no blossom mixed into broadleaf edges
   GEN.AQUA_VGEN = 23;   // v0.58: aquifers without water walls — a level per jittered 16×12×16 cell, rock barriers where two cells disagree, every open voxel (cheese, spaghetti, ravine) decided together (gen_overworld.js)
   GEN.TOWN23_VGEN = 23;   // v0.58: the towns fit the ground — roads never below the waterline (causeways), houses on their foundations (gen_village.js)
+  GEN.RIVER_VGEN = 24;    // v0.59: rivers that run downhill — a drainage network from the hills to the sea, lakes held by their rims (gen_rivers.js)
   GEN.trees3 = (g) => !!g && (g.vgen | 0) >= GEN.TREES3_VGEN;
   GEN.trees2 = (g) => !!g && (g.vgen | 0) >= GEN.TREE2_VGEN;
   const plant2 = (w, name, x, y, z, rng) => {

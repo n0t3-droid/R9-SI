@@ -48,7 +48,7 @@ console.log('b · one in the open, one indoors');
 
 console.log('c · a section of the owner\'s town');
 {
-  const g = W.gen(3616214791, W.newestVgen());
+  const g = W.gen(3616214791, 23);   // (the owner's world as it is: made at vgen 23 — newer worlds have rivers that move the towns)
   let best = null;
   for (let sy = 3; sy <= 6; sy++) for (const [cx, cz] of [[18, -66], [19, -66], [18, -65], [19, -65]]) {
     const nb = []; for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const c = W.chunk(g, cx + dx, cz + dz); if (!c.light) c.light = V.computeColumnLight(c.blocks, true); nb.push(c); }

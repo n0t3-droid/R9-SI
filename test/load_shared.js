@@ -13,6 +13,7 @@ files.splice(files.indexOf('blocks4'), 0, 'stn_blocks'); files.splice(files.inde
 files.splice(files.indexOf('blocks4'), 0, 'flora_blocks');   // v-flora: the blossom leaves, tall meadow flowers, glowbell, clover (the last blocks)
 files.splice(files.indexOf('gen_common') + 1, 0, 'flora');   // v-flora: VR.Flora (the L-system plants, before gen_land)
 files.splice(files.indexOf('gen_land') + 1, 0, 'gen_flora');   // v-flora: the land between in bloom (vgen 17)
+files.splice(files.indexOf('gen_flora') + 1, 0, 'gen_rivers');   // vgen 24: rivers that run downhill (VR.Rivers: the outermost climate layer)
 files.push('worldeco');   // u-worlds: the worlds' ecosystems (after exoworld)
 files.splice(files.indexOf('core') + 1, 0, 'names');   // n-names: VR.Names (the one table of names)
 files.splice(files.indexOf('lod') + 1, 0, 'isleshell');   // q-art4: VR.IsleShell (the floating isles' round far form), after lod

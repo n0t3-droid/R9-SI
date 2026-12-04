@@ -452,11 +452,22 @@
         if (cl.canyon > 0.18 || cl.ember > 0.45 || cl.river > 0.3) continue;
         // the heart must be dry & gentle; the outskirts may run down to a lake or up a hill
         let mn = h, mx = h, sum = h, n = 1, wet = 0, mn2 = h, mx2 = h;
+        const R24 = !!(VR.Rivers && VR.Rivers.on(g) && g.waterTop);   // (vgen 24: a river or a lake is water as the sea is)
+        if (R24) {   // (the plaza and its first ring of lots: no river bank and no lake within 28 blocks of the centre)
+          const net = VR.Rivers.net(g), Q = {};
+          let near = false;
+          for (let dz = -28; dz <= 28 && !near; dz += 7) for (let dx = -28; dx <= 28; dx += 7) {
+            if (dx * dx + dz * dz > 28 * 28) continue;
+            const rq = net.query(x + dx, z + dz, Q);
+            if ((rq && rq.d < rq.hw + 3) || net.lakeAt(x + dx, z + dz, g.surfaceY(x + dx, z + dz)) >= 0) { near = true; break; }
+          }
+          if (near) continue;
+        }
         for (let a = 0; a < 12; a++) for (const r of [12, 26]) {
           const px = Math.round(x + Math.cos(a * 0.5236) * r), pz = Math.round(z + Math.sin(a * 0.5236) * r);
-          const y = g.surfaceY(px, pz);
-          if (r === 12) { if (y <= SEA + 1) wet = 99; mn = Math.min(mn, y); mx = Math.max(mx, y); sum += y; n++; }
-          else { if (y <= SEA) wet++; else { mn2 = Math.min(mn2, y); mx2 = Math.max(mx2, y); } }
+          const y = g.surfaceY(px, pz), rw = R24 && g.waterTop(px, pz) >= 0;
+          if (r === 12) { if (y <= SEA + 1 || rw) wet = 99; mn = Math.min(mn, y); mx = Math.max(mx, y); sum += y; n++; }
+          else { if (y <= SEA || rw) wet++; else { mn2 = Math.min(mn2, y); mx2 = Math.max(mx2, y); } }
         }
         if (wet > 5 || mx - mn > 8 * relax || mx2 - mn2 > 18 * relax) continue;
         if (g.nearestOutpost) { const o = g.nearestOutpost(x, z); if (o && (o.x - x) ** 2 + (o.z - z) ** 2 < 125 * 125) continue; }
@@ -576,6 +587,11 @@
     const oi = (x, z) => { const lx = x - cx + RAD, lz = z - cz + RAD; return (lx < 0 || lz < 0 || lx >= SZ || lz >= SZ) ? -1 : lz * SZ + lx; };
     const hcache = new Map();
     const ground = (x, z) => { const k = x * 65536 + z; let h = hcache.get(k); if (h === undefined) { h = g.surfaceY(x, z); hcache.set(k, h); } return h; };
+    // vgen 24: the rivers and lakes above the sea (gen_rivers.js) — their top water block, -1 for dry land (the sea is still
+    // the ground at or under the sea level)
+    const R24 = !!(VR.Rivers && VR.Rivers.on(g) && g.waterTop), wcache = new Map();
+    const wtop = (x, z) => { if (!R24) return -1; const k = x * 65536 + z; let w = wcache.get(k); if (w === undefined) { w = g.waterTop(x, z); wcache.set(k, w); } return w; };
+    const wetR = (x, z) => R24 && wtop(x, z) >= 0;
     // op storage: x,y,z,state and x,z,y0,y1,state (tupleList: blocks, so no step copies a whole town's ops)
     const ops = tupleList(4), fills = tupleList(5);
     const crownCands = [];   // the shared palm crowns (vgen 7): [x, base, z, h, kind, road], placed by the crown pass
@@ -685,7 +701,7 @@
       const [mw, md] = VG.modern.DIMS.hall[0], du = mw >> 1;
       const fcx = cx, fcz = cz - PR - 6, ox = fcx + du, oz = fcz;   // r = 2: the lot runs north, u runs west
       let ok = true, mn = 999, mx = -999;
-      for (let u = -3; u < mw + 3 && ok; u++) for (let v = -3; v < md + 3; v++) { const x = ox - u, z = oz - v, o = oi(x, z); if (o < 0 || occ[o] === 2) { ok = false; break; } if (u >= 0 && u < mw && v >= 0 && v < md) { const y = ground(x, z); if (y <= SEA) { ok = false; break; } mn = Math.min(mn, y); mx = Math.max(mx, y); } }
+      for (let u = -3; u < mw + 3 && ok; u++) for (let v = -3; v < md + 3; v++) { const x = ox - u, z = oz - v, o = oi(x, z); if (o < 0 || occ[o] === 2) { ok = false; break; } if (wetR(x, z)) { ok = false; break; } if (u >= 0 && u < mw && v >= 0 && v < md) { const y = ground(x, z); if (y <= SEA) { ok = false; break; } mn = Math.min(mn, y); mx = Math.max(mx, y); } }
       if (ok && mx - mn <= 12) {
         for (let u = -3; u < mw + 3; u++) for (let v = -3; v < md + 3; v++) { const o = oi(ox - u, oz - v); const inner = u >= 0 && u < mw && v >= 0 && v < md; occ[o] = inner ? 3 : 7; }
         mansionLot = { kind: 'hall', w: mw, d: md, r: 2, ox, oz, F: Math.max(py, mx - 3) + 1, road: 0, fcx, fcz, mn, py: g.vgen >= 21 ? py : undefined };   // (vgen 21, py: the forecourt's paving — the hall's steps lead down to it, gen_modern.js)
@@ -711,7 +727,15 @@
     // cliff, a sky isle's rock that the surface reads)
     const T23 = g.vgen >= VR.GEN.TOWN23_VGEN;
     // (the ground a vgen-23 road is laid on: over water the waterline + 1 — a short crossing is a causeway, see below)
-    const eg = (x, z) => { const gy = ground(x, z); return gy <= SEA + 1 ? SEA + 1 : gy; };
+    const eg = (x, z) => {
+      const gy = ground(x, z);
+      if (R24) {   // (vgen 24: over a river or a lake, or within three blocks of one, a block above its water — never cut beside it)
+        let w = -1;
+        for (let dz = -3; dz <= 3; dz += 3) for (let dx = -3; dx <= 3; dx += 3) { const t = wtop(x + dx, z + dz); if (t > w) w = t; }
+        if (w >= 0) return Math.max(gy <= SEA + 1 ? SEA + 1 : gy, w + 1);
+      }
+      return gy <= SEA + 1 ? SEA + 1 : gy;
+    };
     const street = (job) => { if (DEFER) streetJobs.push(job); else job(); };
     for (let r = 0; r < nR; r++) {
       yield;
@@ -729,10 +753,10 @@
         const o0 = oi(ix, iz);
         if (o0 < 0 || Math.hypot(ix - cx, iz - cz) > RAD - 4 || occ[o0] === 7) break;
         if (T23) {
-          if (ground(ix, iz) <= SEA + 1) {
+          if (ground(ix, iz) <= SEA + 1 || wetR(ix, iz)) {
             if (!wetRun) {   // (the first step into water: is there land within 16 steps along the way?)
               let land = false, xx = x, zz = z, aa = ang;
-              for (let q = 1; q <= 16 && !land; q++) { aa += curve; xx += Math.cos(aa); zz += Math.sin(aa); const jx = Math.round(xx), jz = Math.round(zz), oq = oi(jx, jz); if (oq < 0 || Math.hypot(jx - cx, jz - cz) > RAD - 4 || occ[oq] === 7) break; if (ground(jx, jz) > SEA + 1) land = true; }
+              for (let q = 1; q <= 16 && !land; q++) { aa += curve; xx += Math.cos(aa); zz += Math.sin(aa); const jx = Math.round(xx), jz = Math.round(zz), oq = oi(jx, jz); if (oq < 0 || Math.hypot(jx - cx, jz - cz) > RAD - 4 || occ[oq] === 7) break; if (ground(jx, jz) > SEA + 1 && !wetR(jx, jz)) land = true; }
               if (!land) break;
             }
             wetRun++;
@@ -816,7 +840,7 @@
         if (last && last[0] === ix && last[1] === iz) continue;
         last = [ix, iz];
         const o = oi(ix, iz), gy = ground(ix, iz);
-        if (o < 0 || occ[o] === 2 || occ[o] === 7 || gy <= SEA + 1) { seg = null; continue; }
+        if (o < 0 || occ[o] === 2 || occ[o] === 7 || gy <= SEA + 1 || wetR(ix, iz)) { seg = null; continue; }
         if (!seg) { seg = []; segs.push(seg); }
         seg.push([ix, iz, an + Math.PI / 2, cx + Math.cos(an) * Rr, cz + Math.sin(an) * Rr]);
       }
@@ -824,7 +848,7 @@
         yield;
         if (pts.length < 12) continue;
         const pin = pts.map(p => roadY.get(p[0] + ',' + p[1]));
-        const hs = pts.map((p, k) => pin[k] !== undefined ? pin[k] : ground(p[0], p[1]));
+        const hs = pts.map((p, k) => pin[k] !== undefined ? pin[k] : R24 ? eg(p[0], p[1]) : ground(p[0], p[1]));
         const sm = hs.map((h, k) => { if (pin[k] !== undefined) return pin[k]; let s2 = 0, n2 = 0; for (let q = -3; q <= 3; q++) { const hh2 = hs[k + q]; if (hh2 !== undefined) { s2 += hh2; n2++; } } return Math.round(s2 / n2); });
         for (let it = 0; it < 3; it++) { for (let k = 1; k < sm.length; k++) if (pin[k] === undefined) sm[k] = Math.max(sm[k - 1] - 1, Math.min(sm[k - 1] + 1, sm[k])); for (let k = sm.length - 2; k >= 0; k--) if (pin[k] === undefined) sm[k] = Math.max(sm[k + 1] - 1, Math.min(sm[k + 1] + 1, sm[k])); }
         if (T23) {   // (vgen 23: the ring keeps to the ground as the streets do — it ends where it would need more than 3 blocks of fill or 2 of cut)
@@ -932,7 +956,7 @@
     for (const [x, z, y, walk] of roadCells) {
       if ((++steps & 255) === 0) yield;
       const gy = ground(x, z);
-      if (gy < y) fill(x, z, gy + 1, y - 1, st(T23 && gy <= SEA ? 'stone_bricks' : site.style === 'desert' ? 'sandstone' : 'dirt'));   // (vgen 23: over water a causeway of stone, not a dam of earth)
+      if (gy < y) fill(x, z, gy + 1, y - 1, st(T23 && (gy <= SEA || wetR(x, z)) ? 'stone_bricks' : site.style === 'desert' ? 'sandstone' : 'dirt'));   // (vgen 23: over water a causeway of stone, not a dam of earth)
       fill(x, z, y + 1, Math.max(y + 4, gy + 2), AIR);
       if (walk && walkS) { put(x, y, z, walkS); continue; }
       if (zebra.has(x + ',' + z)) { put(x, y, z, st('asphalt_zebra', { axis: zebra.get(x + ',' + z) })); continue; }
@@ -971,7 +995,8 @@
         else if (c === 3 || c === 2) return VG.fail('margin' + c);
         else if (c === 1 && BAND22 && u >= -1 && u <= w && v >= 0 && v <= d) return VG.fail('ring');   // (vgen 22: a street keeps a cell clear of the side and back walls — the eaves, the chimney, the downpipes; the front faces its own road)
         if (Math.hypot(x - cx, z - cz) > RAD - 2) return VG.fail('radius');
-        if (inner && (u === 0 || u === w - 1 || v === 0 || v === d - 1 || (u === du && v === d >> 1))) { const y = ground(x, z); if (y <= SEA) return null; mn = Math.min(mn, y); mx = Math.max(mx, y); }
+        if (inner && (u === 0 || u === w - 1 || v === 0 || v === d - 1 || (u === du && v === d >> 1))) { const y = ground(x, z); if (y <= SEA || wetR(x, z)) return null; mn = Math.min(mn, y); mx = Math.max(mx, y); }
+        else if (R24 && wetR(x, z)) return VG.fail('wet');   // (vgen 24: no house in a river or a lake, nor its yard)
       }
       if (mx - mn > (kind === 'base' || (S.modern && (kind === 'hall' || kind === 'factory' || kind === 'school')) ? 9 : (S.modern && (kind === 'home' || kind === 'lot')) ? 8 : V2 ? 6 : 5)) return VG.fail('steep');
       // (vgen 23: a house's plinth stays a plinth — its floor at most 7 blocks over the lowest ground under its walls (8 for

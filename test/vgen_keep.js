@@ -1,7 +1,7 @@
 // Old worlds stay as they were: a world keeps the generator version it was made with (meta.vgen), so a change behind a new
 // vgen must leave every chunk of the older versions byte-identical. This test hashes the blocks of fixed chunks for
-// vgen 20, 21 and 22 (the owner's world by Fliederfeld, its valley lake and cave country, a town and open land in two other
-// seeds, and chunks far out) and compares them with the hashes recorded before the vgen-23 work.
+// vgen 20 to 23 (the owner's world by Fliederfeld, its valley lake and cave country, a town and open land in two other
+// seeds, and chunks far out) and compares them with the hashes recorded before the vgen-23 and vgen-24 work.
 //   node test/vgen_keep.js            check against test/vgen_keep.json
 //   node test/vgen_keep.js --write    record the baseline (only on a tree whose generator is known good)
 'use strict';
@@ -19,7 +19,7 @@ const SPOTS = [
   [777, 20, -60], [777, 0, 0], [777, -300, 410],
   [12345, 0, 0], [12345, -45, -66], [12345, 1200, 75],
 ];
-const VGENS = [20, 21, 22];
+const VGENS = [20, 21, 22, 23];
 const got = {};
 let n = 0;
 const t0 = Date.now();

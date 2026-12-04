@@ -14,7 +14,7 @@ require('../src/main/vorschlag.js');
 const VS = V.Vorschlag, R = V.R, F = V.F;
 let fails = 0;
 const check = (ok, msg, info) => { if (!ok) fails++; console.log((ok ? '  ✓ ' : '  ✗ ') + msg + (info !== undefined ? '  (' + info + ')' : '')); };
-const g = W.gen(3616214791, W.newestVgen());
+const g = W.gen(3616214791, 23);   // (the owner's world as it is: made at vgen 23 — in a vgen-24 world the rivers move Fliederfeld and the lake)
 const get = (x, y, z) => W.block(g, x, y, z);
 const sky = (x, y, z) => { if (y < 0 || y > 255) return 15; const c = W.chunk(g, x >> 4, z >> 4); if (!c.light) c.light = V.computeColumnLight(c.blocks, true); return c.light[(y << 8) | ((z & 15) << 4) | (x & 15)] >>> 12; };
 const ray = (e, t) => { const dx = t[0] - e[0], dy = t[1] - e[1], dz = t[2] - e[2]; const h = V.PHYS.raycast(get, e[0], e[1], e[2], dx, dy, dz, 140); return h ? { hit: h, look: [dx, dz] } : null; };
