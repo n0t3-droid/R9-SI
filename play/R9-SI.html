@@ -56198,6 +56198,103 @@ st.cur=best;
 return best;
 };
 })(typeof VR!=='undefined'?VR:(self.VR=self.VR||{}));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function(VR){
+'use strict';
+const D=VR.Drives={};
+
+D.RATE={e:1/1500,ew:1/1100,es:1/400,f:1/600,s:1/300,n:1/240};
+D.ALPHA=0.25;
+D.ETA=0.004;
+D.WDECAY=0.0004;
+D.WMAX=24;
+
+D.EFF={
+lunch:{f:1/25,n:1/300},
+cafe:{f:1/35,s:1/60,n:1/90,social:1},
+plaza:{s:1/45,n:1/120,social:1},
+stroll:{n:1/40,e: -1/1400},
+park:{e:1/400,n:1/80,s:1/200,social:0.5},
+garden:{n:1/70,e: -1/1800},
+home:{e:1/300,s:1/260,f:1/90},
+play:{n:1/30,s:1/50,e: -1/900,social:1},
+learn:{n:1/50},
+};
+const K=['e','f','s','n'];
+D.fresh=(seed)=>({e:0.8,f:0.7,s:0.6,n:0.6,m:0.65,V:{},W:{},last:'',temp:0.08+((seed>>>5)%100)/400,h:seed|0});
+const clamp=(x)=>(x<0?0:x>1?1:x);
+
+D.need=(d)=>{let s=0,w=0;for(const k of K){const lack=1-d[k],wk=0.5+2*lack*lack;s+=d[k]*wk;w+=wk;}return s/w;};
+
+
+D.tick=function(d,min,act,near,liked){
+if(!(min>0))return;
+const R=D.RATE,ef=D.EFF[act]||null;
+const sleep=act==='sleep';
+d.e=clamp(d.e+min*(sleep?R.es: -(act==='work'||act==='school'?R.ew:R.e)));
+d.f=clamp(d.f-min*R.f*(sleep?0.25:1));
+const comp=Math.min(1,(near||0)/3)*(1+Math.min(1,liked||0));
+d.s=clamp(d.s+min*(comp>0.15?comp/200: -R.s*(sleep?0.2:1)));
+d.n=clamp(d.n-min*R.n*(sleep?0:act===d.last?1.4:0.6));
+if(ef)for(const k of K)if(ef[k])d[k]=clamp(d[k]+min*ef[k]);
+if(act==='breakfast')d.f=clamp(d.f+min/30);
+const target=0.25+0.75*D.need(d);
+d.m+=(target-d.m)*Math.min(1,min/60);
+};
+
+D.worth=function(d,act){
+const ef=D.EFF[act];if(!ef)return-1;
+const t={e:d.e,f:d.f,s:d.s,n:d.n};
+for(const k of K)if(ef[k])t[k]=clamp(t[k]+60*ef[k]);
+if(act===d.last)t.n=clamp(t.n-60*D.RATE.n*0.8);
+return D.need(t)-D.need(d)+(d.V[act]||0);
+};
+
+D.choose=function(d,opts,r){
+if(!opts.length)return null;
+const w=opts.map((o)=>D.worth(d,o)),mx=Math.max(...w),T=Math.max(0.02,d.temp);
+let sum=0;const p=w.map((x)=>{const v=Math.exp((x-mx)/T);sum+=v;return v;});
+let acc=0;for(let i=0;i<opts.length;i++){acc+=p[i]/sum;if(r<acc)return opts[i];}
+return opts[opts.length-1];
+};
+
+D.learn=function(d,act,m0){
+if(!D.EFF[act])return;
+const v=d.V[act]||0;
+d.V[act]=v+D.ALPHA*((d.m-m0)-v);
+d.last=act;
+};
+
+D.near=function(d,ids,min){
+const W=d.W,k=D.ETA*min*Math.max(0,d.m-0.3);
+for(const id in W)W[id]*=Math.max(0,1-D.WDECAY*min);
+for(const id of ids)W[id]=Math.min(1,(W[id]||0)+k*(1-(W[id]||0)));
+const keys=Object.keys(W);
+if(keys.length>D.WMAX){keys.sort((a,b)=>W[b]-W[a]);for(const id of keys.slice(D.WMAX))delete W[id];}
+for(const id of keys)if(W[id]<0.005)delete W[id];
+};
+D.liking=(d,ids)=>{let s=0;for(const id of ids)s+=d.W[id]||0;return s;};
+
+D.favourite=(d,ids)=>{let b=null,bw=0.05;for(const id of ids){const w=d.W[id]||0;if(w>bw){bw=w;b=id;}}return b;};
+
+D.lack=(d)=>{let b='',bv=0.3;for(const k of K)if(d[k]<bv){bv=d[k];b=k;}return b;};
+})(typeof VR!=='undefined'?VR:(self.VR=self.VR||{}));
 </script>
 <script>
 
@@ -59214,7 +59311,7 @@ return m;
 HI.bytes=function(layers){let n=0;for(let lv=0;lv<HI.LEVELS;lv++)n+=(HI.N>>lv)*(HI.N>>lv)*4*2*layers;return n;};
 })(VR);
 
-VR.TEX_SRC_HASH="f8a2a7d86d228d37";
+VR.TEX_SRC_HASH="c0ce0eceace754f1";
 
 
 
@@ -64418,6 +64515,12 @@ VR.I18N.add('en',{
 "g.se.come":["{name}! Wait, I'm coming!","There's {name}! Hello-o!","{name}! I wanted to ask you something!"],
 "g.se.sky":["Maybe {wunder} will come again tonight …","I'm waiting for {wunder}."],
 "g.se.topic":["who said hello first","the colour of the garden fence","whether clouds look like sheep","the right way to slice bread","whose hen clucks louder","whether soup is a drink","who ate the last biscuit","how to pronounce “well” properly"],
+"g.dr.f":["My stomach is rumbling already.","I could do with some soup.","Something to eat first.","Hungry! I hope there's bread left."],
+"g.dr.e":["I'm so tired …","I'll go to bed early tonight.","*yawns*","My legs feel heavy as stone."],
+"g.dr.s":["I've hardly seen anyone today.","A bit of company would be nice.","Is anyone at the square?","It's so quiet on my own."],
+"g.dr.n":["Always the same … I need something new.","I'll take a different path today.","Let's see what's over there.","I'm bored."],
+"g.dr.good":["What a lovely day!","I feel really good today.","Everything is just right.","Can you hear the birds?"],
+"g.dr.fav":["There's {n}! I'll go over.","{n}! Wait for me!","I'm looking for {n}, we wanted to go together."],
 "g.se.when.now":"earlier",
 "g.se.when.today":"today",
 "g.se.when.yesterday":"yesterday",
@@ -69563,6 +69666,12 @@ VR.I18N.add('de',{
 "g.se.come":["{name}! Warte, ich komme!","Da ist ja {name}! Hallo-o!","{name}! Ich wollte dich was fragen!"],
 "g.se.sky":["Vielleicht kommt {wunder} heute wieder …","Ich warte auf {wunder}."],
 "g.se.topic":["wer zuerst gegrüßt hat","die Farbe des Gartenzauns","ob Wolken nach Schafen aussehen","die richtige Art, Brot zu schneiden","wessen Huhn lauter gackert","ob Suppe ein Getränk ist","wer das letzte Plätzchen gegessen hat","wie man »Brunnen« richtig ausspricht"],
+"g.dr.f":["Mein Magen knurrt schon.","Ich könnte jetzt eine Suppe vertragen.","Erst mal etwas essen.","Hunger! Hoffentlich ist noch Brot da."],
+"g.dr.e":["Ich bin so müde …","Heute geh ich früh schlafen.","*gähnt*","Meine Beine sind schwer wie Stein."],
+"g.dr.s":["Ich hab heute kaum jemanden gesehen.","Ein bisschen Gesellschaft wäre schön.","Ist jemand am Platz?","Allein ist es so still."],
+"g.dr.n":["Immer dasselbe … ich brauch mal was Neues.","Heute geh ich einen anderen Weg.","Mal sehen, was es da hinten gibt.","Mir ist langweilig."],
+"g.dr.good":["Was für ein schöner Tag!","Mir geht's richtig gut heute.","Alles ist gerade genau richtig.","Hörst du die Vögel?"],
+"g.dr.fav":["Da ist ja {n}! Ich geh mal rüber.","{n}! Warte auf mich!","Ich such {n}, wir wollten zusammen los."],
 "g.se.when.now":"vorhin",
 "g.se.when.today":"heute",
 "g.se.when.yesterday":"gestern",
@@ -108485,6 +108594,7 @@ a.eyesClosed=false;a.steer=null;
 this.runAct(a,dt,tod);
 if(!a.inBoat)this.move(a,dt);
 this.social(a,dt,tod);
+if(a.dr)this.needWords(a,dt);
 }
 danger(a){
 const E=this.g.entities;if(!E)return null;
@@ -108511,24 +108621,86 @@ if(a.act&&a.act.type===want&& !a.act.done)return;
 this.setAct(a,{type:want});
 void P;
 }
+
+
+
+drives(a,tod){
+const D=VR.Drives;if(!D)return null;
+let d=a.dr;
+if(!d){
+let m=null;try{m=VR.SeelenGame&&VR.SeelenGame.mind&&a.vil?VR.SeelenGame.mind(this.g,a):null;}catch(e){m=null;}
+d=m?(m.dr||(m.dr=D.fresh(a.p.seed|0))):D.fresh(a.p.seed|0);
+a.dr=d;a.drTod=tod;return d;
+}
+let dtk=tod-a.drTod;if(dtk<0)dtk+=24000;
+a.drTod=tod;
+if(dtk>2000){d.e=Math.max(d.e,0.85);d.f=Math.max(0,d.f-0.25);return d;}
+const min=dtk/(24000/1440);
+if(min<=0)return d;
+const t=a.act?a.act.type:'';
+const kind=t==='sleep'?'sleep':t==='work'||t==='school'||t==='patrol'?'work':t==='breakfast'?'breakfast':D.EFF[t]?t:t==='talk'?'plaza':'';
+const ids=[];
+for(const b of this.agents){if(b===a||b.vil!==a.vil||b.pose==='sleep')continue;if((b.pos[0]-a.pos[0])**2+(b.pos[2]-a.pos[2])**2<36)ids.push(b.p.home+':'+b.p.idx);}
+D.tick(d,min,kind,ids.length,D.liking(d,ids));
+if(ids.length)D.near(d,ids,min);
+a.drNear=ids;
+return d;
+}
+
+
+freeChoice(a,tod,win,opts,fb){
+const D=VR.Drives,d=a.dr;
+if(!D|| !d|| !opts.length)return fb;
+const c=a.drCh;
+if(c&&c.win===win&&opts.indexOf(c.ch)>=0){let el=tod-c.at;if(el<0)el+=24000;if(el<1000)return c.ch;}
+if(c)D.learn(d,c.ch,c.m0);
+const r=((Math.imul((a.p.seed|0)^(tod|0),2654435761)>>>0)%10007)/10007;
+const ch=D.choose(d,opts,r);
+a.drCh={win,ch,at:tod,m0:d.m};
+return ch;
+}
+
+favOut(a){
+const D=VR.Drives,d=a.dr;if(!D|| !d)return null;
+let best=null,bw=0.08;
+for(const b of a.vil.agents||this.agents){
+if(b===a||b.pose==='sleep'|| !b.act|| !/stroll|plaza|park|cafe/.test(b.act.type))continue;
+const w=d.W[b.p.home+':'+b.p.idx]||0;
+if(w>bw&&(b.pos[0]-a.pos[0])**2+(b.pos[2]-a.pos[2])**2<1600){bw=w;best=b;}
+}
+return best;
+}
+
+needWords(a,dt){
+const d=a.dr;if(!d||a.bubble||a.talkCool>0||a.pose==='sleep'|| !this.near(a,10))return;
+if(Math.random()>dt*0.012)return;
+const k=VR.Drives.lack(d)||(d.m>0.78?'good':'');
+if(!k)return;
+const L=TL?TL('g.dr.'+k):[];
+if(L.length){a.say(L[Math.floor(Math.random()*L.length)],3.2);a.talkCool=Math.max(a.talkCool||0,20);}
+}
 schedule(a,tod){
 const role=a.role,vil=a.vil;
+const d=this.drives(a,tod);
 const school=(vil.workOf.teacher||[])[0],cafe=(vil.workOf.barista||[])[0],park=(vil.workOf.gardener||[]).find(w=>w.seats&&w.seats.length);
 if(tod>=13000&&tod<23300)return role==='ranger'&&(a.p.idx===0||a.p.fam%2===0)?'patrol':'sleep';
 if(tod>=23300||tod<900)return'breakfast';
-if(tod>=5600&&tod<6900)return(a.p.seed&1)?(cafe&& !a.kid&&((a.p.seed>>4)&1)?'cafe':'plaza'):'lunch';
+if(tod>=5600&&tod<6900){const fb=(a.p.seed&1)?(cafe&& !a.kid&&((a.p.seed>>4)&1)?'cafe':'plaza'):'lunch';return a.kid?fb:this.freeChoice(a,tod,'lunch',cafe?['lunch','cafe','plaza']:['lunch','plaza'],fb);}
 
 
 if(tod>=10600&&tod<12300){
-if(tod>=VR.Crowd.homeAt(a.p.seed))return'home';
+
+const late=d?(d.e<0.25? -800:d.e>0.7&&d.m>0.6?300:0):0;
+if(tod>=Math.min(12250,VR.Crowd.homeAt(a.p.seed)+late))return'home';
 if(a.kid)return this.kidGames(a,vil);
-if((a.p.seed>>1)&1){if(park&&(a.elder||((a.p.seed>>5)&1)))return'park';if(VR.Crowd.plazaPerson(a.p.seed))return'plaza';}
-return'stroll';
+let fb='stroll';
+if((a.p.seed>>1)&1){if(park&&(a.elder||((a.p.seed>>5)&1)))fb='park';else if(VR.Crowd.plazaPerson(a.p.seed))fb='plaza';}
+return this.freeChoice(a,tod,'eve',park?['stroll','plaza','park','home']:['stroll','plaza','home'],fb);
 }
 if(tod>=12300)return'home';
 
 if(a.kid){if(school&&tod>=1200+(a.p.years<7?600:0)&&tod<5600)return'school';return(a.p.seed>>2)&1&&tod>3000&& !school?'learn':this.kidGames(a,vil);}
-if(a.elder)return(a.p.seed>>3)&1?'garden':park&&tod>2500?'park':'stroll';
+if(a.elder){const fb=(a.p.seed>>3)&1?'garden':park&&tod>2500?'park':'stroll';return this.freeChoice(a,tod,'elder',park?['garden','park','stroll','plaza','home']:['garden','stroll','plaza','home'],fb);}
 return'work';
 }
 setAct(a,act){
@@ -108626,7 +108798,7 @@ else a.steerBlocked=this.time;
 if(a.pose==='sleep'||a.pose==='sit'||a.pose==='sitground'){a.vel[0]=0;a.vel[2]=0;a.walkAmt+=(0-a.walkAmt)*Math.min(1,dt*6);return;}
 if(tx!==null){
 const dx=tx-a.pos[0],dz=tz-a.pos[2],d=Math.hypot(dx,dz)||1;
-const sp=a.act&&a.act.run?a.speed*1.5:a.speed;
+const sp=(a.act&&a.act.run?a.speed*1.5:a.speed)*(a.dr?0.84+0.16*a.dr.e+0.08*(a.dr.m-0.5):1);
 
 
 let wvx=dx/d*sp,wvz=dz/d*sp;
@@ -108720,7 +108892,12 @@ if(act.spot.length>3)this.sit(a,act.spot);else{a.lookAt=[plaza.x+0.5,plaza.y,pla
 }
 }else{
 
-if(!act.spot)this.pickRoute(a,act,H2);
+if(!act.spot){
+
+const f=(H2(31+(act.legs=(act.legs|0)+1))&1)?this.favOut(a):null;
+if(f){act.spot=[Math.floor(f.pos[0]+1.5),Math.floor(f.pos[1]),Math.floor(f.pos[2]+1)];if(this.near(a,12)&& !a.bubble&&Math.random()<0.5){const L=TL?TL('g.dr.fav'):[];if(L.length)a.say(L[H2(33)%L.length].replace('{n}',f.p.name),3);}}
+else this.pickRoute(a,act,H2);
+}
 if(this.goTo(a,act.spot[0],act.spot[1],act.spot[2],1.6)){a.lookAt=null;act.rest=(act.rest||0)+dt;if(act.rest>2+(H2(9)%20)/10){act.spot=null;act.rest=0;}}
 }
 return;
@@ -164155,6 +164332,12 @@ if(tod>=10300&&tod<12900)return{k:'cosy',lids:0.3,smile:0.06,yawn:0};
 if(tod>=12900&&tod<22800)return{k:null,lids:0,smile:0,yawn:0};
 return{k:null,lids:0,smile:0.04,yawn:0};
 };
+
+
+F3.moodOf=function(d,clock){
+const tired=d.e<0.35?(0.35-d.e)/0.35:0;
+return{k:clock.k,lids:Math.min(0.55,Math.max(clock.lids*0.5,tired*0.55)),smile:0.005+0.25*Math.max(0,d.m-0.45),yawn:tired*0.08};
+};
 F3.FAR_FACE=6;
 F3.farFace=(d)=>d>=F3.FAR_FACE;
 
@@ -164307,7 +164490,7 @@ for(let i=0;i<this.agents.length;i++){
 const a=this.agents[i];
 if((a.pos[0]-p.pos[0])**2+(a.pos[2]-p.pos[2])**2>900){a.mood=null;continue;}
 if(a.pose==='sleep'){a.mood=null;continue;}
-const m=a.mood=F3.mood(tod,a.p.seed||i);
+const m=a.mood=a.dr?F3.moodOf(a.dr,F3.mood(tod,a.p.seed||i)):F3.mood(tod,a.p.seed||i);
 if(a.expr||a.talkAnim>0||a.bubble)continue;
 if(m.smile&&Math.random()<m.smile*0.5){a.expr='joy';a.exprT=1.4+Math.random()*1.6;}
 else if(m.yawn&&Math.random()<m.yawn*0.5&&Math.hypot(a.vel[0],a.vel[2])<0.3){a.expr='wow';a.exprT=1.1;a.stretchT=2.4;}
