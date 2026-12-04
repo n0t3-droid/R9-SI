@@ -55,6 +55,13 @@ function makeWorld(o) {
     getLight(x, y, z) { return (sky << 12) | (15 << 8) | (15 << 4) | 15; },
     topAt(x, z) { return o.hill ? 64 + Math.max(0, 20 - Math.hypot(x, z) * 0.2) : 64; },
     biomeAt() { return 0; },
+    // v0.60: a river's current (the columns' flow bytes): a river along x = 0 … 5, running +z, fast where |z| < 4
+    col(cx, cz) {
+      if (!o.river) return null;
+      const flow = new Uint8Array(256);
+      for (let lz = 0; lz < 16; lz++) for (let lx = 0; lx < 16; lx++) { const x = cx * 16 + lx, z = cz * 16 + lz; if (x >= 0 && x <= 5) flow[(lz << 4) | lx] = 0x80 | 2 | (o.river === 'fast' && Math.abs(z) < 4 ? 8 : 0); }
+      return { flow };
+    },
   };
   return W;
 }
@@ -69,7 +76,7 @@ const before = ctx.nodes.length;
 const amb = new VR.Ambience(audio);
 amb.init(ctx);
 const built = ctx.nodes.length - before;
-check(built <= 16, 'at most 16 persistent Web Audio nodes (' + built + ' built; e-music2: surf and the cabin)');
+check(built <= 20, 'at most 20 persistent Web Audio nodes (' + built + ' built; e-music2: surf and the cabin; v0.60: a river\'s stream and rush)');
 check(amb.L && ['wind', 'rain', 'water', 'birds', 'crickets', 'surf', 'cabin'].every(k => amb.L[k] && amb.L[k].src && amb.L[k].g), 'each layer has a source and a gain');
 {
   let ok = true, rmsAll = [];
@@ -219,6 +226,21 @@ check(amb.L && ['wind', 'rain', 'water', 'birds', 'crickets', 'surf', 'cabin'].e
   check(bd < bf * 0.5, 'a desert sings less than a forest (birds ' + bd.toFixed(3) + ' vs ' + bf.toFixed(3) + ')');
   const L = amb.L, ok = ['surf', 'cabin'].every(k => { const d = L[k].src.buffer.getChannelData(0); let m = 0, q = 0; for (let i = 0; i < d.length; i++) { m = Math.max(m, Math.abs(d[i])); q += d[i] * d[i]; } return m <= 1 && Math.sqrt(q / d.length) > 0.05; });
   check(ok, 'surf and cabin are synthesized, neither silent nor clipped');
+}
+// ---- v0.60: a river babbles where it runs and rushes by a step; a still lake does neither
+{
+  const by = { w: makeWorld({ river: 'calm' }), eye: [-3.5, 66, 0.5], E: env({ night: 0 }), biome: B('river') || B('meadow'), speed: 0, dim: 'overworld', underwater: false };
+  run(amb, 3, by);
+  const st = gainOf(amb, 'stream'), ru = gainOf(amb, 'rush');
+  check(st > 0.15 && ru < 0.01, 'by a calm river: it babbles, no rush (stream ' + st.toFixed(3) + ', rush ' + ru.toFixed(3) + ')');
+  run(amb, 3, Object.assign({}, by, { w: makeWorld({ river: 'fast' }) }));
+  check(gainOf(amb, 'rush') > 0.15, 'by a step: the white water rushes (rush ' + gainOf(amb, 'rush').toFixed(3) + ')');
+  run(amb, 3, Object.assign({}, by, { eye: [-60.5, 66, 0.5] }));
+  check(gainOf(amb, 'stream') < 0.01, 'far from the river it is silent (stream ' + gainOf(amb, 'stream').toFixed(3) + ')');
+  run(amb, 3, Object.assign({}, by, { w: makeWorld({ lake: 6 }) }));
+  check(gainOf(amb, 'stream') < 0.01 && gainOf(amb, 'rush') < 0.01 && gainOf(amb, 'water') > 0.05, 'a still lake laps, it does not babble');
+  const L = amb.L, ok = ['stream', 'rush'].every(k => { const b = L[k].src.buffer; let good = b.length > 0 && L[k].src.loop; for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); let m = 0, q = 0; for (let i = 0; i < d.length; i++) { m = Math.max(m, Math.abs(d[i])); q += d[i] * d[i]; } if (!(m <= 1 && Math.sqrt(q / d.length) > 0.05)) good = false; } return good; });
+  check(ok, 'stream and rush are synthesized loops, neither silent nor clipped');
 }
 // ---- the context is sampled, not every frame: the world is read about twice a second
 {

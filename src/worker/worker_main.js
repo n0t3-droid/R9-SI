@@ -173,7 +173,7 @@
         if (STYLE_ON(m.dim)) { VR.WorldStyle.applyGen(col.blocks, STYLE_MAP); if (STYLE.water) VR.WorldStyle.applyWater(col.tints.water, STYLE.water); }
         const sky = VR.DimReg.sky(m.dim);   // u-dims: the dim registry's sky (src/shared/dimreg.js)
         const light = VR.computeColumnLight(col.blocks, sky);
-        post({ type: 'gen', id: m.id, dim: m.dim, cx: m.cx, cz: m.cz, blocks: col.blocks, light, biome: col.biome, caveBiome: col.caveBiome, grass: col.tints.grass, foliage: col.tints.foliage, water: col.tints.water, chests: col.chests, spawns: col.spawns || [], sv: STYLE_ON(m.dim) ? STYLE.sv : 0, ms: performance.now() - t0 + (m.planMs || 0) },
+        post({ type: 'gen', id: m.id, dim: m.dim, cx: m.cx, cz: m.cz, blocks: col.blocks, light, biome: col.biome, caveBiome: col.caveBiome, grass: col.tints.grass, foliage: col.tints.foliage, water: col.tints.water, flow: col.tints.flow || null, chests: col.chests, spawns: col.spawns || [], sv: STYLE_ON(m.dim) ? STYLE.sv : 0, ms: performance.now() - t0 + (m.planMs || 0) },
           [col.blocks.buffer, light.buffer, col.tints.grass.buffer, col.tints.foliage.buffer, col.tints.water.buffer]);
       } else if (m.type === 'relight') {
         const sky = VR.DimReg.sky(m.dim);   // u-dims: the dim registry's sky (src/shared/dimreg.js)
@@ -197,7 +197,7 @@
         if (!tints) { const t = g.generate(m.cx, m.cz).tints; tints = t; }
         if (STYLE_ON(m.dim) && STYLE.water) VR.WorldStyle.applyWater(tints.water, STYLE.water);
         caveBiome = new Int8Array(256).fill(-1);
-        post({ type: 'gen', id: m.id, dim: m.dim, cx: m.cx, cz: m.cz, blocks: m.blocks, light, biome, caveBiome, grass: tints.grass, foliage: tints.foliage, water: tints.water, chests: [], saved: true, sv, restyled },
+        post({ type: 'gen', id: m.id, dim: m.dim, cx: m.cx, cz: m.cz, blocks: m.blocks, light, biome, caveBiome, grass: tints.grass, foliage: tints.foliage, water: tints.water, flow: tints.flow || null, chests: [], saved: true, sv, restyled },
           [m.blocks.buffer, light.buffer]);
       } else if (m.type === 'mesh') {
         const t0 = performance.now();

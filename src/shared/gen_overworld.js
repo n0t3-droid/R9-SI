@@ -967,6 +967,8 @@
         const i = lz * 16 + lx;
         out.grass[i] = sample(grass, lx, lz); out.foliage[i] = sample(fol, lx, lz); out.water[i] = sample(wat, lx, lz);
       }
+      // (vgen 24: the rivers' current for the mesher — gen_rivers.js RV.flow; saved columns get it here too, worker relight)
+      if (this.vgen >= GEN.RIVER_VGEN && VR.Rivers) { const fl = VR.Rivers.flow(this, cx, cz); if (fl) out.flow = fl; }
       return out;
     }
     // spawn point search helper

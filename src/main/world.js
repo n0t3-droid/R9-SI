@@ -492,7 +492,7 @@
       c.H = m.blocks.length >> 8;
       for (let sy = 16; sy < c.H >> 4; sy++) c.sec.push(new Section());
       if ((c.H >> 4) > (this.maxSec || 16)) this.maxSec = c.H >> 4;
-      c.grass = m.grass; c.foliage = m.foliage; c.water = m.water;
+      c.grass = m.grass; c.foliage = m.foliage; c.water = m.water; c.flow = m.flow || null;   // (flow: the rivers' current, gen_rivers.js RV.flow)
       c.modified = !!m.saved; c.saved = !!m.saved;
       c.sv = m.sv || 0;
       c.lastSeen = performance.now();
@@ -563,7 +563,7 @@
         const blocks = c.blocks.slice();
         this.pool.submit({ type: 'relight', dim: this.dim, cx: c.cx, cz: c.cz, blocks, sv: c.sv || 0 }, [blocks.buffer], (m) => {
           if (m.type !== 'gen' || this.dead || epoch !== this.styleEpoch || this.cols.get(c.key) !== c) return;
-          c.blocks = m.blocks; c.light = m.light; c.water = m.water; c.grass = m.grass; c.foliage = m.foliage;
+          c.blocks = m.blocks; c.light = m.light; c.water = m.water; c.grass = m.grass; c.foliage = m.foliage; c.flow = m.flow || null;
           if (m.restyled) c.modified = true;
           c.sv = m.sv || 0;
           const B = c.blocks, T = R.T;
@@ -1009,7 +1009,7 @@
           }
         }
       }
-      return { type: 'mesh', key: c.key, sy, ver: c.sec[sy].ver, blocks, light, grass, foliage, water, ox: c.cx * 16, oz: c.cz * 16, fancyLeaves: this.fancyLeaves, smooth: this.smooth, smoothProps: this.smoothProps === true ? 1 : (this.smoothProps | 0), vxLod: true, motion: this.motion ? 1 : 0, dim: this.dim, quads: !!(this.renderer && this.renderer.idx), lod: this.colLod(c), lgt: this.colLgt(c) };   // (Ferne schlicht: World.lodWant)   // (Viereck-Index: quads for the shared index buffer, renderer.js quadIB)   // (q-art4: dim — the worker finds the isles' columns for Runde Inseln) (t-motion: the hung pieces' sway levels)
+      return { type: 'mesh', key: c.key, sy, ver: c.sec[sy].ver, blocks, light, grass, foliage, water, flow: c.flow ? c.flow.slice() : null, ox: c.cx * 16, oz: c.cz * 16, fancyLeaves: this.fancyLeaves, smooth: this.smooth, smoothProps: this.smoothProps === true ? 1 : (this.smoothProps | 0), vxLod: true, motion: this.motion ? 1 : 0, dim: this.dim, quads: !!(this.renderer && this.renderer.idx), lod: this.colLod(c), lgt: this.colLgt(c) };   // (Ferne schlicht: World.lodWant)   // (Viereck-Index: quads for the shared index buffer, renderer.js quadIB)   // (q-art4: dim — the worker finds the isles' columns for Runde Inseln) (t-motion: the hung pieces' sway levels)
     }
     markDirty(x, y, z) {
       const sy = y >> 4;

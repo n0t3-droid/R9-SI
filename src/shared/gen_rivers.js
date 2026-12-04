@@ -444,7 +444,7 @@
       const qh = best.qh, qb = best.lv[best.K];
       o.top = qh > 1 ? qb + qh * Math.floor((o.L - qb + 0.5) / qh) : Math.floor(o.L + 0.5);
       o.dep = 1 + Math.round(o.hw * 0.5);
-      o.t = best.t; o.seg = best;
+      o.t = best.t; o.seg = best; o.k = bk; o.u = bu;
       return o;
     }
     // every river segment whose course touches the box (the lab, the tests)
@@ -497,6 +497,39 @@
     const net = RV.net(this), q = net.query(x, z, QW);
     if (q && q.d < q.hw) return q.top;
     return net.lakeAt(x, z, this.surfaceY(x, z));
+  };
+
+  // ---------------------------------------------------------------- the current: which way a river runs, and how fast
+  // One byte a column for the mesher (null: no river in the chunk): bit 7 set where a river's channel is, bits 0–2 the way it
+  // runs downstream in eighths of a turn (0: +x, 2: +z — along its course's tangent there), bit 3 fast water: within 4
+  // blocks of a step up or down along the course, or a narrow river (under 7 blocks across). Lakes and the sea stand still.
+  // Read only from the network, so a saved column gets it again from the generator (worker relight) and every block stays
+  // as it was: nothing of the world changes, the water only shows where it goes.
+  const QF = {}, QF2 = {};
+  RV.flow = function (g, cx, cz) {
+    if (!RV.on(g)) return null;
+    const net = RV.net(g), T = RV.S, x0 = cx * 16, z0 = cz * 16;
+    let any = false;
+    for (let TJ = Math.floor(z0 / T); TJ <= Math.floor((z0 + 15) / T) && !any; TJ++) for (let TI = Math.floor(x0 / T); TI <= Math.floor((x0 + 15) / T); TI++) if (net.tile(TI, TJ).length) { any = true; break; }
+    if (!any) return null;
+    const out = new Uint8Array(256);
+    let wet = false;
+    for (let lz = 0; lz < 16; lz++) for (let lx = 0; lx < 16; lx++) {
+      const x = x0 + lx + 0.5, z = z0 + lz + 0.5, q = net.query(x0 + lx, z0 + lz, QF);
+      if (!q || q.d >= q.hw) continue;
+      const P = q.seg.pts, k = q.k, dx = P[2 * k + 2] - P[2 * k], dz = P[2 * k + 3] - P[2 * k + 1], dl = Math.hypot(dx, dz) || 1;
+      const d8 = ((Math.round(Math.atan2(dz, dx) / (Math.PI / 4)) % 8) + 8) % 8;
+      const top = q.top, tx = dx / dl, tz = dz / dl;
+      let fast = q.hw < 3.5;
+      for (let s = -4; s <= 4 && !fast; s += 2) {
+        if (s === 0) continue;
+        const r = net.query(Math.floor(x + tx * s), Math.floor(z + tz * s), QF2);
+        if (r && r.d < r.hw && r.top !== top) fast = true;   // (the next reach's step too)
+      }
+      out[lz * 16 + lx] = 0x80 | d8 | (fast ? 8 : 0);
+      wet = true;
+    }
+    return wet ? out : null;
   };
 
   // ---------------------------------------------------------------- the chunk: channel, water, steps, banks, lakes

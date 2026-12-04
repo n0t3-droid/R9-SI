@@ -1241,6 +1241,48 @@
       }
       add(T('g.btn.back'), () => this.talkOptions(a));
     }
+    // v0.60 · Aufmerksamkeit (attention.js): the person's field, stepped ten times a second with what can catch the eye now —
+    // you (within 12 blocks: nearer, closing in, looking at them, known to them by their soul), a neighbour who speaks within
+    // 6 blocks, a thunderclap (the sky above, 1.5 s), the way ahead while walking. Returns the point to look at, or null
+    attend(a, dt, dP, pl) {
+      const st = a.att || (a.att = { t: 0, look: null, pd: -1 });
+      st.t += dt;
+      if (st.t < 0.1) return st.look;
+      const step = st.t; st.t = 0;
+      const g = this.g, c = [];
+      const d = Math.sqrt(dP);
+      if (d < 12) {
+        const close = st.pd >= 0 ? Math.max(0, (st.pd - d) / step) : 0;   // blocks a second you come nearer
+        let s = 0.42 * (1 - d / 12) + Math.min(0.35, close * 0.09) + (this.lookTarget === a ? 0.22 : 0);
+        // (their soul's belief about you, seelen.js — read every 5 s: one who likes you looks a little more, a wary one
+        // keeps an eye on you)
+        if (!(st.kT > 0)) { st.kT = 5; st.know = 0; const SG = VR.SeelenGame, S = VR.Seelen; if (SG && SG.mind && S && S.has && a.vil) { try { const m = SG.mind(g, a); st.know = S.has(m, 'waryWanderer') ? 0.12 : S.has(m, 'likesWanderer') ? 0.08 : 0; } catch (e) { st.know = 0; } } }
+        st.kT -= step; s += st.know;
+        c.push({ id: 'you', s });
+      }
+      st.pd = d < 12 ? d : -1;
+      const thN = g.thunderN | 0;
+      if (st.thN === undefined) st.thN = thN;
+      if (thN !== st.thN) { st.thN = thN; st.thT = 1.5; }
+      if (st.thT > 0) { st.thT -= step; c.push({ id: 'thunder', s: 1 }); }
+      let fr = null, fd = 36;
+      if (this.agents.length < 160) for (const b of this.agents) {
+        if (b === a || !b.bubble) continue;
+        const e = (b.pos[0] - a.pos[0]) ** 2 + (b.pos[2] - a.pos[2]) ** 2;
+        if (e < fd) { fd = e; fr = b; }
+      }
+      if (fr) c.push({ id: 'friend', s: 0.5 });
+      const sp = Math.hypot(a.vel[0], a.vel[2]);
+      if (sp > 0.6) c.push({ id: 'ahead', s: 0.3 });
+      const shy = a.shy || (a.shy = 0.6 + ((((a.p && a.p.seed) | 0) >>> 3) % 120) / 100);   // 0.6 … 1.8, the person's own
+      const w = VR.Attention.step(st, c, step, shy);
+      if (w === 'you') st.look = [pl[0], pl[1] + 1.5, pl[2]];
+      else if (w === 'thunder') st.look = [a.pos[0] - Math.sin(a.yaw) * 3, a.pos[1] + 9, a.pos[2] - Math.cos(a.yaw) * 3];
+      else if (w === 'friend') st.look = [fr.pos[0], fr.pos[1] + 1.5, fr.pos[2]];
+      else if (w === 'ahead') st.look = [a.pos[0] + a.vel[0] / sp * 6, a.pos[1] + 1.2, a.pos[2] + a.vel[2] / sp * 6];
+      else st.look = null;
+      return st.look;
+    }
     closeTalk() { const a = this.talking; this.talking = null; if (a) { a.lookAt = null; a.say(FS('bye', a.p.seed), 2.5); } this.g.ui.resume(); }
     chatLine(a) {
       const vil = a.vil, fam = vil.fams[a.p.fam], g = this.g;
@@ -1500,7 +1542,10 @@
       let hy = 0, hp = 0;
       const pl = this.g.player.pos;
       const dP = (pl[0] - a.pos[0]) ** 2 + (pl[2] - a.pos[2]) ** 2;
-      const look = a.lookAt || (dP < 36 && a.pose !== 'sleep' ? [pl[0], pl[1] + 1.5, pl[2]] : null);
+      // v0.60 · Aufmerksamkeit: with nothing of their own to look at, a person's eyes go where a small field of neurons sends
+      // them (attention.js — you as you come and look, a friend who speaks, a thunderclap, the way ahead; tiring of a thing,
+      // glancing back); the old rule (you within 6 blocks, always) where the field is missing
+      const look = a.lookAt || (a.pose === 'sleep' ? null : VR.Attention ? this.attend(a, dt, dP, pl) : dP < 36 ? [pl[0], pl[1] + 1.5, pl[2]] : null);
       if (look) {
         const dx = look[0] - a.pos[0], dz = look[2] - a.pos[2];
         let yy = Math.atan2(-dx, -dz) - a.yaw; while (yy > Math.PI) yy -= Math.PI * 2; while (yy < -Math.PI) yy += Math.PI * 2;

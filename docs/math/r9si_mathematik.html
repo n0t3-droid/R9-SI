@@ -140,6 +140,12 @@ Pegel des Nachbarn geschlossen hat; darunter liegt das Flussbett aus zwei festen
 verbunden ist (eine Breitensuche auf dem 4-Block-Gitter, bis 104 Blöcke vom Knoten); Täler anderer Flüsse schneiden seinen
 Rand nicht weg, und ein tieferer Fluss behält 4 Blöcke Land zu ihm. So läuft jeder See über genau einen Ausgang ab.</p>
 
+<p><b>Die Strömung (v0.60).</b> Jede Spalte im Bett eines Flusses bekommt ein Byte: die Richtung der Tangente seines Laufs
+in Achteln einer Drehung, \(r=\mathrm{round}\big(\operatorname{atan2}(t_z,t_x)/\tfrac{\pi}{4}\big)\bmod 8\), und „schnell“, wenn
+2 oder 4 Blöcke stromauf oder stromab ein anderer Pegel liegt (eine Stufe) oder das Bett schmaler als 7 Blöcke ist. Der
+Shader zieht Schaumflecken entlang der Strömung, \(n\big((\mathbf p\cdot\mathbf f-v t)/7,\ (\mathbf p\cdot\mathbf f^{\perp})/1{,}6\big)\),
+mit \(v=0{,}8\) (ruhig) oder \(2{,}1\) Blöcken/s (schnell). Gemessen: auf 4 239 Spalten liegt der Pegel 3 Blöcke stromab nie
+höher, jede Spalte neben einer Stufe ist schnell. Kein Block der Welt ändert sich.</p>
 <h2 id="licht">3 · Licht und Schatten der Blöcke</h2>
 <p class="lead">Zwei Lichtfelder mit je 16 Stufen, eine Umgebungsverdeckung pro Ecke und ein Vertex in 16 Bytes.</p>
 <p class="src">src/shared/mesher.js · src/shared/light_local.js</p>
@@ -676,6 +682,22 @@ Flächen jedes verborgenen Abschnitts: kein einziger kommt durch.</p>
 im Mittel 22,6 % aller Vierecke hinter Hügeln (Würfel, stehendes Auge), 19,7 % mit weichen Hängen, 15,2 % beim Gehen
 (\(\delta=0{,}5\)) und 7,4 % mit runden Formen in voller Fahrt (\(\delta=1\)). Im Spiel, im Tal bei Fliederfeld, fielen 137
 von 333 Abschnitten weg, 9,8 % der Dreiecke, und auf einer integrierten Ryzen-Grafik 1,3 ms pro Bild.</p>
+
+<h3>16.11 Aufmerksamkeit — ein kleines Feld aus Neuronen</h3>
+<p class="src">src/shared/attention.js · src/main/villages.js (attend) · test/attention.js</p>
+<p>Früher sah jede Person den Spieler an, sobald er näher als 6 Blöcke kam, und hörte damit nicht auf. Jetzt entscheidet ein
+Feld aus wenigen Einheiten, wohin die Augen gehen. Jedes Ding, das den Blick fangen kann (du, ein Nachbar, der spricht, ein
+Donner, der Weg voraus), ist eine Einheit \(i\) mit einer Salienz \(s_i\in[0,1]\), einer Aktivierung \(a_i\) und einer
+Gewöhnung \(h_i\):</p>
+\[ \tau\,\dot a_i=-a_i+s_i\,(1-h_i)+\phi\,[i=w]-\lambda\sum_{j\ne i}a_j^{+},\qquad
+\dot h_i=\begin{cases}u\,\sigma\,(1-h_i) & i=w\\ -d\,h_i & \text{sonst}\end{cases},\qquad
+w=\arg\max_i\{a_i : a_i>\theta\} \]
+<p>mit \(\tau=0{,}16\) s, \(\lambda=1{,}1\), \(\phi=0{,}12\), \(\theta=0{,}22\), \(u=0{,}24\)/s, \(d=0{,}07\)/s und der Scheu
+\(\sigma\in[0{,}6;\,1{,}8\)] der Person. Die gegenseitige Hemmung lässt eine Einheit gewinnen, die Gewöhnung lässt sie
+ermüden: Der Blick bleibt eine Weile, wandert weg und kehrt zurück. Deine Salienz wächst mit der Nähe, damit, wie schnell du
+näher kommst, ob du die Person ansiehst und was ihre Seele (16 → seelen.js) von dir glaubt.</p>
+<p><b>Gemessen</b> (30 Schritte pro Sekunde, eine Minute neben einer Person): 47 % der Zeit auf dir, in 7 Blicken, der
+längste 7,2 s; eine scheue Person 33 %, eine kühne 61 %. Ein Donner nimmt den Blick nach 0,07 s und gibt ihn wieder frei.</p>
 
 <h2 id="schluss">17 · Offen und frei</h2>
 <p>R9-SI ist ein unabhängiges, nicht-kommerzielles Hobbyprojekt. Der vollständige Quelltext liegt auf GitHub; das Spiel ist

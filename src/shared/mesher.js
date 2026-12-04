@@ -300,6 +300,7 @@
     const T = R.T, TF = T.flags, TSH = T.shape, TL = T.layer, TTEX = T.tex, TTINT = T.tint, TTYPE = T.type, TRC = T.rc;
     if (!CTMK) ctmTables();
     const B = job.blocks, L = job.light, GR = job.grass, FO = job.foliage, WA = job.water;
+    const FL = job.flow || null;   // the rivers' current, a byte per column of this chunk (gen_rivers.js RV.flow) or null
     // q-art3: job.fancyLeaves may be a number — bit 1 (2) Runde Kronen, bit 2 (4) Runde Hänge, bit 3 (8) the leaves not
     // fancy (game.js leafMode; the world passes it through as it is)
     // Ferne schlicht (job.lod 1, world.js World.lodWant): a far section plainly — no sloped smooth ground, no round
@@ -1035,10 +1036,16 @@
       const kindBase = isLava ? KIND.LAVA : isAether ? KIND.AETHER : KIND.WATER;
       // flow direction from height gradient
       const fx = (h10 + h11) - (h00 + h01), fz = (h01 + h11) - (h00 + h10);
-      const flowing = lvl !== 0 && !aboveSame && (Math.abs(fx) + Math.abs(fz) > 0.01);
-      let rot = 0;
+      let flowing = lvl !== 0 && !aboveSame && (Math.abs(fx) + Math.abs(fz) > 0.01);
+      let rot = 0, cur = 0;
       if (flowing) { const a = Math.atan2(-fz, -fx); rot = ((Math.round(a / (Math.PI / 2)) % 4) + 4 + 1) % 4; }
-      const w3 = tex | (rot << 12);
+      else if (FL && !isLava && !isAether && !aboveSame && x >= 0 && x < 16 && z >= 0 && z < 16) {
+        // a river's still water runs on its course (gen_rivers.js RV.flow): the eighth of a turn as the quarter (bits 12–13)
+        // and the half step past it (bit 14), fast water in bit 15
+        const f = FL[(z << 4) | x];
+        if (f & 0x80) { const d8 = f & 7; flowing = true; rot = ((d8 >> 1) + 1) & 3; cur = ((d8 & 1) << 14) | ((f & 8) << 12); }
+      }
+      const w3 = tex | (rot << 12) | cur;
       const kind = isAether ? KIND.AETHER : flowing ? KIND.WATERFLOW : kindBase;
       const emitW5 = isLava || isAether ? 1 << 12 : 0;
       const kindV = isLava ? KIND.LAVA : kind;

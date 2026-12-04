@@ -415,7 +415,7 @@
       if (this.audio.attachUi && typeof document !== 'undefined') this.audio.attachUi(document);   // e-music: one click voice for every button
       this.env = new VR.Env();
       this.ambience = VR.Ambience ? new VR.Ambience(this.audio) : null;
-      this.env.wx.onThunder = (d) => { if (this.ambience) this.ambience.thunder(d); };
+      this.env.wx.onThunder = (d) => { if (this.ambience) this.ambience.thunder(d); this.thunderN = (this.thunderN | 0) + 1; };   // (v0.60: thunderN — every eye in the villages goes up, attention.js)
       this.store = new VR.Store();
       this.ui = new VR.UI(this);
       if (VR.Touch) VR.Touch.mount(this);   // the touch layer (F5): shown only on a touch screen, in a game with no menu

@@ -2514,6 +2514,18 @@ ${(VR.Gemalt2 && VR.Gemalt2.glslWater) ? VR.Gemalt2.glslWater() : ''}void main()
       // (run 2: far off the bank's foam averaged into a milky band across the lake — it fades by 60 blocks, where its
       // flecks are smaller than a pixel)
       float fm = max(wfxShore(vdep, foamN * 0.65 + fn2 * 0.35), wfxCrest(whN, ak, fn2)) * (1.0 - smoothstep(22.0, 60.0, dist));
+      // v0.60 · the river's current (gen_rivers.js RV.flow → the mesher, w3 bits 12–15): flecks and slicks of foam drawn out
+      // along the flow drift downstream with it, quicker and thicker on fast water by a step or in a narrow bed
+      if (kind == 6u && face == 2u) {
+        vec2 fd = flowDir(v_w3);
+        if (((v_w3 >> 14u) & 1u) == 1u) fd = normalize(fd + vec2(-fd.y, fd.x));
+        float fastK = float((v_w3 >> 15u) & 1u), spd = mix(0.8, 2.1, fastK);
+        vec2 sa = vec2(dot(wp.xz, fd), dot(wp.xz, vec2(-fd.y, fd.x)));
+        float s1 = texture(u_noise, vec2((sa.x - u_time * spd) / 7.0, sa.y / 1.6)).r;
+        float s2 = texture(u_noise, vec2((sa.x - u_time * spd * 1.25) / 2.6, sa.y / 0.7) + 0.37).g;
+        float curK = smoothstep(0.68 - 0.18 * fastK, 0.9, s1 * 0.62 + s2 * 0.38);
+        fm = max(fm, curK * mix(0.28, 0.85, fastK) * (1.0 - smoothstep(30.0, 70.0, dist)));
+      }
       col = mix(col, vec3(0.92, 0.96, 1.0) * (u_ambSky * skyL + blockL + lc * 0.45 * v_sky + 0.02), clamp(fm, 0.0, 1.0) * 0.75 * float(face == 2u));
     } else {
 #endif
