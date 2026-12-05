@@ -8,6 +8,7 @@
 //  f · the mood follows the body: fed, rested, in company is happier than hungry, tired and alone
 //  g · personality: an outgoing person seeks people more than a reserved one, a curious one new places more
 //  h · the player is liked the same way: time near in a good mood, not in a bad one
+//  j · the save: packed and unpacked, everything comes back (levels, kind, values, liking, places, brain), and through the soul's save
 //  i · places: a spot where the mood rose is kept and chosen again; one where it fell is forgotten; at most PMAX kept
 //   node test/drives.js
 'use strict';
@@ -82,6 +83,15 @@ function month(seed, days, hook, set) {
   check((c[10] || 0) > 150 && !c[50], 'i · a good spot is chosen again, a bad one forgotten', JSON.stringify(c));
   for (let k = 0; k < 40; k++) D.place(d, [k * 7, 64, k], 0.05);
   check(d.P.length <= D.PMAX, 'i · at most ' + D.PMAX + ' places kept', d.P.length + '');
+}
+{
+  const d = D.fresh(77); d.e = 0.31; d.m = 0.82; d.V.park = 0.12; d.W.you = 0.66; d.W['3:1'] = 0.4; D.place(d, [5, 70, 9], 0.05); d.last = 'cafe';
+  if (VR.Brain) { d.B = VR.Brain.fresh(77); VR.Brain.learn(d.B, VR.Brain.input(d, 6000, 0), 'park', 0.3); }
+  const u = D.unpack(JSON.parse(JSON.stringify(D.pack(d))));
+  const same = u && Math.abs(u.e - 0.31) < 0.01 && Math.abs(u.m - 0.82) < 0.01 && Math.abs(u.V.park - 0.12) < 0.002 && Math.abs(u.W.you - 0.66) < 0.002 && u.P.length === 1 && u.last === 'cafe' && Math.abs(u.ext - d.ext) < 0.01 && (!VR.Brain || (u.B && Math.abs(VR.Brain.q(u.B, VR.Brain.input(u, 6000, 0), 'park') - VR.Brain.q(d.B, VR.Brain.input(d, 6000, 0), 'park')) < 0.01));
+  const S = VR.Seelen; let thru = false;
+  if (S && S.save) { const st = { p: { 'v1/0:0': Object.assign(S.newMind(), { dr: d }) }, r: {}, q: {} }; const back = S.load(JSON.parse(JSON.stringify(S.save(st)))); const m = back.p['v1/0:0']; thru = !!(m && m.dr && Math.abs(m.dr.W.you - 0.66) < 0.002); }
+  check(same && thru && D.unpack(null) === null && D.unpack([1, 2]) === null, 'j · the save brings everything back, through the soul too', JSON.stringify(D.pack(d)).length + ' chars');
 }
 console.log(fails ? fails + ' FAILED' : 'all passed');
 process.exit(fails ? 1 : 0);

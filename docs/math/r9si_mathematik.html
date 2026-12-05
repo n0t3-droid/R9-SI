@@ -739,6 +739,24 @@ und ein Partner durfte gar keine Wartezeit haben. Zwei Versuche fielen fast nie 
 29 475 Versuche, 0 Gespräche. Mit der Regel „kein Gespräch in den letzten Sekunden“ (Wartezeit \(\le 5\) s): 33 Gespräche in
 derselben Zeit, 17 davon aus den Bedürfnissen.</p>
 
+<h3>16.14 Ein kleines Gehirn — was eine Stunde wert ist</h3>
+<p class="src">src/shared/brain.js · src/shared/drives.js · test/brain.js</p>
+<p>Statt eines Werts \(V_a\) pro Tätigkeit (16.12) trägt jede Person ein kleines Netz aus Neuronen, das den Wert einer Wahl
+<i>im Augenblick</i> schätzt. Eingang sind die fünf Pegel, die Tageszeit als Kreis und der Regen:</p>
+\[ \mathbf x=\big(2e-1,\,2f-1,\,2s-1,\,2n-1,\,2m-1,\,\sin\tfrac{2\pi t}{24000},\,\cos\tfrac{2\pi t}{24000},\,2r-1,\,1\big),\qquad
+\mathbf h=\tanh(W_1\mathbf x),\qquad q_a=\mathbf w_{2,a}\cdot(\mathbf h,1) \]
+<p>mit 6 verborgenen Neuronen und 9 Ausgängen, 117 Gewichte, zufällig aus dem Keim (jeder beginnt anders, ohne Meinung:
+\(|q_a|<0{,}1\)). \(q_a\) ersetzt \(V_a\) in \(Q_a\). Ist eine Wahl vorbei, lernt das Netz aus dem, was sie brachte,
+\(y=\operatorname{clip}(4\,\Delta m,\pm0{,}5)\), mit einem Schritt Rückpropagation auf diesem einen Ausgang
+(\(\eta=0{,}08\), Fehler auf \(\pm1\) begrenzt):</p>
+\[ \delta=q_a-y,\quad \mathbf w_{2,a}\leftarrow\mathbf w_{2,a}-\eta\,\delta\,(\mathbf h,1),\quad
+W_{1,ji}\leftarrow W_{1,ji}-\tfrac{\eta}{2}\,\delta\,w_{2,aj}\,(1-h_j^2)\,x_i \]
+<p><b>Gemessen</b> (Node-Test): nach 400 Abenden, an denen der Park bei trockenem Wetter guttat und im Regen nicht, erwartet
+das Netz \(+0{,}28\) trocken und \(-0{,}32\) im Regen; nach 500 Lektionen „das Café hilft, wenn man einsam ist“ \(0{,}26\)
+einsam gegen \(-0{,}07\) nicht einsam. Nach 20 000 zufälligen Lektionen bleiben alle Gewichte unter 0,5. Gespeichert auf drei
+Stellen, ändert sich keine Erwartung um mehr als 0,001. Das Netz wohnt mit den Pegeln, der Zuneigung und den Lieblingsorten in
+der Seele der Person und übersteht das Speichern (bis v0.67 gingen die Pegel beim Laden verloren).</p>
+
 <h2 id="schluss">17 · Offen und frei</h2>
 <p>R9-SI ist ein unabhängiges, nicht-kommerzielles Hobbyprojekt. Der vollständige Quelltext liegt auf GitHub; das Spiel ist
 eine einzige HTML-Datei, die ohne Installation im Browser läuft. Jede Formel in diesem Heft lässt sich dort nachlesen und

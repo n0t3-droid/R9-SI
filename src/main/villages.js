@@ -575,12 +575,15 @@
       if (!D || !d || !opts.length) return fb;
       const c = a.drCh;
       if (c && c.win === win && opts.indexOf(c.ch) >= 0) { let el = tod - c.at; if (el < 0) el += 24000; if (el < 1000) return c.ch; }
-      if (c) D.learn(d, c.ch, c.m0);
+      if (c) D.learn(d, c.ch, c.m0, c.x);
+      // (v0.68: the person's little brain — brain.js — weighs the choice in this moment and learns from how it went)
+      let x = null;
+      if (VR.Brain) { if (!d.B || d.B.length !== VR.Brain.SIZE) d.B = VR.Brain.fresh(a.p.seed | 0); x = VR.Brain.input(d, tod, this.g.env ? this.g.env.rain : 0); }
       // (a plan made in a talk — dialog.js: "Komm, wir gehen zusammen essen" — is kept when its hour comes)
       const pl = a.drPlan;
-      if (pl) { a.drPlan = null; if (tod <= pl.until && opts.indexOf(pl.ch) >= 0) { a.drCh = { win, ch: pl.ch, at: tod, m0: d.m }; return pl.ch; } }
+      if (pl) { a.drPlan = null; if (tod <= pl.until && opts.indexOf(pl.ch) >= 0) { a.drCh = { win, ch: pl.ch, at: tod, m0: d.m, x }; return pl.ch; } }
       const r = ((Math.imul((a.p.seed | 0) ^ (tod | 0), 2654435761) >>> 0) % 10007) / 10007;
-      let ch = D.choose(d, opts, r);
+      let ch = D.choose(d, opts, r, x);
       // (friends go together: if the one this person likes most has chosen this hour already, they join them as often as
       // they like them — "Kommst du mit?")
       for (const b of a.vil.agents || []) {
@@ -588,7 +591,7 @@
         const w = d.W[b.p.home + ':' + b.p.idx] || 0;
         if (w > 0.25 && r < w && (b.pos[0] - a.pos[0]) ** 2 + (b.pos[2] - a.pos[2]) ** 2 < 900) { ch = b.drCh.ch; a.drWith = b; break; }
       }
-      a.drCh = { win, ch, at: tod, m0: d.m };
+      a.drCh = { win, ch, at: tod, m0: d.m, x };
       return ch;
     }
     // v0.67 · "How are you?" answered from the person's own state (drives.js): what they lack or how glad they are, and the

@@ -60,7 +60,8 @@
     d.m += (target - d.m) * Math.min(1, min / 60);
   };
   // the worth of a choice now: the rise of the need it brings in an hour (from EFF), plus the learned value
-  D.worth = function (d, act) {
+  // x: the moment as the person's brain sees it (brain.js input) — with a brain, its expectation stands for the learned value
+  D.worth = function (d, act, x) {
     const ef = D.EFF[act]; if (!ef) return -1;
     const t = { e: d.e, f: d.f, s: d.s, n: d.n };
     for (const k of K) if (ef[k]) t[k] = clamp(t[k] + 60 * ef[k]);
@@ -68,21 +69,24 @@
     // (the person's kind weighs what a choice brings: the outgoing like being among people — the reserved find it a little
     // tiring — and value company more, the curious what is new)
     const ext = d.ext || 1, open = d.open || 1;
-    return D.need(t) - D.need(d) + ((ef.social || 0) * 0.04 + (t.s - d.s) * 0.3) * (ext - 1) + (t.n - d.n) * 0.12 * (open - 1) + (d.V[act] || 0);
+    const learned = x && d.B && VR.Brain ? VR.Brain.q(d.B, x, act) : (d.V[act] || 0);
+    return D.need(t) - D.need(d) + ((ef.social || 0) * 0.04 + (t.s - d.s) * 0.3) * (ext - 1) + (t.n - d.n) * 0.12 * (open - 1) + learned;
   };
   // choose among the allowed choices: soft (the person's temperature), r a random number 0…1 (seeded by the caller)
-  D.choose = function (d, opts, r) {
+  D.choose = function (d, opts, r, x) {
     if (!opts.length) return null;
-    const w = opts.map((o) => D.worth(d, o)), mx = Math.max(...w), T = Math.max(0.02, d.temp);
+    const w = opts.map((o) => D.worth(d, o, x)), mx = Math.max(...w), T = Math.max(0.02, d.temp);
     let sum = 0; const p = w.map((x) => { const v = Math.exp((x - mx) / T); sum += v; return v; });
     let acc = 0; for (let i = 0; i < opts.length; i++) { acc += p[i] / sum; if (r < acc) return opts[i]; }
     return opts[opts.length - 1];
   };
   // a choice is over: learn what it was worth (the mood it left, from the mood it started with)
-  D.learn = function (d, act, m0) {
+  // (x0: the moment it was chosen in — the brain, if the person has one, learns what it brought there; brain.js)
+  D.learn = function (d, act, m0, x0) {
     if (!D.EFF[act]) return;
     const v = d.V[act] || 0;
     d.V[act] = v + D.ALPHA * ((d.m - m0) - v);
+    if (x0 && d.B && VR.Brain) { VR.Brain.learn(d.B, x0, act, Math.max(-0.5, Math.min(0.5, (d.m - m0) * 4))); d.B = VR.Brain.pack(d.B); }
     d.last = act;
   };
   // Hebb: min minutes near the people ids (in mood m) — liking grows; the rest fades a little
@@ -116,6 +120,28 @@
     if (sum <= 0) return null;
     let acc = 0; for (const q of P) { if (q[3] <= 0.01) continue; acc += q[3] / sum; if (r < acc) return q; }
     return null;
+  };
+  // the save (in the soul, seelen.js): the levels, the kind, the learned values, the liking, the places, the brain —
+  // whole numbers, compact; unpack gives null for anything broken
+  const r3 = (v) => Math.round(v * 1000);
+  D.pack = function (d) {
+    const W = Object.keys(d.W || {}).sort((a, b) => d.W[b] - d.W[a]).slice(0, D.WMAX).map((id) => [id, r3(d.W[id])]);
+    const V = {}; for (const k in d.V || {}) V[k] = r3(d.V[k]);
+    return [K.map((k) => Math.round(d[k] * 100)), Math.round(d.m * 100), r3(d.temp || 0.1), Math.round((d.ext || 1) * 100), Math.round((d.open || 1) * 100), d.last || '', V, W,
+      (d.P || []).map((q) => [q[0] | 0, q[1] | 0, q[2] | 0, r3(q[3])]), d.B ? d.B.map(r3) : 0, d.h | 0];
+  };
+  D.unpack = function (a) {
+    if (!Array.isArray(a) || !Array.isArray(a[0]) || a[0].length !== 4) return null;
+    const d = D.fresh(a[10] | 0), cl = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.5);
+    K.forEach((k, i) => { d[k] = cl(a[0][i] / 100); });
+    d.m = cl(a[1] / 100); d.temp = Math.max(0.02, Math.min(1, (+a[2] || 100) / 1000));
+    d.ext = Math.max(0.5, Math.min(1.7, (+a[3] || 100) / 100)); d.open = Math.max(0.5, Math.min(1.7, (+a[4] || 100) / 100));
+    d.last = typeof a[5] === 'string' ? a[5].slice(0, 12) : '';
+    d.V = {}; if (a[6] && typeof a[6] === 'object') for (const k in a[6]) if (D.EFF[k]) d.V[k] = Math.max(-1, Math.min(1, (+a[6][k] || 0) / 1000));
+    d.W = {}; if (Array.isArray(a[7])) for (const e of a[7].slice(0, D.WMAX)) if (Array.isArray(e) && typeof e[0] === 'string') d.W[e[0].slice(0, 24)] = cl(e[1] / 1000);
+    d.P = Array.isArray(a[8]) ? a[8].slice(0, D.PMAX).filter((q) => Array.isArray(q) && q.length === 4).map((q) => [q[0] | 0, q[1] | 0, q[2] | 0, (+q[3] || 0) / 1000]) : [];
+    if (Array.isArray(a[9]) && VR.Brain && a[9].length === VR.Brain.SIZE && a[9].every(Number.isFinite)) d.B = a[9].map((v) => v / 1000);
+    return d;
   };
   // the strongest need now, for what the person says ('' when all are met)
   D.lack = (d) => { let b = '', bv = 0.3; for (const k of K) if (d[k] < bv) { bv = d[k]; b = k; } return b; };

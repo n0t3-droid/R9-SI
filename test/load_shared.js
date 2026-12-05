@@ -22,7 +22,8 @@ files.push('wunder');   // r-wunder: VR.Wunder (the Wundertiere's rules, pure; a
 files.push('seelen');
 files.push('attention');
 files.push('drives');
-files.push('dialog');   // v0.63: VR.Dialog (the people's talks, pure)   // v0.61: VR.Drives (the people's needs, pure)   // v0.60: VR.Attention (the people's eyes, pure)   // r-seelen: VR.Seelen (the villagers' souls, pure)
+files.push('dialog');
+files.push('brain');   // v0.68: VR.Brain (a person's little learning network, pure)   // v0.63: VR.Dialog (the people's talks, pure)   // v0.61: VR.Drives (the people's needs, pure)   // v0.60: VR.Attention (the people's eyes, pure)   // r-seelen: VR.Seelen (the villagers' souls, pure)
 const skip = (process.env.R9_SKIP || '').split(',');   // (test/land_v9_same.js: the shared code without some files)
 for (const f of files) { if (skip.includes(f)) continue; const p = __dirname + '/../src/shared/' + f + '.js'; if (require('fs').existsSync(p)) require(p); }
 module.exports=globalThis.VR;
