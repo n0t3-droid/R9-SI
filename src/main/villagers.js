@@ -97,11 +97,17 @@
 
   // ---------------------------------------------------------------- appearance
   // style: the town's style (plan.style): 'hall' dresses the people of the Weißstadt
-  V.look = function (seed, role, age, parentLook, style) {
+  // land (v0.71, vgen 25: {k, sun} of lands.js): the skin of one born there from its sunlight (a spread round the land's tone,
+  // travellers' children from anywhere), fair hair and light eyes less likely where the sun is strong; a child mostly has a
+  // parent's skin and hair, as before
+  V.look = function (seed, role, age, parentLook, style, land) {
     const r = (k) => hash(seed, k, 911);
     const R0 = ROLES[role] || ROLES.farmer;
-    const skin = parentLook && (r(1) & 3) ? parentLook.skin : SKIN[r(1) % SKIN.length];
-    let hair = parentLook && (r(2) & 1) ? parentLook.hair : HAIR[r(2) % (r(9) % 7 === 0 ? HAIR.length : 7)];
+    const LS = land && VR.Lands && land.sun !== undefined ? land.sun : -1;
+    const skin = parentLook && (r(1) & 3) ? parentLook.skin : LS >= 0 ? SKIN[VR.Lands.skin(LS, seed, SKIN.length)] : SKIN[r(1) % SKIN.length];
+    // (the land's hair: dark hair (black, browns) unless a fair one is drawn by the land's chance; the bright dyes stay rare)
+    const landHair = () => { const fair = (r(21) % 1000) / 1000 < VR.Lands.fairHair(LS); return fair ? HAIR[[3, 4, 5][r(22) % 3]] : r(9) % 9 === 0 ? HAIR[7 + r(23) % 3] : HAIR[[0, 1, 2, 6][r(22) % 4]]; };
+    let hair = parentLook && (r(2) & 1) ? parentLook.hair : LS >= 0 ? landHair() : HAIR[r(2) % (r(9) % 7 === 0 ? HAIR.length : 7)];
     if (age === 'elder') hair = (r(2) & 1) ? 0xE8E8E8 : 0xB8B8B8;
     // (t-folk: hair as brown as the skin read as a bald head on the smooth people — such hair is taken darker; blond on a
     // fair skin differs in its hue and stays)
@@ -115,7 +121,7 @@
       shoes: (r(6) & 1) ? 0x3A2A1E : 0x2A2A30,
       beard: age !== 'child' && (r(7) % 6 === 0),
       freckles: (r(8) % 4) === 0,
-      eye: [0x2A1E16, 0x2A4A7A, 0x3A6A3A, 0x6A4A2A][r(10) & 3],
+      eye: LS >= 0 ? ((r(24) % 1000) / 1000 < VR.Lands.lightEyes(LS) ? [0x2A4A7A, 0x3A6A3A][r(10) & 1] : [0x2A1E16, 0x6A4A2A][r(10) & 1]) : [0x2A1E16, 0x2A4A7A, 0x3A6A3A, 0x6A4A2A][r(10) & 3],
       // extra variety for the hi-res rig
       kidHat: age === 'child' ? [null, null, 'beanie', 'kidcap', 'bow', null][r(11) % 6] : null,
       elderHat: age === 'elder' && (r(12) % 3) === 0 ? 'flat' : null,

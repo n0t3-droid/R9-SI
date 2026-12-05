@@ -38,11 +38,29 @@
     if (L.length && r < 0.6) return r < 0.4 || L.length === 1 ? L[0] : L[1];
     return P.KINDS[Math.floor(hs(seed + 103) * P.KINDS.length) % P.KINDS.length];
   };
-  // gives d its purpose and the rest, once (a soul from before v0.70 gets them here)
-  P.init = function (d, role, seed, kid) {
-    if (P.KINDS.indexOf(d.p) < 0) d.p = P.ofRole(kid ? 'child' : role, seed | 0);
+  // v0.71 · who they are: a person's trait (villagers.js TRAITS) shapes their kind, so what the talk window says of them is
+  // what they do — the shy keep to themselves, the energetic seek people, the curious the new, the wise are steady, the kind
+  // go to those in need; and it leans their purpose (a kind one most often lives for others, a jokester for joy)
+  P.TRAIT = {
+    shy: { ext: [0.6, 0.85] }, energetic: { ext: [1.3, 1.6], temp: 1.3 }, curious: { open: [1.3, 1.6], p: 'explore' },
+    dreamy: { open: [1.1, 1.4], ext: [0.7, 1.0] }, jokester: { ext: [1.2, 1.6], p: 'joy' }, wise: { temp: 0.6, p: 'teach' },
+    kind: { emp: 0.2, p: 'care' }, cheerful: { ext: [1.1, 1.4], p: 'joy' },
+  };
+  P.character = function (d, trait, seed) {
+    const T = P.TRAIT[trait]; if (!T) return d;
+    const at = (lo, hi, k) => lo + (hi - lo) * hs(seed + k);
+    if (T.ext) d.ext = at(T.ext[0], T.ext[1], 211);
+    if (T.open) d.open = at(T.open[0], T.open[1], 213);
+    if (T.temp && d.temp) d.temp = Math.max(0.03, Math.min(0.4, d.temp * T.temp));
+    return d;
+  };
+  // gives d its purpose and the rest, once (a soul from before v0.70 gets them here); trait (v0.71): who they are
+  P.init = function (d, role, seed, kid, trait) {
+    if (trait) P.character(d, trait, seed | 0);
+    const Tt = trait ? P.TRAIT[trait] : null;
+    if (P.KINDS.indexOf(d.p) < 0) d.p = Tt && Tt.p && hs(seed + 109) < 0.65 ? Tt.p : P.ofRole(kid ? 'child' : role, seed | 0);
     if (!(d.u >= 0)) d.u = 0.5;
-    if (!(d.emp >= 0)) d.emp = 0.3 + 0.35 * hs(seed + 107) + (d.p === 'care' ? 0.15 : 0);
+    if (!(d.emp >= 0)) d.emp = Math.min(0.9, 0.3 + 0.35 * hs(seed + 107) + (d.p === 'care' ? 0.15 : 0) + (Tt && Tt.emp ? Tt.emp : 0));
     if (!(d.intent >= 0)) d.intent = 0;
     if (!d.lean || typeof d.lean !== 'object') d.lean = {};
     return d;

@@ -5193,6 +5193,8 @@
     "g.dl.pp.keep": ["Ich hab heute nach den Tieren am Wald geschaut. Allen geht es gut."],
     "g.dl.ppSame": ["Das kenne ich! Mir geht es genauso.", "Ja! Dafür lebe ich auch."],
     "g.dl.ppOther": ["Schön, dass du gefunden hast, was dich erfüllt.", "Das sieht man dir an, du strahlst."],
+    "g.land.from": "Volk: {p}",
+    "g.land.fromIn": "Volk: {p} · Land: {l}",
     "g.dr.you": ["Schön, dich wiederzusehen!", "Da bist du ja wieder!", "Ich hab schon an dich gedacht.", "Hallo, Freund! Wie geht's dir?"],
     "g.dr.fav": ["Da ist ja {n}! Ich geh mal rüber.", "{n}! Warte auf mich!", "Ich such {n}, wir wollten zusammen los."],
     "g.se.when.now": "vorhin",

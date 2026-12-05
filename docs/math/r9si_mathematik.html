@@ -784,6 +784,24 @@ was die Großen leben, die sie mögen: \(\ell_p\mathrel{+}=0{,}002\,t\,(0{,}1+W)
 bleibt sie bei 0,53; die Stimmung liegt im Mittel bei 0,699 statt 0,651, und es gibt 8 % weniger Stunden in Not (4 952 statt
 5 359), mit 1 128 Hilfen. Das ist Evolution durch das, was ein Leben erfüllt, nicht durch den, der gewinnt.</p>
 
+<h3>16.16 Länder und Völker — wer wo wohnt, und warum es so aussieht</h3>
+<p class="src">src/shared/lands.js · src/shared/names.js · src/main/villagers.js (look) · test/lands.js</p>
+<p>Die Oberwelt (vgen 25) ist in Länder geteilt: die Mitten liegen auf einem Raster von 3000 Blöcken, je um bis zu 40 %
+verschoben, und jeder Ort gehört zur nächsten Mitte (Voronoi). Die Länder um die Weltmitte (Mitte näher als 2400) sind die
+der Herzwelt; jedes andere Land bekommt sein Volk aus dem Klima seiner Mitte (fünf Proben, 700 Blöcke auseinander gemittelt:
+Temperatur \(t\), Feuchte \(h\), Gebirge \(g\), Kontinent \(c\)):</p>
+\[ \text{Volk}=\begin{cases}\text{Hjeldar} & t<-0{,}3\\ \text{Kirapa} & g>0{,}45\\ \text{Ashani} & t>0{,}3,\ h<0{,}05\\ \text{Lumea} & t>0{,}2\\ \text{Ondari} & c<0{,}02\\ \text{Herzweltler} & \text{sonst}\end{cases}
+\qquad \text{Sonne}\ \ S=\operatorname{clip}\big(0{,}45+0{,}42\,t-0{,}18\,h+0{,}1\,g\pm0{,}04\big) \]
+<p>Wie bei den Völkern der echten Welt folgt die Haut dem Sonnenlicht der Heimat: Der Ton (sieben Töne, hell nach dunkel)
+eines im Land Geborenen ist normalverteilt um \(\mu=0{,}4+5{,}4\,S\) mit \(\sigma=0{,}9\); jeder Achte ist das Kind von
+Reisenden und hat irgendeinen Ton. Helles Haar und helle Augen sind mit
+\(p=0{,}08+0{,}45\,(1-S)^2\) bzw. \(0{,}1+0{,}55\,(1-S)^2\) gezogen, nie als Regel. Kinder haben meist die Haut eines Elternteils.
+Gemessen (400 Geborene): mittlerer Ton 1,39 bei \(S=0{,}12\), 2,85 bei \(0{,}45\), 4,82 bei \(0{,}9\); in jedem Land alle sieben Töne.</p>
+<p>Nichts sonst folgt aus dem Land. Die Art eines Menschen (zurückhaltend oder offen, neugierig, gütig) kommt aus seinem eigenen
+Wesen (einem Zug wie scheu, neugierig, gütig), nie aus Volk oder Haut; der Test misst in allen Ländern dieselbe Verteilung
+(Unterschiede der Mittel unter 0,1). Die Namen klingen nach dem Volk: Silben, die wir für jedes gewählt haben
+(Ashani: Amasa, Zetu; Lumea: Kaiwena, Ewalani; Hjeldar: Ineste, Bjogun; Kirapa: Aneri, Chuku; Ondari: Pelia, Alven).</p>
+
 <h2 id="schluss">17 · Offen und frei</h2>
 <p>R9-SI ist ein unabhängiges, nicht-kommerzielles Hobbyprojekt. Der vollständige Quelltext liegt auf GitHub; das Spiel ist
 eine einzige HTML-Datei, die ohne Installation im Browser läuft. Jede Formel in diesem Heft lässt sich dort nachlesen und

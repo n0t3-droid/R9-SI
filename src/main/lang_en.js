@@ -5193,6 +5193,8 @@
     "g.dl.pp.keep": ["I looked in on the animals by the wood today. They're all well."],
     "g.dl.ppSame": ["I know that! I feel the same.", "Yes! That's what I live for too."],
     "g.dl.ppOther": ["How lovely that you've found what fills you.", "It shows, you're glowing."],
+    "g.land.from": "People: {p}",
+    "g.land.fromIn": "People: {p} · Land: {l}",
     "g.dr.you": ["Good to see you again!", "There you are again!", "I was just thinking of you.", "Hello, friend! How are you?"],
     "g.dr.fav": ["There's {n}! I'll go over.", "{n}! Wait for me!", "I'm looking for {n}, we wanted to go together."],
     "g.se.when.now": "earlier",

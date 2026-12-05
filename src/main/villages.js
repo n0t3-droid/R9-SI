@@ -35,7 +35,10 @@
     const P = vil.plan, st = vil.st;
     const fams = [];
     const usedNames = new Set(), usedSur = new Set();
-    const NM = P.names || null;   // u-worlds: a native village names its people in its own language (WorldEco.names)
+    // u-worlds: a native village names its people in its own language (WorldEco.names); v0.71 (vgen 25): a village of the
+    // overworld's lands in its people's sound (lands.js — the Herzwelt's keep the Herzwelt names)
+    const LAND = P.land && VR.Lands ? P.land : null;
+    const NM = P.names || (LAND && LAND.k !== 'herz' && VR.Names ? VR.Names.pool(LAND.k) : null);
     // (n-names: the elders get their own names — VR.Names' pools carry elders)
     const nameFor = (seed, kid, old) => { const list = kid ? (NM ? NM.kids : Folk.KIDS) : old && (NM ? NM.elders : Folk.ELDERS) ? (NM ? NM.elders : Folk.ELDERS) : (NM ? NM.first : Folk.FIRST); for (let k = 0; k < 40; k++) { const n = list[H(seed, k, 3) % list.length]; if (!usedNames.has(n)) { usedNames.add(n); return n; } } return list[seed % list.length]; };
     const SUR = NM ? NM.sur : Folk.SUR;
@@ -74,7 +77,7 @@
           look: null,
         };
         fam.members.push(person);
-        if (age === 'adult' && !parentLook) parentLook = Folk.look(seed, 'farmer', 'adult');
+        if (age === 'adult' && !parentLook) parentLook = Folk.look(seed, 'farmer', 'adult', null, null, LAND);
       });
       fam.members.forEach((m) => { if (m.age === 'child') m.parentLook = parentLook; });
       fams.push(fam);
@@ -97,7 +100,7 @@
     let si = 0;
     for (const a of adults) if (!a.role) { a.role = spare[(si + (H(a.seed, 3, 3) & 1)) % spare.length]; si++; }
     void hasPlots;
-    for (const f of fams) for (const m of f.members) m.look = Folk.look(m.seed, m.role, m.age === 'adult' ? 'adult' : m.age, m.parentLook, P.style);
+    for (const f of fams) for (const m of f.members) m.look = Folk.look(m.seed, m.role, m.age === 'adult' ? 'adult' : m.age, m.parentLook, P.style, LAND);   // (v0.71: born in this land: its sunlight in their skin, lands.js)
     // workplace lookup per role
     vil.workOf = {};
     for (const w of P.work) { const r = WORK_ROLE[w.kind]; if (r) (vil.workOf[r] || (vil.workOf[r] = [])).push(w); if (w.kind === 'market') (vil.workOf.clerk || (vil.workOf.clerk = [])).push(w); }
@@ -546,7 +549,7 @@
         let m = null; try { m = VR.SeelenGame && VR.SeelenGame.mind && a.vil ? VR.SeelenGame.mind(this.g, a) : null; } catch (e) { m = null; }
         d = m ? (m.dr || (m.dr = D.fresh(a.p.seed | 0))) : D.fresh(a.p.seed | 0);
         if (d.ext === undefined) { const f = D.fresh(a.p.seed | 0); d.ext = f.ext; d.open = f.open; }   // (a soul from v0.61: its kind)
-        if (VR.Purpose) VR.Purpose.init(d, a.role, a.p.seed | 0, !!a.kid);   // (v0.70: what they live for — purpose.js)
+        if (VR.Purpose) VR.Purpose.init(d, a.role, a.p.seed | 0, !!a.kid, a.p.trait);   // (v0.70: what they live for — purpose.js; v0.71: their trait is who they are)
         a.dr = d; a.drTod = tod; a.drDay = this.g.env ? this.g.env.day | 0 : 0; return d;
       }
       // (v0.70: a new day — at night each looks back on the day that was: purpose.js reflect)
@@ -1448,6 +1451,9 @@
       $('#tk_role').innerHTML = esc(T('g.talk.role', { role: Folk.roleTitle(a.role), v: vil.name, trait: T('g.trait.' + a.p.trait, null, a.p.trait), likes: T('g.likes.' + a.p.likes, null, a.p.likes) })) + (rel ? '<br>' + T('g.talk.family', { list: rel }) : '');
       // v0.64: how close this person feels to you (drives.js W.you, grown from time together and gifts): five dots
       if (a.dr && VR.Drives) { const b = Math.round(5 * Math.min(1, a.dr.W.you || 0)); $('#tk_role').innerHTML += '<br><span class="note">' + esc(T('g.dr.bond', { h: '●'.repeat(b) + '○'.repeat(5 - b) })) + '</span>'; }
+      // v0.71: where they are from — their people and land (lands.js, vgen 25)
+      const LD = a.vil && a.vil.plan && a.vil.plan.land;
+      if (LD && VR.Names && VR.Names.PEOPLES[LD.k]) { const PE = VR.Names.PEOPLES[LD.k], de = VR.I18N && VR.I18N.lang === 'de'; $('#tk_role').innerHTML += '<br><span class="note">' + esc(LD.name ? T('g.land.fromIn', { p: de ? PE.de : PE.en, l: LD.name }) : T('g.land.from', { p: de ? PE.de : PE.en })) + '</span>'; }
       // v0.70: what this person lives for (a child: what they want to be one day)
       if (a.dr && a.dr.p && VR.Purpose) $('#tk_role').innerHTML += '<br><span class="note">' + esc(a.kid ? T('g.pp.kidLine', { p: T('g.pp.do.' + VR.Purpose.dream(a.dr)) }) : T('g.pp.line', { p: T('g.pp.' + a.dr.p) })) + '</span>';
       this.renderRep();

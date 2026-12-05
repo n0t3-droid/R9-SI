@@ -320,7 +320,7 @@
         const g = getGen(m.dim), VG = VR.VillageGen;
         let plan = null;
         if (VR.WorldEco && g.bgen >= VR.WorldEco.BGEN && /^eco:/.test(String(m.vid))) plan = VR.WorldEco.planFor(g, m.vid);   // u-worlds: the natives' villages
-        else if (VG && g.climateAt && g.singleBiome < 0) { const ij = String(m.vid).split('_').map(Number); const site = VG.site(g, ij[0], ij[1]); if (site && site.id === m.vid) plan = VG.summary(VG.plan(g, site)); }
+        else if (VG && g.climateAt && g.singleBiome < 0) { const ij = String(m.vid).split('_').map(Number); const site = VG.site(g, ij[0], ij[1]); if (site && site.id === m.vid) { plan = VG.summary(VG.plan(g, site)); if (VR.Lands && VR.Lands.on(g)) plan.land = VR.Lands.info(g, site.x, site.z); } }   // (v0.71: the village's land and people — lands.js)
         post({ type: 'villageplan', id: m.id, vid: m.vid, plan });
       } else if (m.type === 'villages') {
         const g = getGen(m.dim), VG = VR.VillageGen, list = [];

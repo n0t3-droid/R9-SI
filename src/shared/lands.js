@@ -51,7 +51,12 @@
   };
   // what a village's plan carries of its land (worker → main): {k, sun, id, name}
   L.info = function (g, x, z) { const o = L.at(g, x, z); return { k: o.kind, sun: +o.sun.toFixed(3), id: o.id, name: L.name(o) }; };
-  L.name = (o) => (o.kind === 'herz' || !VR.Names ? '' : VR.Names.place(o.kind, o.seed, 3));
+  L.name = (o) => {
+    if (o.kind === 'herz' || !VR.Names) return '';
+    // (no syllable twice in a row: Ewa·mau·mau → the next try)
+    for (let k = 0; k < 8; k++) { const w = VR.Names.place(o.kind, o.seed + k * 7919, 3); if (!/(.{2,4})\1/i.test(w)) return w; }
+    return VR.Names.place(o.kind, o.seed, 3);
+  };
   // a village's name in its land's tongue (the Herzwelt's: VillageGen's German compounds)
   L.siteName = function (g, x, z, seed, fallback) {
     const o = L.at(g, x, z);

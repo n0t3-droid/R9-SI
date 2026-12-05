@@ -11,6 +11,7 @@
 //  h · children dream of the purpose of the grown-ups they love
 //  i · the night's thought: a day without meaning becomes an intention for the next, a full day lets it rest
 //  j · the save brings it all back
+//  k · who they are: the shy are reserved, the energetic outgoing, the curious open, the kind kinder and most often carers
 //   node test/purpose.js
 'use strict';
 const VR = require('./load_shared.js');
@@ -101,6 +102,13 @@ function village(help) {
   const d = mk(51, 'teacher', { u: 0.73, emp: 0.61, intent: 0.4 }); d.lean = { care: 0.3, teach: 0.1 };
   const u = D.unpack(JSON.parse(JSON.stringify(D.pack(d))));
   check(u && u.p === d.p && Math.abs(u.u - 0.73) < 0.01 && Math.abs(u.emp - 0.61) < 0.01 && Math.abs(u.intent - 0.4) < 0.01 && Math.abs((u.lean.care || 0) - 0.3) < 0.002, 'j · the save brings purpose, meaning, kindness, intention and dreams back', JSON.stringify({ p: u && u.p, u: u && u.u, emp: u && u.emp }));
+}
+{
+  const many = (trait) => { const L = []; for (let i = 0; i < 80; i++) { const sd = i * 7919 + 5, d = D.fresh(sd); P.init(d, 'farmer', sd, false, trait); L.push(d); } return L; };
+  const avg = (L, k) => L.reduce((s, d) => s + d[k], 0) / L.length;
+  const shy = many('shy'), en = many('energetic'), cu = many('curious'), ki = many('kind'), no = many(null);
+  const care = ki.filter((d) => d.p === 'care').length / ki.length;
+  check(avg(shy, 'ext') < 0.9 && avg(en, 'ext') > 1.25 && avg(cu, 'open') > 1.25 && avg(ki, 'emp') > avg(no, 'emp') + 0.12 && care > 0.5, 'k · their trait is who they are', 'ext shy ' + avg(shy, 'ext').toFixed(2) + ' / energetic ' + avg(en, 'ext').toFixed(2) + ', open curious ' + avg(cu, 'open').toFixed(2) + ', kindness kind ' + avg(ki, 'emp').toFixed(2) + ' vs ' + avg(no, 'emp').toFixed(2) + ', carers among the kind ' + (100 * care).toFixed(0) + ' %');
 }
 console.log(fails ? fails + ' FAILED' : 'all passed');
 process.exit(fails ? 1 : 0);

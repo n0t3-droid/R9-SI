@@ -483,7 +483,7 @@
         // vgen 9: a meadow or cherry village becomes the Weißstadt, the hall city (gen_hallcity.js), where its hall fits the land
         if (!home && (style === 'meadow' || style === 'cherry') && VG.hallOn && VG.hallOn(g) && VG.hallFits(g, x, z, site.seed)) { site.style = 'hall'; site.from = style; site.rad = VG.HALL.RAD; }
         else if (!home && g.vgen >= 9 && style !== 'modern' && style !== 'tech') site.rad = 100;   // vgen 9: the other villages are aired out (wider streets, bigger lots)
-        site.name = VG.name(site.seed);
+        site.name = VR.Lands && VR.Lands.on(g) ? VR.Lands.siteName(g, x, z, site.seed, VG.name) : VG.name(site.seed);   // (vgen 25: in the tongue of the land's people — lands.js)
         if (home) g._homeFound = true;
       }
     }
