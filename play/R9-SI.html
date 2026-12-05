@@ -56108,7 +56108,7 @@ const A2E=(r)=>(Array.isArray(r)&&KN[r[0]|0]?{k:KN[r[0]|0],t: +r[1]||0,i:clamp(r
 S.save=function(st){
 const out={v:S.V,p:{},r:{},q:{}};
 if(!st)return out;
-const ids=Object.keys(st.p||{}).filter(id=>{const m=st.p[id];return m&&(m.m.length||m.b.length||m.pl);});
+const ids=Object.keys(st.p||{}).filter(id=>{const m=st.p[id];return m&&(m.m.length||m.b.length||m.pl||m.dr);});
 ids.sort((x,y)=>((st.p[y].u||0)-(st.p[x].u||0))||(x<y? -1:1));
 for(const id of ids.slice(0,S.MAXP)){
 const m=st.p[id],now=m.u||0;
@@ -56118,6 +56118,7 @@ if(m.b.length)o.b=m.b.map(b=>[S.BELIEFS.indexOf(b.b),Math.round(b.s*100),b.a||''
 if(m.pl)o.pl=[m.pl.n,m.pl.g,m.pl.h,m.pl.x,m.pl.d,Math.round(m.pl.t),String(m.pl.lw||'').slice(0,100)];
 if(m.rd!==undefined)o.rd=m.rd|0;
 if(m.nm)o.nm=String(m.nm).slice(0,40);if(m.vn)o.vn=String(m.vn).slice(0,40);
+if(m.dr&&VR.Drives&&VR.Drives.pack)o.dr=VR.Drives.pack(m.dr);
 out.p[id]=o;
 }
 const vids=Object.keys(st.r||{}).sort().slice(0,S.MAXV);
@@ -56140,6 +56141,7 @@ m.b=(Array.isArray(r.b)?r.b:[]).map(b=>(Array.isArray(b)&&S.BELIEFS[b[0]]?{b:S.B
 if(Array.isArray(r.pl))m.pl={n:r.pl[0]|0,g:r.pl[1]|0,h:r.pl[2]|0,x:r.pl[3]|0,d:r.pl[4]|0,t: +r.pl[5]||0,lw:String(r.pl[6]||'').slice(0,100)};
 m.u= +r.u||0;if(r.rd!==undefined)m.rd=r.rd|0;
 if(typeof r.nm==='string')m.nm=r.nm.slice(0,40);if(typeof r.vn==='string')m.vn=r.vn.slice(0,40);
+if(r.dr&&VR.Drives&&VR.Drives.unpack){const d=VR.Drives.unpack(r.dr);if(d)m.dr=d;}
 st.p[id]=m;
 }
 for(const vid of Object.keys(o.r||{}).slice(0,S.MAXV)){const d=o.r[vid],g={};if(d&&typeof d==='object')for(const k of Object.keys(d).slice(0,S.MAXR)){const v= +d[k];if(isFinite(v)&&k.indexOf('|')>0)g[k]=clamp(v/100,-2,2);}st.r[vid]=g;}
@@ -56262,7 +56264,8 @@ const target=0.25+0.75*D.need(d);
 d.m+=(target-d.m)*Math.min(1,min/60);
 };
 
-D.worth=function(d,act){
+
+D.worth=function(d,act,x){
 const ef=D.EFF[act];if(!ef)return-1;
 const t={e:d.e,f:d.f,s:d.s,n:d.n};
 for(const k of K)if(ef[k])t[k]=clamp(t[k]+60*ef[k]);
@@ -56270,21 +56273,24 @@ if(act===d.last)t.n=clamp(t.n-60*D.RATE.n*0.8);
 
 
 const ext=d.ext||1,open=d.open||1;
-return D.need(t)-D.need(d)+((ef.social||0)*0.04+(t.s-d.s)*0.3)*(ext-1)+(t.n-d.n)*0.12*(open-1)+(d.V[act]||0);
+const learned=x&&d.B&&VR.Brain?VR.Brain.q(d.B,x,act):(d.V[act]||0);
+return D.need(t)-D.need(d)+((ef.social||0)*0.04+(t.s-d.s)*0.3)*(ext-1)+(t.n-d.n)*0.12*(open-1)+learned;
 };
 
-D.choose=function(d,opts,r){
+D.choose=function(d,opts,r,x){
 if(!opts.length)return null;
-const w=opts.map((o)=>D.worth(d,o)),mx=Math.max(...w),T=Math.max(0.02,d.temp);
+const w=opts.map((o)=>D.worth(d,o,x)),mx=Math.max(...w),T=Math.max(0.02,d.temp);
 let sum=0;const p=w.map((x)=>{const v=Math.exp((x-mx)/T);sum+=v;return v;});
 let acc=0;for(let i=0;i<opts.length;i++){acc+=p[i]/sum;if(r<acc)return opts[i];}
 return opts[opts.length-1];
 };
 
-D.learn=function(d,act,m0){
+
+D.learn=function(d,act,m0,x0){
 if(!D.EFF[act])return;
 const v=d.V[act]||0;
 d.V[act]=v+D.ALPHA*((d.m-m0)-v);
+if(x0&&d.B&&VR.Brain){VR.Brain.learn(d.B,x0,act,Math.max(-0.5,Math.min(0.5,(d.m-m0)*4)));d.B=VR.Brain.pack(d.B);}
 d.last=act;
 };
 
@@ -56318,6 +56324,28 @@ let sum=0;for(const q of P)if(q[3]>0.01)sum+=q[3];
 if(sum<=0)return null;
 let acc=0;for(const q of P){if(q[3]<=0.01)continue;acc+=q[3]/sum;if(r<acc)return q;}
 return null;
+};
+
+
+const r3=(v)=>Math.round(v*1000);
+D.pack=function(d){
+const W=Object.keys(d.W||{}).sort((a,b)=>d.W[b]-d.W[a]).slice(0,D.WMAX).map((id)=>[id,r3(d.W[id])]);
+const V={};for(const k in d.V||{})V[k]=r3(d.V[k]);
+return[K.map((k)=>Math.round(d[k]*100)),Math.round(d.m*100),r3(d.temp||0.1),Math.round((d.ext||1)*100),Math.round((d.open||1)*100),d.last||'',V,W,
+(d.P||[]).map((q)=>[q[0]|0,q[1]|0,q[2]|0,r3(q[3])]),d.B?d.B.map(r3):0,d.h|0];
+};
+D.unpack=function(a){
+if(!Array.isArray(a)|| !Array.isArray(a[0])||a[0].length!==4)return null;
+const d=D.fresh(a[10]|0),cl=(v)=>(Number.isFinite(v)?Math.max(0,Math.min(1,v)):0.5);
+K.forEach((k,i)=>{d[k]=cl(a[0][i]/100);});
+d.m=cl(a[1]/100);d.temp=Math.max(0.02,Math.min(1,(+a[2]||100)/1000));
+d.ext=Math.max(0.5,Math.min(1.7,(+a[3]||100)/100));d.open=Math.max(0.5,Math.min(1.7,(+a[4]||100)/100));
+d.last=typeof a[5]==='string'?a[5].slice(0,12):'';
+d.V={};if(a[6]&&typeof a[6]==='object')for(const k in a[6])if(D.EFF[k])d.V[k]=Math.max(-1,Math.min(1,(+a[6][k]||0)/1000));
+d.W={};if(Array.isArray(a[7]))for(const e of a[7].slice(0,D.WMAX))if(Array.isArray(e)&&typeof e[0]==='string')d.W[e[0].slice(0,24)]=cl(e[1]/1000);
+d.P=Array.isArray(a[8])?a[8].slice(0,D.PMAX).filter((q)=>Array.isArray(q)&&q.length===4).map((q)=>[q[0]|0,q[1]|0,q[2]|0,(+q[3]||0)/1000]):[];
+if(Array.isArray(a[9])&&VR.Brain&&a[9].length===VR.Brain.SIZE&&a[9].every(Number.isFinite))d.B=a[9].map((v)=>v/1000);
+return d;
 };
 
 D.lack=(d)=>{let b='',bv=0.3;for(const k of K)if(d[k]<bv){bv=d[k];b=k;}return b;};
@@ -56391,6 +56419,67 @@ const k=['hi','hiFond','f','fToo','fGo','fJoin','fFull','e','eToo','eRest','s','
 for(const p of Object.values(PLACE)){k.push('g.dl.tell.'+p);k.push('g.dl.did.'+p);}
 return Array.from(new Set(k));
 })();
+})(typeof VR!=='undefined'?VR:(self.VR=self.VR||{}));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function(VR){
+'use strict';
+const B=VR.Brain={};
+B.NI=9;B.NH=6;B.LR=0.08;
+B.ACTS=['lunch','cafe','plaza','stroll','park','garden','home','play','learn'];
+const NI=B.NI,NH=B.NH,NO=B.ACTS.length,N1=NI*NH,N2=(NH+1)*NO;
+const rnd=(seed)=>{let s=(seed^0x2545f491)>>>0;return()=>{s=(s+0x6d2b79f5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};};
+
+B.fresh=function(seed){
+const r=rnd(seed|0),w=new Array(N1+N2);
+for(let i=0;i<N1;i++)w[i]=(r()*2-1)*0.6;
+for(let i=N1;i<N1+N2;i++)w[i]=(r()*2-1)*0.05;
+return w;
+};
+
+B.input=function(d,tod,rain,out){
+const x=out||new Array(NI),a=(tod/24000)*Math.PI*2;
+x[0]=d.e*2-1;x[1]=d.f*2-1;x[2]=d.s*2-1;x[3]=d.n*2-1;x[4]=d.m*2-1;
+x[5]=Math.sin(a);x[6]=Math.cos(a);x[7]=(rain||0)*2-1;x[8]=1;
+return x;
+};
+const H=new Array(NH);
+function hidden(w,x){for(let j=0;j<NH;j++){let s=0;for(let i=0;i<NI;i++)s+=w[j*NI+i]*x[i];H[j]=Math.tanh(s);}return H;}
+
+B.q=function(w,x,act){
+const k=B.ACTS.indexOf(act);if(k<0|| !w)return 0;
+const h=hidden(w,x),o=N1+k*(NH+1);
+let s=w[o+NH];for(let j=0;j<NH;j++)s+=w[o+j]*h[j];
+return s;
+};
+
+B.learn=function(w,x,act,target){
+const k=B.ACTS.indexOf(act);if(k<0|| !w)return;
+const h=hidden(w,x).slice(),o=N1+k*(NH+1);
+let q=w[o+NH];for(let j=0;j<NH;j++)q+=w[o+j]*h[j];
+const err=Math.max(-1,Math.min(1,q-target)),lr=B.LR;
+for(let j=0;j<NH;j++){
+const g=err*w[o+j]*(1-h[j]*h[j]);
+w[o+j]-=lr*err*h[j];
+for(let i=0;i<NI;i++)w[j*NI+i]-=lr*0.5*g*x[i];
+}
+w[o+NH]-=lr*err;
+};
+
+B.pack=(w)=>w.map((v)=>Math.round(v*1000)/1000);
+B.SIZE=N1+N2;
 })(typeof VR!=='undefined'?VR:(self.VR=self.VR||{}));
 </script>
 <script>
@@ -59408,7 +59497,7 @@ return m;
 HI.bytes=function(layers){let n=0;for(let lv=0;lv<HI.LEVELS;lv++)n+=(HI.N>>lv)*(HI.N>>lv)*4*2*layers;return n;};
 })(VR);
 
-VR.TEX_SRC_HASH="5ee9562da7db2205";
+VR.TEX_SRC_HASH="c77bbe48c91f54e8";
 
 
 
@@ -108982,12 +109071,15 @@ if(wet){opts=opts.filter((o)=>o==='cafe'||o==='home');if(!opts.length)opts=['hom
 if(!D|| !d|| !opts.length)return fb;
 const c=a.drCh;
 if(c&&c.win===win&&opts.indexOf(c.ch)>=0){let el=tod-c.at;if(el<0)el+=24000;if(el<1000)return c.ch;}
-if(c)D.learn(d,c.ch,c.m0);
+if(c)D.learn(d,c.ch,c.m0,c.x);
+
+let x=null;
+if(VR.Brain){if(!d.B||d.B.length!==VR.Brain.SIZE)d.B=VR.Brain.fresh(a.p.seed|0);x=VR.Brain.input(d,tod,this.g.env?this.g.env.rain:0);}
 
 const pl=a.drPlan;
-if(pl){a.drPlan=null;if(tod<=pl.until&&opts.indexOf(pl.ch)>=0){a.drCh={win,ch:pl.ch,at:tod,m0:d.m};return pl.ch;}}
+if(pl){a.drPlan=null;if(tod<=pl.until&&opts.indexOf(pl.ch)>=0){a.drCh={win,ch:pl.ch,at:tod,m0:d.m,x};return pl.ch;}}
 const r=((Math.imul((a.p.seed|0)^(tod|0),2654435761)>>>0)%10007)/10007;
-let ch=D.choose(d,opts,r);
+let ch=D.choose(d,opts,r,x);
 
 
 for(const b of a.vil.agents||[]){
@@ -108995,7 +109087,7 @@ if(b===a|| !b.drCh||b.drCh.win!==win||opts.indexOf(b.drCh.ch)<0)continue;
 const w=d.W[b.p.home+':'+b.p.idx]||0;
 if(w>0.25&&r<w&&(b.pos[0]-a.pos[0])**2+(b.pos[2]-a.pos[2])**2<900){ch=b.drCh.ch;a.drWith=b;break;}
 }
-a.drCh={win,ch,at:tod,m0:d.m};
+a.drCh={win,ch,at:tod,m0:d.m,x};
 return ch;
 }
 
