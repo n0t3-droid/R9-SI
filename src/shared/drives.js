@@ -98,6 +98,21 @@
     if (keys.length > D.WMAX) { keys.sort((a, b) => W[b] - W[a]); for (const id of keys.slice(D.WMAX)) delete W[id]; }
     for (const id of keys) if (W[id] < 0.005) delete W[id];
   };
+  // hearsay (v0.69): told by someone (liking w for them) that act was worth val — the brain moves toward it, as far as the
+  // person trusts the teller (half a lesson from a close friend, next to nothing from a stranger); without a brain, the value
+  D.hear = function (d, act, val, w, x) {
+    if (!D.EFF[act]) return;
+    const t = Math.max(0, Math.min(1, w || 0)), target = Math.max(-0.5, Math.min(0.5, val));
+    if (x && d.B && VR.Brain) { const lr = VR.Brain.LR; VR.Brain.LR = lr * (0.1 + 0.6 * t); VR.Brain.learn(d.B, x, act, target); VR.Brain.LR = lr; d.B = VR.Brain.pack(d.B); }
+    else { const v = d.V[act] || 0; d.V[act] = v + D.ALPHA * (0.1 + 0.6 * t) * (target * 0.25 - v); }
+  };
+  // moods are catching (v0.69): after a talk each mood moves toward the other's, a little between strangers (8 %), more
+  // between friends (up to 23 %): wab, wba — how much each likes the other
+  D.catchMood = function (a, b, wab, wba) {
+    const ma = a.m, mb = b.m;
+    a.m = ma + (mb - ma) * (0.08 + 0.15 * Math.min(1, wab || 0));
+    b.m = mb + (ma - mb) * (0.08 + 0.15 * Math.min(1, wba || 0));
+  };
   D.liking = (d, ids) => { let s = 0; for (const id of ids) s += d.W[id] || 0; return s; };
   // the one among ids the person likes most (or null)
   D.favourite = (d, ids) => { let b = null, bw = 0.05; for (const id of ids) { const w = d.W[id] || 0; if (w > bw) { bw = w; b = id; } } return b; };

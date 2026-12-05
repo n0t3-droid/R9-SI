@@ -1274,6 +1274,14 @@
         const dur = 1.6 * tk.lines.length + 1;
         a.act.len = best.act.len = dur;
         D.near(a.dr, [id(best)], 10); D.near(best.dr, [id(a)], 10);   // (a good talk is time together)
+        if (D.catchMood) D.catchMood(a.dr, best.dr, a.dr.W[id(best)] || 0, best.dr.W[id(a)] || 0);   // (v0.69: and moods are catching)
+        // (v0.69: and word gets round — each tells what their last free hour was worth to them, the other's brain listens as far
+        // as it trusts the teller: drives.js hear. So a lovely place or a good café spreads through the village)
+        if (D.hear && VR.Brain) {
+          const tod0 = this.g.env.timeOfDay % 24000, rain = this.g.env.rain || 0;
+          const tell = (sp, li) => { const act = sp.drCh ? sp.drCh.ch : sp.dr.last; if (!act || !D.EFF[act]) return; const xs = sp.dr.B ? VR.Brain.input(sp.dr, tod0, rain) : null, val = xs ? VR.Brain.q(sp.dr.B, xs, act) : (sp.dr.V[act] || 0); D.hear(li.dr, act, val, li.dr.W[id(sp)] || 0, li.dr.B ? VR.Brain.input(li.dr, tod0, rain) : null); };
+          tell(a, best); tell(best, a);
+        }
         if (tk.plan) { const ch = tk.plan === 'eat' ? ((a.vil.workOf.barista || [])[0] ? 'cafe' : 'lunch') : tk.plan === 'walk' ? 'stroll' : 'plaza'; const until = (this.g.env.timeOfDay % 24000) + 2500; a.drPlan = { ch, until }; best.drPlan = { ch, until }; }
         if (this.near(a, 22)) {
           tk.lines.forEach((ln, i) => {

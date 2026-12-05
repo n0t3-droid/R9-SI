@@ -9,6 +9,8 @@
 //  g · personality: an outgoing person seeks people more than a reserved one, a curious one new places more
 //  h · the player is liked the same way: time near in a good mood, not in a bad one
 //  j · the save: packed and unpacked, everything comes back (levels, kind, values, liking, places, brain), and through the soul's save
+//  k · hearsay: told by a friend that the park was lovely, a person expects more of it — more from a friend than a stranger
+//  l · moods are catching: after a talk a glad one and a low one are nearer each other, more so between friends
 //  i · places: a spot where the mood rose is kept and chosen again; one where it fell is forgotten; at most PMAX kept
 //   node test/drives.js
 'use strict';
@@ -92,6 +94,16 @@ function month(seed, days, hook, set) {
   const S = VR.Seelen; let thru = false;
   if (S && S.save) { const st = { p: { 'v1/0:0': Object.assign(S.newMind(), { dr: d }) }, r: {}, q: {} }; const back = S.load(JSON.parse(JSON.stringify(S.save(st)))); const m = back.p['v1/0:0']; thru = !!(m && m.dr && Math.abs(m.dr.W.you - 0.66) < 0.002); }
   check(same && thru && D.unpack(null) === null && D.unpack([1, 2]) === null, 'j · the save brings everything back, through the soul too', JSON.stringify(D.pack(d)).length + ' chars');
+}
+{
+  const told = (w) => { const d = D.fresh(5); d.B = VR.Brain.fresh(5); const x = VR.Brain.input(d, 11000, 0), q0 = VR.Brain.q(d.B, x, 'park'); for (let k = 0; k < 3; k++) D.hear(d, 'park', 0.4, w, x); return VR.Brain.q(d.B, x, 'park') - q0; };
+  const fr = told(0.8), st = told(0.05);
+  check(fr > 0.05 && fr > st * 2, 'k · hearsay: a friend\'s word moves the brain more than a stranger\'s', '+' + fr.toFixed(3) + ' vs +' + st.toFixed(3));
+}
+{
+  const pair = (w) => { const a = Object.assign(D.fresh(1), { m: 0.85 }), b = Object.assign(D.fresh(2), { m: 0.3 }); a.W.b = w; b.W.a = w; D.catchMood(a, b, w, w); return [a.m, b.m]; };
+  const f = pair(0.8), s0 = pair(0);
+  check(f[0] < 0.85 && f[1] > 0.3 && (f[0] - f[1]) < (s0[0] - s0[1]) && s0[1] > 0.3, 'l · moods are catching, more between friends', f.map((v) => v.toFixed(2)).join('/') + ' vs ' + s0.map((v) => v.toFixed(2)).join('/'));
 }
 console.log(fails ? fails + ' FAILED' : 'all passed');
 process.exit(fails ? 1 : 0);
