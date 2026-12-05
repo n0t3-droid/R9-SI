@@ -64639,6 +64639,12 @@ VR.I18N.add('en',{
 "g.dl.did.home":["I treated myself to a rest at home.","I was at home, resting a bit."],
 "g.dl.did.play":["We were playing earlier!","I played with the others."],
 "g.dl.did.learn":["I learned a lot today.","I was reading."],
+"g.dr.ask.f":["I'm so hungry … you wouldn't have anything to eat, would you?","My stomach's rumbling. A piece of bread would be a dream."],
+"g.dr.ask.e":["Sorry, I'm terribly tired today.","I can hardly keep my eyes open."],
+"g.dr.ask.s":["Nice of you to talk with me. It's been so quiet today.","Stay a little, I've hardly seen anyone."],
+"g.dr.ask.n":["Tell me about out there! Every day is the same here.","Did you see anything exciting on the way?"],
+"g.dr.fed":["Oh, thank you! You've saved my day, I was so hungry.","Just what I needed. I won't forget this!","Mmm, delicious! Thank you, really."],
+"g.dr.bond":"Bond with you: {h}",
 "g.dr.you":["Good to see you again!","There you are again!","I was just thinking of you.","Hello, friend! How are you?"],
 "g.dr.fav":["There's {n}! I'll go over.","{n}! Wait for me!","I'm looking for {n}, we wanted to go together."],
 "g.se.when.now":"earlier",
@@ -69838,6 +69844,12 @@ VR.I18N.add('de',{
 "g.dl.did.home":["Ich hab mir zu Hause eine Pause gegönnt.","Ich war daheim, ein bisschen ausruhen."],
 "g.dl.did.play":["Wir haben vorhin gespielt!","Ich hab mit den anderen gespielt."],
 "g.dl.did.learn":["Ich hab heute viel gelernt.","Ich war am Lesen."],
+"g.dr.ask.f":["Ich hab solchen Hunger … hast du vielleicht etwas zu essen dabei?","Mein Magen knurrt. Ein Stück Brot wäre jetzt ein Traum."],
+"g.dr.ask.e":["Entschuldige, ich bin heute furchtbar müde.","Ich kann kaum die Augen offen halten."],
+"g.dr.ask.s":["Schön, dass du mit mir redest. Heute war es so still.","Bleib doch noch ein bisschen, ich hab kaum jemanden gesehen."],
+"g.dr.ask.n":["Erzähl mir was von draußen! Hier ist jeder Tag gleich.","Hast du unterwegs etwas Spannendes gesehen?"],
+"g.dr.fed":["Oh, danke! Du rettest meinen Tag, ich war so hungrig.","Genau das hab ich gebraucht. Das vergess ich dir nicht!","Hmm, köstlich! Danke, wirklich."],
+"g.dr.bond":"Verbundenheit mit dir: {h}",
 "g.dr.you":["Schön, dich wiederzusehen!","Da bist du ja wieder!","Ich hab schon an dich gedacht.","Hallo, Freund! Wie geht's dir?"],
 "g.dr.fav":["Da ist ja {n}! Ich geh mal rüber.","{n}! Warte auf mich!","Ich such {n}, wir wollten zusammen los."],
 "g.se.when.now":"vorhin",
@@ -109105,7 +109117,13 @@ const f=(H2(31+(act.legs=(act.legs|0)+1))&1)?this.favOut(a):null;
 if(f){act.spot=[Math.floor(f.pos[0]+1.5),Math.floor(f.pos[1]),Math.floor(f.pos[2]+1)];if(this.near(a,12)&& !a.bubble&&Math.random()<0.5){const L=TL?TL('g.dr.fav'):[];if(L.length)a.say(L[H2(33)%L.length].replace('{n}',f.p.name),3);}}
 else this.pickRoute(a,act,H2);
 }
-if(this.goTo(a,act.spot[0],act.spot[1],act.spot[2],1.6)){a.lookAt=null;act.rest=(act.rest||0)+dt;if(act.rest>2+(H2(9)%20)/10){act.spot=null;act.rest=0;}}
+if(this.goTo(a,act.spot[0],act.spot[1],act.spot[2],1.6)){
+a.lookAt=null;act.rest=(act.rest||0)+dt;
+
+const tired=a.dr&&a.dr.e<0.3&& !a.kid;
+if(tired&&a.pose==='stand')a.pose='sitground';
+if(act.rest>(tired?9+(H2(9)%60)/10:2+(H2(9)%20)/10)){act.spot=null;act.rest=0;if(a.pose==='sitground')a.pose='stand';}
+}
 }
 return;
 }
@@ -109567,6 +109585,8 @@ const fam=vil.fams[a.p.fam];
 $('#tk_name').innerHTML=`<b>${esc(a.name)}</b>${a.p.years?` <span class="note">· ${esc(T('g.talk.years',{n:a.p.years}))}</span>`:''}`;
 const rel=fam.members.filter(m=>m!==a.p).map(m=>`${esc(m.name)} <span class="note">(${esc(T('g.rel.'+this.relation(a.p,m)))})</span>`).join(', ');
 $('#tk_role').innerHTML=esc(T('g.talk.role',{role:Folk.roleTitle(a.role),v:vil.name,trait:T('g.trait.'+a.p.trait,null,a.p.trait),likes:T('g.likes.'+a.p.likes,null,a.p.likes)}))+(rel?'<br>'+T('g.talk.family',{list:rel}):'');
+
+if(a.dr&&VR.Drives){const b=Math.round(5*Math.min(1,a.dr.W.you||0));$('#tk_role').innerHTML+='<br><span class="note">'+esc(T('g.dr.bond',{h:'●'.repeat(b)+'○'.repeat(5-b)}))+'</span>';}
 this.renderRep();
 const pname=g.playerName||T('g.talk.traveler');
 const tod=g.env.timeOfDay;
@@ -109575,6 +109595,16 @@ if(st.rep< -4)hello=T('g.talk.grumpy');
 else if(first)hello=T(a.kid?'g.talk.firstKid':'g.talk.first',{n:a.p.name,v:vil.name});
 else hello=Folk.say('helloBack',H(a.p.seed,this.time|0,20),{p:pname});
 if(tod>=13000&&tod<23300&& !first)hello=T('g.talk.sleepy',{s:hello});
+
+
+const d=a.dr;
+if(d&&VR.Drives&& !first&&st.rep>= -4){
+const pick=(k)=>{const L=TL(k);return L.length?L[H(a.p.seed,this.time|0,23)%L.length]:'';};
+if((d.W.you||0)>0.5)hello=pick('g.dl.hiFond').replace(/\{n\}/g,pname)||hello;
+const lk=VR.Drives.lack(d);
+if(lk){const ask=pick('g.dr.ask.'+lk);if(ask)hello+=' '+ask;}
+VR.Drives.near(d,['you'],5);
+}
 this.talkText(hello);
 this.talkOptions(a);
 this.chirp(a);
@@ -109760,6 +109790,17 @@ const def=VR.itemDef(h.id);
 const loved=(a.p.likes==='bread'&& /bread|cake|cookie|pie/.test(h.id))||(a.p.likes==='flowers'&& /poppy|dandelion|tulip|orchid|allium|bluet|daisy|rose|lily|flower/.test(h.id))||(a.p.likes==='crystals'&& /crystal|shard|amethyst|lantern|glow_berr/.test(h.id))||(a.p.likes==='books'&& /book|paper/.test(h.id))||(a.p.likes==='stars'&& /star|glow/.test(h.id));
 const food=def&&def.food;
 st.rep=(st.rep||0)+(loved?3:food?2:1);
+
+
+const d=a.dr,D=VR.Drives;
+let fed=false;
+if(d&&D){
+if(food&&d.f<0.45){d.f=Math.min(1,d.f+0.55);fed=true;}
+d.m=Math.min(1,d.m+(fed?0.15:loved?0.1:0.05));
+d.W.you=Math.min(1,(d.W.you||0)+(fed?0.25:loved?0.15:0.08));
+}
+if(fed){const L=TL('g.dr.fed');this.talkText(L.length?L[H(a.p.seed,this.time|0,42)%L.length]:Folk.say('thanks',H(a.p.seed,this.time|0,41)));}
+else
 this.talkText(loved?T('g.gift.love',{item:name,likes:T('g.likes.'+a.p.likes,null,a.p.likes)}):Folk.say('thanks',H(a.p.seed,this.time|0,41)));
 this.hearts(a);this.renderRep();
 g.audio.play('pop');
