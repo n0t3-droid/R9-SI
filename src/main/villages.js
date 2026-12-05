@@ -839,7 +839,13 @@
               if (f) { act.spot = [Math.floor(f.pos[0] + 1.5), Math.floor(f.pos[1]), Math.floor(f.pos[2] + 1)]; if (this.near(a, 12) && !a.bubble && Math.random() < 0.5) { const L = TL ? TL('g.dr.fav') : []; if (L.length) a.say(L[H2(33) % L.length].replace('{n}', f.p.name), 3); } }
               else this.pickRoute(a, act, H2);
             }
-            if (this.goTo(a, act.spot[0], act.spot[1], act.spot[2], 1.6)) { a.lookAt = null; act.rest = (act.rest || 0) + dt; if (act.rest > 2 + (H2(9) % 20) / 10) { act.spot = null; act.rest = 0; } }
+            if (this.goTo(a, act.spot[0], act.spot[1], act.spot[2], 1.6)) {
+              a.lookAt = null; act.rest = (act.rest || 0) + dt;
+              // (v0.64: a tired walker sits down on the ground for a while before going on — drives.js)
+              const tired = a.dr && a.dr.e < 0.3 && !a.kid;
+              if (tired && a.pose === 'stand') a.pose = 'sitground';
+              if (act.rest > (tired ? 9 + (H2(9) % 60) / 10 : 2 + (H2(9) % 20) / 10)) { act.spot = null; act.rest = 0; if (a.pose === 'sitground') a.pose = 'stand'; }
+            }
           }
           return;
         }
