@@ -64673,6 +64673,9 @@ VR.I18N.add('en',{
 "g.dl.you":["Have you seen {p} today? Such a kind soul.","I like {p}. {p} is so easy to talk to.","{p} came by earlier, that made me happy."],
 "g.dl.youToo":["Oh yes, {p} is wonderful!","I like {p} a lot too.","{p}? Yes! We had a long talk the other day."],
 "g.dl.youMeh":["{p}? I hardly know them.","I've only seen {p} once, briefly."],
+"g.dr.howOk":["Fine, thanks. Just an ordinary day.","I'm well. Nothing special, but well."],
+"g.dr.howLow":["Honestly, not so good today.","Oh, my heart's a little heavy."],
+"g.dr.howFriend":["Luckily there's {n}, we spend a lot of time together.","I've been spending a lot of time with {n}, we get on well.","{n} has become a good friend to me."],
 "g.dr.you":["Good to see you again!","There you are again!","I was just thinking of you.","Hello, friend! How are you?"],
 "g.dr.fav":["There's {n}! I'll go over.","{n}! Wait for me!","I'm looking for {n}, we wanted to go together."],
 "g.se.when.now":"earlier",
@@ -69881,6 +69884,9 @@ VR.I18N.add('de',{
 "g.dl.you":["Hast du {p} heute gesehen? So ein lieber Mensch.","Ich mag {p}. Mit {p} kann man so gut reden.","{p} war vorhin bei mir, das hat mich gefreut."],
 "g.dl.youToo":["Oh ja, {p} ist wunderbar!","Ich mag {p} auch sehr.","{p}? Ja! Wir haben neulich lange geredet."],
 "g.dl.youMeh":["{p}? Kenn ich kaum.","Ich hab {p} nur einmal kurz gesehen."],
+"g.dr.howOk":["Gut, danke. Ein ganz gewöhnlicher Tag.","Es geht mir gut. Nichts Besonderes, aber gut."],
+"g.dr.howLow":["Ehrlich gesagt nicht so gut heute.","Ach, mir ist ein bisschen schwer ums Herz."],
+"g.dr.howFriend":["Zum Glück gibt es {n}, wir sind viel zusammen.","Mit {n} verbringe ich gerade viel Zeit, wir verstehen uns gut.","{n} ist mir ans Herz gewachsen."],
 "g.dr.you":["Schön, dich wiederzusehen!","Da bist du ja wieder!","Ich hab schon an dich gedacht.","Hallo, Freund! Wie geht's dir?"],
 "g.dr.fav":["Da ist ja {n}! Ich geh mal rüber.","{n}! Warte auf mich!","Ich such {n}, wir wollten zusammen los."],
 "g.se.when.now":"vorhin",
@@ -93894,6 +93900,27 @@ if(m>0)for(let i=0;i<n;i++){L[i]*=0.8/m;Rc[i]*=0.8/m;}
 return[L,Rc];
 }
 
+
+function genFrogs(r){
+const T=7,n=RATE*T,L=new Float32Array(n),Rc=new Float32Array(n);
+for(let v=0;v<5;v++){
+const f0=220+r()*200,pr=30+r()*30,pan=r(),amp=0.25+r()*0.2,reps=2+Math.floor(r()*3);
+let t0=r()*T;
+for(let k=0;k<reps;k++){
+const len=0.18+r()*0.14,s0=Math.floor(t0*RATE),sl=Math.floor(len*RATE);
+for(let i=0;i<sl;i++){
+const t=i/RATE,p=i/sl,pulse=Math.max(0,Math.sin(2*Math.PI*pr*t));
+const sv=Math.sin(2*Math.PI*f0*(1+0.08*p)*t)*pulse*pulse*Math.sin(Math.PI*p)*amp,j=(s0+i)%n;
+L[j]+=sv*(1-pan);Rc[j]+=sv*pan;
+}
+t0+=len+0.12+r()*0.2;
+}
+}
+let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(L[i]),Math.abs(Rc[i]));
+if(m>0)for(let i=0;i<n;i++){L[i]*=0.8/m;Rc[i]*=0.8/m;}
+return[L,Rc];
+}
+
 function genRush(r){
 const n=RATE*4,x=highpass(lowpass(white(n,r),4000),150),lo=lowpass(lowpass(white(n,r),300),300);
 for(let i=0;i<n;i++){const p=i/n;x[i]=x[i]*(0.8+0.12*Math.sin(2*Math.PI*3*p)+0.08*Math.sin(2*Math.PI*7*p+2.1))+lo[i]*3;}
@@ -93958,7 +93985,7 @@ this.muffle=ctx.createBiquadFilter();this.muffle.type='lowpass';this.muffle.freq
 this.busGain=ctx.createGain();this.busGain.gain.value=1;
 this.muffle.connect(this.busGain);this.busGain.connect(this.audio.amb);
 const birds=genBirds(r);
-const bufs={wind:mkBuf([genWind(r)]),rain:mkBuf([genRain(r)]),water:mkBuf([genWater(r)]),birds:mkBuf(birds),crickets:mkBuf([genCrickets(r)]),surf:mkBuf([genSurf(r)]),cabin:mkBuf([genCabin(r)]),stream:mkBuf(genStream(r)),rush:mkBuf([genRush(r)])};
+const bufs={wind:mkBuf([genWind(r)]),rain:mkBuf([genRain(r)]),water:mkBuf([genWater(r)]),birds:mkBuf(birds),crickets:mkBuf([genCrickets(r)]),surf:mkBuf([genSurf(r)]),cabin:mkBuf([genCabin(r)]),stream:mkBuf(genStream(r)),rush:mkBuf([genRush(r)]),frogs:mkBuf(genFrogs(r))};
 this.L={};
 for(const k of Object.keys(bufs)){
 const src=ctx.createBufferSource();src.buffer=bufs[k];src.loop=true;
@@ -94034,6 +94061,8 @@ cabin:0,
 
 stream:nat?clamp01(S.river/3)*0.38:0,
 rush:nat?clamp01(S.rapids/1.5)*0.42:0,
+
+frogs:nat&&night>0.5&&warm&&dryAir?night*clamp01(S.water/5)*(1-0.5*clamp01(S.rapids/1.5))*0.32:0,
 crickets:nat&&night>0.4&&warm&&dryAir?night*clamp01(0.3+S.trees/6)*0.3:0,
 rain:wx&& !(b.down<=0)?rain*0.5:0,
 };
@@ -94051,7 +94080,7 @@ for(const k of['wind','birds'])L[k].g.gain.setTargetAtTime(g[k]*(0.45+0.55*op),t
 
 info(){
 const S=this.S,g=(k)=>(this.L&&this.L[k]?this.L[k].g.gain.value.toFixed(2):'–');
-return`wind ${g('wind')} rain ${g('rain')} birds ${g('birds')} crickets ${g('crickets')} water ${g('water')} stream ${g('stream')} rush ${g('rush')} · trees ${S.trees} water ${S.water} valley ${S.valley.toFixed(2)}${S.indoors?' · indoors':''}`;
+return`wind ${g('wind')} rain ${g('rain')} birds ${g('birds')} crickets ${g('crickets')} water ${g('water')} stream ${g('stream')} rush ${g('rush')} frogs ${g('frogs')} · trees ${S.trees} water ${S.water} valley ${S.valley.toFixed(2)}${S.indoors?' · indoors':''}`;
 }
 
 thunder(delay){
@@ -94454,7 +94483,10 @@ if(outdoor&&(E.night||0)>0.55&& !rain&&cap.firefly>0){
 const FR=this.ffReach||14;
 if(this.ff.length<cap.firefly&&Math.random()<dt*5*FR/14){
 const x=eye[0]+(Math.random()*2-1)*FR,z=eye[2]+(Math.random()*2-1)*FR,top=w.topAt(Math.floor(x),Math.floor(z));
-if(isGrass(w,Math.floor(x),top,Math.floor(z)))this.ff.push({x,y:top+1.2+Math.random()*1.6,z,ph:Math.random()*6.28,fr:1.2+Math.random()*1.0,wx:(Math.random()-0.5)*0.4,wz:(Math.random()-0.5)*0.4,life:10+Math.random()*8});
+
+const fc=w.col?w.col(Math.floor(x)>>4,Math.floor(z)>>4):null,overRiver= !!(fc&&fc.flow&&(fc.flow[((Math.floor(z)&15)<<4)|(Math.floor(x)&15)]&0x80));
+if(overRiver)this.ff.push({x,y:top+0.5+Math.random()*1.1,z,ph:Math.random()*6.28,fr:1.2+Math.random()*1.0,wx:(Math.random()-0.5)*0.25,wz:(Math.random()-0.5)*0.25,life:10+Math.random()*8});
+else if(isGrass(w,Math.floor(x),top,Math.floor(z)))this.ff.push({x,y:top+1.2+Math.random()*1.6,z,ph:Math.random()*6.28,fr:1.2+Math.random()*1.0,wx:(Math.random()-0.5)*0.4,wz:(Math.random()-0.5)*0.4,life:10+Math.random()*8});
 }
 }
 for(let i=this.ff.length-1;i>=0;i--){
@@ -108967,6 +108999,18 @@ a.drCh={win,ch,at:tod,m0:d.m};
 return ch;
 }
 
+
+howLine(a){
+const d=a.dr,D=VR.Drives,h=H(a.p.seed,this.time|0,51);
+const one=(k,v)=>{const L=TL(k);return L.length?L[h%L.length].replace(/\{n\}/g,(v&&v.n)||''):'';};
+const lk=D.lack(d);
+let s=lk?one('g.dr.ask.'+lk):d.m>0.72?one('g.dr.good'):d.m<0.4?one('g.dr.howLow'):one('g.dr.howOk');
+let best=null,bw=0.3;
+for(const id in d.W){if(id==='you')continue;if(d.W[id]>bw){bw=d.W[id];best=id;}}
+if(best){const p=a.vil.people.find((q)=>q.home+':'+q.idx===best);if(p)s+=' '+one('g.dr.howFriend',{n:p.name});}
+return s||this.chatLine(a);
+}
+
 waterNear(at){
 const w=this.g.world,T=R.T;
 for(let k=0;k<8;k++){const an=k*Math.PI/4,x=Math.floor(at[0]+Math.cos(an)*5),z=Math.floor(at[2]+Math.sin(an)*5);for(let y=at[1]-2;y<=at[1]+1;y++){const b=w.getBlock(x,y,z);if(b&&(T.flags[b]&F.WATER))return true;}}
@@ -109752,7 +109796,7 @@ talkText(s){const el=$('#tk_text');el.textContent=s;el.classList.remove('pop');v
 talkOptions(a){
 const box=$('#tk_opts');box.innerHTML='';
 const add=(label,fn)=>{const b=document.createElement('button');b.className='btn small';b.textContent=label;b.onclick=()=>{this.chirp(a);fn();};box.appendChild(b);};
-add(T('g.talk.how'),()=>this.talkText(this.chatLine(a)));
+add(T('g.talk.how'),()=>this.talkText(a.dr&&VR.Drives&&Math.random()<0.6?this.howLine(a):this.chatLine(a)));
 add(T('g.talk.about',{v:a.vil.name}),()=>this.talkText(this.aboutVillage(a)));
 add(T('g.talk.help'),()=>this.talkText(this.quest(a)));
 if(!a.kid)add(T('g.talk.trade'),()=>this.showTrade(a));
