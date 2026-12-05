@@ -49776,6 +49776,26 @@ D.liking=(d,ids)=>{let s=0;for(const id of ids)s+=d.W[id]||0;return s;};
 
 D.favourite=(d,ids)=>{let b=null,bw=0.05;for(const id of ids){const w=d.W[id]||0;if(w>bw){bw=w;b=id;}}return b;};
 
+
+
+D.PMAX=6;
+D.place=function(d,at,dm){
+const P=d.P||(d.P=[]);
+let e=null;
+for(const q of P)if(Math.abs(q[0]-at[0])+Math.abs(q[2]-at[2])<4){e=q;break;}
+if(!e){e=[at[0]|0,at[1]|0,at[2]|0,0];P.push(e);}
+e[3]+=D.ALPHA*(dm*10-e[3]);
+for(let i=P.length-1;i>=0;i--)if(P[i][3]< -0.02)P.splice(i,1);
+if(P.length>D.PMAX){P.sort((a,b)=>b[3]-a[3]);P.length=D.PMAX;}
+};
+D.pickPlace=function(d,r){
+const P=d.P;if(!P|| !P.length)return null;
+let sum=0;for(const q of P)if(q[3]>0.01)sum+=q[3];
+if(sum<=0)return null;
+let acc=0;for(const q of P){if(q[3]<=0.01)continue;acc+=q[3]/sum;if(r<acc)return q;}
+return null;
+};
+
 D.lack=(d)=>{let b='',bv=0.3;for(const k of K)if(d[k]<bv){bv=d[k];b=k;}return b;};
 })(typeof VR!=='undefined'?VR:(self.VR=self.VR||{}));
 
@@ -49794,6 +49814,7 @@ const G=VR.Dialog={};
 const PLACE={lunch:'eat',cafe:'cafe',plaza:'plaza',stroll:'walk',park:'park',garden:'garden',home:'home',play:'play',learn:'learn'};
 
 
+
 G.talk=function(a,b,r){
 const L=[],say=(who,k,v)=>L.push({who,k,v:v||{}});
 const A={n:a.name},B={n:b.name};
@@ -49801,7 +49822,8 @@ let plan='';
 const warm=a.w>0.4;
 
 if(warm)say(0,'g.dl.hiFond',B);else say(0,'g.dl.hi',B);
-const k=a.lack||(a.m>0.72?'good':a.m<0.38?'low':(a.last&&PLACE[a.last]?'did':'chat'));
+
+const k=a.lack||((a.you||0)>0.4&&r()<0.35?'you':a.m>0.72?'good':a.m<0.38?'low':(a.last&&PLACE[a.last]?'did':'chat'));
 if(k==='f'){
 say(0,'g.dl.f');
 if(b.lack==='f'){say(1,'g.dl.fToo');say(0,'g.dl.fGo');plan='eat';}
@@ -49825,6 +49847,9 @@ say(1,b.m<0.4?'g.dl.goodLow':'g.dl.goodToo',A);
 }else if(k==='low'){
 say(0,'g.dl.low');
 say(1,b.w>0.3?'g.dl.lowFond':'g.dl.lowKind',A);
+}else if(k==='you'){
+say(0,'g.dl.you',{p:a.pname||''});
+say(1,(b.you||0)>0.3?'g.dl.youToo':'g.dl.youMeh',{p:a.pname||''});
 }else if(k==='did'){
 say(0,'g.dl.did.'+PLACE[a.last]);
 say(1,b.last===a.last?'g.dl.didToo':'g.dl.didNice');
@@ -49838,7 +49863,7 @@ return{lines:L,plan};
 };
 
 G.KEYS=(function(){
-const k=['hi','hiFond','f','fToo','fGo','fJoin','fFull','e','eToo','eRest','s','sGlad','sPlaza','sBusy','n','nWalk','nGo','good','goodLow','goodToo','low','lowFond','lowKind','didToo','didNice','chat','chatBack','bye','byeFond'].map((x)=>'g.dl.'+x);
+const k=['hi','hiFond','f','fToo','fGo','fJoin','fFull','e','eToo','eRest','s','sGlad','sPlaza','sBusy','n','nWalk','nGo','good','goodLow','goodToo','low','lowFond','lowKind','didToo','didNice','you','youToo','youMeh','chat','chatBack','bye','byeFond'].map((x)=>'g.dl.'+x);
 for(const p of Object.values(PLACE)){k.push('g.dl.tell.'+p);k.push('g.dl.did.'+p);}
 return Array.from(new Set(k));
 })();
@@ -77244,6 +77269,9 @@ VR.I18N.add('en',{
 "g.dr.ask.n":["Tell me about out there! Every day is the same here.","Did you see anything exciting on the way?"],
 "g.dr.fed":["Oh, thank you! You've saved my day, I was so hungry.","Just what I needed. I won't forget this!","Mmm, delicious! Thank you, really."],
 "g.dr.bond":"Bond with you: {h}",
+"g.dl.you":["Have you seen {p} today? Such a kind soul.","I like {p}. {p} is so easy to talk to.","{p} came by earlier, that made me happy."],
+"g.dl.youToo":["Oh yes, {p} is wonderful!","I like {p} a lot too.","{p}? Yes! We had a long talk the other day."],
+"g.dl.youMeh":["{p}? I hardly know them.","I've only seen {p} once, briefly."],
 "g.dr.you":["Good to see you again!","There you are again!","I was just thinking of you.","Hello, friend! How are you?"],
 "g.dr.fav":["There's {n}! I'll go over.","{n}! Wait for me!","I'm looking for {n}, we wanted to go together."],
 "g.se.when.now":"earlier",
@@ -82449,6 +82477,9 @@ VR.I18N.add('de',{
 "g.dr.ask.n":["Erzähl mir was von draußen! Hier ist jeder Tag gleich.","Hast du unterwegs etwas Spannendes gesehen?"],
 "g.dr.fed":["Oh, danke! Du rettest meinen Tag, ich war so hungrig.","Genau das hab ich gebraucht. Das vergess ich dir nicht!","Hmm, köstlich! Danke, wirklich."],
 "g.dr.bond":"Verbundenheit mit dir: {h}",
+"g.dl.you":["Hast du {p} heute gesehen? So ein lieber Mensch.","Ich mag {p}. Mit {p} kann man so gut reden.","{p} war vorhin bei mir, das hat mich gefreut."],
+"g.dl.youToo":["Oh ja, {p} ist wunderbar!","Ich mag {p} auch sehr.","{p}? Ja! Wir haben neulich lange geredet."],
+"g.dl.youMeh":["{p}? Kenn ich kaum.","Ich hab {p} nur einmal kurz gesehen."],
 "g.dr.you":["Schön, dich wiederzusehen!","Da bist du ja wieder!","Ich hab schon an dich gedacht.","Hallo, Freund! Wie geht's dir?"],
 "g.dr.fav":["Da ist ja {n}! Ich geh mal rüber.","{n}! Warte auf mich!","Ich such {n}, wir wollten zusammen los."],
 "g.se.when.now":"vorhin",

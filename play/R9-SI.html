@@ -56300,6 +56300,26 @@ D.liking=(d,ids)=>{let s=0;for(const id of ids)s+=d.W[id]||0;return s;};
 
 D.favourite=(d,ids)=>{let b=null,bw=0.05;for(const id of ids){const w=d.W[id]||0;if(w>bw){bw=w;b=id;}}return b;};
 
+
+
+D.PMAX=6;
+D.place=function(d,at,dm){
+const P=d.P||(d.P=[]);
+let e=null;
+for(const q of P)if(Math.abs(q[0]-at[0])+Math.abs(q[2]-at[2])<4){e=q;break;}
+if(!e){e=[at[0]|0,at[1]|0,at[2]|0,0];P.push(e);}
+e[3]+=D.ALPHA*(dm*10-e[3]);
+for(let i=P.length-1;i>=0;i--)if(P[i][3]< -0.02)P.splice(i,1);
+if(P.length>D.PMAX){P.sort((a,b)=>b[3]-a[3]);P.length=D.PMAX;}
+};
+D.pickPlace=function(d,r){
+const P=d.P;if(!P|| !P.length)return null;
+let sum=0;for(const q of P)if(q[3]>0.01)sum+=q[3];
+if(sum<=0)return null;
+let acc=0;for(const q of P){if(q[3]<=0.01)continue;acc+=q[3]/sum;if(r<acc)return q;}
+return null;
+};
+
 D.lack=(d)=>{let b='',bv=0.3;for(const k of K)if(d[k]<bv){bv=d[k];b=k;}return b;};
 })(typeof VR!=='undefined'?VR:(self.VR=self.VR||{}));
 
@@ -56318,6 +56338,7 @@ const G=VR.Dialog={};
 const PLACE={lunch:'eat',cafe:'cafe',plaza:'plaza',stroll:'walk',park:'park',garden:'garden',home:'home',play:'play',learn:'learn'};
 
 
+
 G.talk=function(a,b,r){
 const L=[],say=(who,k,v)=>L.push({who,k,v:v||{}});
 const A={n:a.name},B={n:b.name};
@@ -56325,7 +56346,8 @@ let plan='';
 const warm=a.w>0.4;
 
 if(warm)say(0,'g.dl.hiFond',B);else say(0,'g.dl.hi',B);
-const k=a.lack||(a.m>0.72?'good':a.m<0.38?'low':(a.last&&PLACE[a.last]?'did':'chat'));
+
+const k=a.lack||((a.you||0)>0.4&&r()<0.35?'you':a.m>0.72?'good':a.m<0.38?'low':(a.last&&PLACE[a.last]?'did':'chat'));
 if(k==='f'){
 say(0,'g.dl.f');
 if(b.lack==='f'){say(1,'g.dl.fToo');say(0,'g.dl.fGo');plan='eat';}
@@ -56349,6 +56371,9 @@ say(1,b.m<0.4?'g.dl.goodLow':'g.dl.goodToo',A);
 }else if(k==='low'){
 say(0,'g.dl.low');
 say(1,b.w>0.3?'g.dl.lowFond':'g.dl.lowKind',A);
+}else if(k==='you'){
+say(0,'g.dl.you',{p:a.pname||''});
+say(1,(b.you||0)>0.3?'g.dl.youToo':'g.dl.youMeh',{p:a.pname||''});
 }else if(k==='did'){
 say(0,'g.dl.did.'+PLACE[a.last]);
 say(1,b.last===a.last?'g.dl.didToo':'g.dl.didNice');
@@ -56362,7 +56387,7 @@ return{lines:L,plan};
 };
 
 G.KEYS=(function(){
-const k=['hi','hiFond','f','fToo','fGo','fJoin','fFull','e','eToo','eRest','s','sGlad','sPlaza','sBusy','n','nWalk','nGo','good','goodLow','goodToo','low','lowFond','lowKind','didToo','didNice','chat','chatBack','bye','byeFond'].map((x)=>'g.dl.'+x);
+const k=['hi','hiFond','f','fToo','fGo','fJoin','fFull','e','eToo','eRest','s','sGlad','sPlaza','sBusy','n','nWalk','nGo','good','goodLow','goodToo','low','lowFond','lowKind','didToo','didNice','you','youToo','youMeh','chat','chatBack','bye','byeFond'].map((x)=>'g.dl.'+x);
 for(const p of Object.values(PLACE)){k.push('g.dl.tell.'+p);k.push('g.dl.did.'+p);}
 return Array.from(new Set(k));
 })();
@@ -59383,7 +59408,7 @@ return m;
 HI.bytes=function(layers){let n=0;for(let lv=0;lv<HI.LEVELS;lv++)n+=(HI.N>>lv)*(HI.N>>lv)*4*2*layers;return n;};
 })(VR);
 
-VR.TEX_SRC_HASH="41cf7d404e26d775";
+VR.TEX_SRC_HASH="5ee9562da7db2205";
 
 
 
@@ -64645,6 +64670,9 @@ VR.I18N.add('en',{
 "g.dr.ask.n":["Tell me about out there! Every day is the same here.","Did you see anything exciting on the way?"],
 "g.dr.fed":["Oh, thank you! You've saved my day, I was so hungry.","Just what I needed. I won't forget this!","Mmm, delicious! Thank you, really."],
 "g.dr.bond":"Bond with you: {h}",
+"g.dl.you":["Have you seen {p} today? Such a kind soul.","I like {p}. {p} is so easy to talk to.","{p} came by earlier, that made me happy."],
+"g.dl.youToo":["Oh yes, {p} is wonderful!","I like {p} a lot too.","{p}? Yes! We had a long talk the other day."],
+"g.dl.youMeh":["{p}? I hardly know them.","I've only seen {p} once, briefly."],
 "g.dr.you":["Good to see you again!","There you are again!","I was just thinking of you.","Hello, friend! How are you?"],
 "g.dr.fav":["There's {n}! I'll go over.","{n}! Wait for me!","I'm looking for {n}, we wanted to go together."],
 "g.se.when.now":"earlier",
@@ -69850,6 +69878,9 @@ VR.I18N.add('de',{
 "g.dr.ask.n":["Erzähl mir was von draußen! Hier ist jeder Tag gleich.","Hast du unterwegs etwas Spannendes gesehen?"],
 "g.dr.fed":["Oh, danke! Du rettest meinen Tag, ich war so hungrig.","Genau das hab ich gebraucht. Das vergess ich dir nicht!","Hmm, köstlich! Danke, wirklich."],
 "g.dr.bond":"Verbundenheit mit dir: {h}",
+"g.dl.you":["Hast du {p} heute gesehen? So ein lieber Mensch.","Ich mag {p}. Mit {p} kann man so gut reden.","{p} war vorhin bei mir, das hat mich gefreut."],
+"g.dl.youToo":["Oh ja, {p} ist wunderbar!","Ich mag {p} auch sehr.","{p}? Ja! Wir haben neulich lange geredet."],
+"g.dl.youMeh":["{p}? Kenn ich kaum.","Ich hab {p} nur einmal kurz gesehen."],
 "g.dr.you":["Schön, dich wiederzusehen!","Da bist du ja wieder!","Ich hab schon an dich gedacht.","Hallo, Freund! Wie geht's dir?"],
 "g.dr.fav":["Da ist ja {n}! Ich geh mal rüber.","{n}! Warte auf mich!","Ich such {n}, wir wollten zusammen los."],
 "g.se.when.now":"vorhin",
@@ -108870,6 +108901,12 @@ a.drCh={win,ch,at:tod,m0:d.m};
 return ch;
 }
 
+waterNear(at){
+const w=this.g.world,T=R.T;
+for(let k=0;k<8;k++){const an=k*Math.PI/4,x=Math.floor(at[0]+Math.cos(an)*5),z=Math.floor(at[2]+Math.sin(an)*5);for(let y=at[1]-2;y<=at[1]+1;y++){const b=w.getBlock(x,y,z);if(b&&(T.flags[b]&F.WATER))return true;}}
+return false;
+}
+
 favOut(a){
 const D=VR.Drives,d=a.dr;if(!D|| !d)return null;
 let best=null,bw=0.08;
@@ -109114,15 +109151,24 @@ if(act.spot.length>3)this.sit(a,act.spot);else{a.lookAt=[plaza.x+0.5,plaza.y,pla
 if(!act.spot){
 
 const f=(H2(31+(act.legs=(act.legs|0)+1))&1)?this.favOut(a):null;
-if(f){act.spot=[Math.floor(f.pos[0]+1.5),Math.floor(f.pos[1]),Math.floor(f.pos[2]+1)];if(this.near(a,12)&& !a.bubble&&Math.random()<0.5){const L=TL?TL('g.dr.fav'):[];if(L.length)a.say(L[H2(33)%L.length].replace('{n}',f.p.name),3);}}
+const fp= !f&&a.dr&&VR.Drives.pickPlace&&(H2(41+act.legs)%10)<4?VR.Drives.pickPlace(a.dr,(H2(43+act.legs)%1000)/1000):null;
+if(fp)act.spot=[fp[0],fp[1],fp[2]];
+else if(f){act.spot=[Math.floor(f.pos[0]+1.5),Math.floor(f.pos[1]),Math.floor(f.pos[2]+1)];if(this.near(a,12)&& !a.bubble&&Math.random()<0.5){const L=TL?TL('g.dr.fav'):[];if(L.length)a.say(L[H2(33)%L.length].replace('{n}',f.p.name),3);}}
 else this.pickRoute(a,act,H2);
 }
 if(this.goTo(a,act.spot[0],act.spot[1],act.spot[2],1.6)){
 a.lookAt=null;act.rest=(act.rest||0)+dt;
 
+
+if(a.dr&&act.m0===undefined){act.m0=a.dr.m;act.wet=this.waterNear(act.spot);if(act.wet)a.dr.m=Math.min(1,a.dr.m+0.03);}
+
 const tired=a.dr&&a.dr.e<0.3&& !a.kid;
 if(tired&&a.pose==='stand')a.pose='sitground';
-if(act.rest>(tired?9+(H2(9)%60)/10:2+(H2(9)%20)/10)){act.spot=null;act.rest=0;if(a.pose==='sitground')a.pose='stand';}
+if(act.rest>(tired?9+(H2(9)%60)/10:2+(H2(9)%20)/10)){
+
+if(a.dr&&act.m0!==undefined&&VR.Drives.place)VR.Drives.place(a.dr,act.spot,(a.dr.m-act.m0)+(act.wet?0.02:0)+((a.drNear||[]).length>=2?0.01:0)+(a.dr.m-0.55)*0.02);
+act.spot=null;act.rest=0;act.m0=undefined;if(a.pose==='sitground')a.pose='stand';
+}
 }
 }
 return;
@@ -109507,7 +109553,8 @@ else if(fam&& !a.kid&&best.kid){l1=Folk.say('parentKid',H(a.p.seed,this.time|0,3
 else if(a.dr&&best.dr&&VR.Dialog&& !a.kid&& !best.kid&&Math.random()<0.7){
 
 const id=(o)=>o.p.home+':'+o.p.idx,D=VR.Drives;
-const me=(o,other)=>({name:o.p.name,lack:D.lack(o.dr),m:o.dr.m,last:o.drCh?o.drCh.ch:o.dr.last,w:o.dr.W[id(other)]||0});
+const pn=this.g.playerName||T('g.talk.traveler');
+const me=(o,other)=>({name:o.p.name,lack:D.lack(o.dr),m:o.dr.m,last:o.drCh?o.drCh.ch:o.dr.last,w:o.dr.W[id(other)]||0,you:o.dr.W.you||0,pname:pn});
 const tk=VR.Dialog.talk(me(a,best),me(best,a),Math.random);
 const dur=1.6*tk.lines.length+1;
 a.act.len=best.act.len=dur;
@@ -109517,7 +109564,7 @@ if(this.near(a,22)){
 tk.lines.forEach((ln,i)=>{
 const who=ln.who?best:a,L=TL?TL(ln.k):[];
 if(!L.length)return;
-const text=L[Math.floor(Math.random()*L.length)].replace(/\{n\}/g,ln.v.n||'');
+const text=L[Math.floor(Math.random()*L.length)].replace(/\{n\}/g,ln.v.n||'').replace(/\{p\}/g,ln.v.p||'');
 setTimeout(()=>{if(who.act&&who.act.type==='talk')who.say(text,1.9);},i*1600);
 });
 }
