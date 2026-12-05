@@ -49784,6 +49784,71 @@ D.lack=(d)=>{let b='',bv=0.3;for(const k of K)if(d[k]<bv){bv=d[k];b=k;}return b;
 
 
 
+
+
+
+
+(function(VR){
+'use strict';
+const G=VR.Dialog={};
+const PLACE={lunch:'eat',cafe:'cafe',plaza:'plaza',stroll:'walk',park:'park',garden:'garden',home:'home',play:'play',learn:'learn'};
+
+
+G.talk=function(a,b,r){
+const L=[],say=(who,k,v)=>L.push({who,k,v:v||{}});
+const A={n:a.name},B={n:b.name};
+let plan='';
+const warm=a.w>0.4;
+
+if(warm)say(0,'g.dl.hiFond',B);else say(0,'g.dl.hi',B);
+const k=a.lack||(a.m>0.72?'good':a.m<0.38?'low':(a.last&&PLACE[a.last]?'did':'chat'));
+if(k==='f'){
+say(0,'g.dl.f');
+if(b.lack==='f'){say(1,'g.dl.fToo');say(0,'g.dl.fGo');plan='eat';}
+else if(b.w>0.35){say(1,'g.dl.fJoin',A);plan='eat';}
+else say(1,'g.dl.fFull');
+}else if(k==='e'){
+say(0,'g.dl.e');
+say(1,b.lack==='e'?'g.dl.eToo':'g.dl.eRest',A);
+}else if(k==='s'){
+say(0,'g.dl.s');
+if(b.w>0.3||b.lack==='s'){say(1,'g.dl.sGlad',A);say(0,'g.dl.sPlaza');plan='plaza';}
+else say(1,'g.dl.sBusy');
+}else if(k==='n'){
+say(0,'g.dl.n');
+if(b.last&&PLACE[b.last])say(1,'g.dl.tell.'+PLACE[b.last]);
+else say(1,'g.dl.nWalk');
+if(b.lack==='n'||r()<0.4){say(0,'g.dl.nGo');plan='walk';}
+}else if(k==='good'){
+say(0,'g.dl.good');
+say(1,b.m<0.4?'g.dl.goodLow':'g.dl.goodToo',A);
+}else if(k==='low'){
+say(0,'g.dl.low');
+say(1,b.w>0.3?'g.dl.lowFond':'g.dl.lowKind',A);
+}else if(k==='did'){
+say(0,'g.dl.did.'+PLACE[a.last]);
+say(1,b.last===a.last?'g.dl.didToo':'g.dl.didNice');
+}else{
+say(0,'g.dl.chat');
+say(1,'g.dl.chatBack');
+}
+
+if(L.length<4)say(L[L.length-1].who?0:1,(L[L.length-1].who?a.w:b.w)>0.4?'g.dl.byeFond':'g.dl.bye',L[L.length-1].who?B:A);
+return{lines:L,plan};
+};
+
+G.KEYS=(function(){
+const k=['hi','hiFond','f','fToo','fGo','fJoin','fFull','e','eToo','eRest','s','sGlad','sPlaza','sBusy','n','nWalk','nGo','good','goodLow','goodToo','low','lowFond','lowKind','didToo','didNice','chat','chatBack','bye','byeFond'].map((x)=>'g.dl.'+x);
+for(const p of Object.values(PLACE)){k.push('g.dl.tell.'+p);k.push('g.dl.did.'+p);}
+return Array.from(new Set(k));
+})();
+})(typeof VR!=='undefined'?VR:(self.VR=self.VR||{}));
+
+
+
+
+
+
 (function(VR){
 'use strict';
 
@@ -77126,6 +77191,53 @@ VR.I18N.add('en',{
 "g.dr.s":["I've hardly seen anyone today.","A bit of company would be nice.","Is anyone at the square?","It's so quiet on my own."],
 "g.dr.n":["Always the same … I need something new.","I'll take a different path today.","Let's see what's over there.","I'm bored."],
 "g.dr.good":["What a lovely day!","I feel really good today.","Everything is just right.","Can you hear the birds?"],
+"g.dl.hi":["Hello, {n}!","Ah, {n}! Good day.","Hi, {n}."],
+"g.dl.hiFond":["{n}! How lovely to see you!","There you are, {n}!","{n}, my dear! I was just thinking of you."],
+"g.dl.f":["I'm so hungry …","My stomach's been rumbling all morning.","I could eat a whole loaf."],
+"g.dl.fToo":["Me too! I've hardly eaten today.","And how! I feel quite faint."],
+"g.dl.fGo":["Come on, let's go and eat together.","Let's go, before the soup is gone!"],
+"g.dl.fJoin":["I've eaten already, but I'll gladly come along, {n}.","I'll come with you, we can talk on the way."],
+"g.dl.fFull":["Enjoy your meal! I'm still full from breakfast.","I hear there's apple cake at the café today."],
+"g.dl.e":["I'm so tired today.","My eyes keep closing.","It's been a long day, I'm worn out."],
+"g.dl.eToo":["Me too, {n}. We'll both go to bed early tonight.","Same here. What a day."],
+"g.dl.eRest":["Then rest, {n}. Tomorrow is a new day.","Why not sit on the bench for a moment?"],
+"g.dl.s":["I've hardly seen anyone today.","Good to run into you. It's been so quiet today.","I've felt a little lonely."],
+"g.dl.sGlad":["I'm glad too, {n}!","Then let's keep each other company."],
+"g.dl.sPlaza":["Shall we go to the square? There's always someone there.","Come, let's sit with the others."],
+"g.dl.sBusy":["I have to get on, sorry, but see you soon!","No time today, another day gladly."],
+"g.dl.n":["Every day the same … seen anything new?","I'm bored. What did you do today?","Any news in the village?"],
+"g.dl.nWalk":["Try the path behind the gardens, I haven't been there in ages.","Not much today. But everything's in bloom outside."],
+"g.dl.nGo":["Come, let's look around!","Let's take a different path than usual."],
+"g.dl.good":["What a lovely day!","I feel really good today.","Hear the birds? Wonderful."],
+"g.dl.goodLow":["For you maybe … I'm not feeling it today.","Good for you, {n}. I've had a hard day."],
+"g.dl.goodToo":["Yes, beautiful, {n}!","I think so too! A day like this is a gift."],
+"g.dl.low":["Today just isn't my day.","My heart's a little heavy.","Oh, I don't know …"],
+"g.dl.lowFond":["Come here, {n}. Tomorrow will be better, I promise.","Tell me what's wrong. I'm listening."],
+"g.dl.lowKind":["Chin up, {n}.","It'll be all right."],
+"g.dl.didToo":["I was there too! Did we miss each other?","Me too, we both love that."],
+"g.dl.didNice":["Sounds lovely.","I should do that again too."],
+"g.dl.chat":["Have you heard what they're saying at the well?","How's your family?","The weather's holding, isn't it?"],
+"g.dl.chatBack":["Oh, people talk a lot. I'm fine, thanks!","All well, thanks for asking.","Yes, so far."],
+"g.dl.bye":["Take care!","See you later!","Have a nice day."],
+"g.dl.byeFond":["See you soon, {n}. I'm looking forward to it.","Look after yourself, {n}!"],
+"g.dl.tell.eat":["I had lunch, the soup was wonderful.","I've just eaten, I'm stuffed."],
+"g.dl.tell.cafe":["I was at the café, people always sit by the window now.","There's new cake at the café, try it!"],
+"g.dl.tell.plaza":["I was at the square, it was busy.","The children were playing by the well, it was fun."],
+"g.dl.tell.walk":["I walked all the way round the village.","I found a path I didn't know."],
+"g.dl.tell.park":["The beds in the park are in bloom, you must see them.","I sat in the park under the trees, so peaceful."],
+"g.dl.tell.garden":["I was in the garden, the beans are growing tall.","I pulled weeds all morning."],
+"g.dl.tell.home":["I stayed home and just did nothing for once.","I tidied up at home."],
+"g.dl.tell.play":["I played with the children!","We played tag, I'm out of breath."],
+"g.dl.tell.learn":["I read a book about the stars.","I learned something new."],
+"g.dl.did.eat":["I've just come from lunch.","Lunch was good today."],
+"g.dl.did.cafe":["I was at the café earlier.","The coffee was especially good today."],
+"g.dl.did.plaza":["I was at the square earlier.","It was busy at the well today."],
+"g.dl.did.walk":["I went for a walk, once round the village.","I walked the paths earlier."],
+"g.dl.did.park":["I was in the park, the beds are in bloom.","The park is beautiful right now."],
+"g.dl.did.garden":["I spent the morning in the garden.","My garden is coming on nicely."],
+"g.dl.did.home":["I treated myself to a rest at home.","I was at home, resting a bit."],
+"g.dl.did.play":["We were playing earlier!","I played with the others."],
+"g.dl.did.learn":["I learned a lot today.","I was reading."],
 "g.dr.you":["Good to see you again!","There you are again!","I was just thinking of you.","Hello, friend! How are you?"],
 "g.dr.fav":["There's {n}! I'll go over.","{n}! Wait for me!","I'm looking for {n}, we wanted to go together."],
 "g.se.when.now":"earlier",
@@ -82278,6 +82390,53 @@ VR.I18N.add('de',{
 "g.dr.s":["Ich hab heute kaum jemanden gesehen.","Ein bisschen Gesellschaft wäre schön.","Ist jemand am Platz?","Allein ist es so still."],
 "g.dr.n":["Immer dasselbe … ich brauch mal was Neues.","Heute geh ich einen anderen Weg.","Mal sehen, was es da hinten gibt.","Mir ist langweilig."],
 "g.dr.good":["Was für ein schöner Tag!","Mir geht's richtig gut heute.","Alles ist gerade genau richtig.","Hörst du die Vögel?"],
+"g.dl.hi":["Hallo, {n}!","Ah, {n}! Grüß dich.","Tag, {n}."],
+"g.dl.hiFond":["{n}! Wie schön, dich zu sehen!","Da bist du ja, {n}!","{n}, mein Lieber! Ich hab an dich gedacht."],
+"g.dl.f":["Ich hab solchen Hunger …","Mein Magen knurrt schon den ganzen Vormittag.","Ich könnte ein ganzes Brot essen."],
+"g.dl.fToo":["Ich auch! Ich hab heute kaum was gegessen.","Und wie! Mir ist schon ganz flau."],
+"g.dl.fGo":["Komm, wir gehen zusammen essen.","Dann los, bevor die Suppe weg ist!"],
+"g.dl.fJoin":["Ich hab schon gegessen, aber ich komm gern mit, {n}.","Ich begleite dich, dann reden wir dabei."],
+"g.dl.fFull":["Guten Appetit! Ich bin noch satt vom Frühstück.","Im Café gibt's heute Apfelkuchen, hab ich gehört."],
+"g.dl.e":["Ich bin heute so müde.","Mir fallen gleich die Augen zu.","Der Tag war lang, ich bin erschöpft."],
+"g.dl.eToo":["Ich auch, {n}. Heute gehen wir beide früh schlafen.","Geht mir genauso. Was für ein Tag."],
+"g.dl.eRest":["Dann ruh dich aus, {n}. Morgen ist ein neuer Tag.","Setz dich doch einen Moment auf die Bank."],
+"g.dl.s":["Ich hab heute fast niemanden gesehen.","Schön, dass ich dich treffe. Es war so still heute.","Ich hab mich schon ein bisschen allein gefühlt."],
+"g.dl.sGlad":["Ich freu mich auch, {n}!","Dann leisten wir uns Gesellschaft."],
+"g.dl.sPlaza":["Gehen wir zum Platz? Da ist immer jemand.","Komm, setzen wir uns zu den anderen."],
+"g.dl.sBusy":["Ich muss leider weiter, aber bis bald!","Heute hab ich keine Zeit, ein andermal gern."],
+"g.dl.n":["Jeden Tag dasselbe … hast du was Neues erlebt?","Mir ist langweilig. Was hast du heute gemacht?","Gibt's was Neues im Dorf?"],
+"g.dl.nWalk":["Geh doch mal den Weg hinter den Gärten, da war ich ewig nicht.","Heute nicht viel. Aber draußen blüht es."],
+"g.dl.nGo":["Komm, wir schauen uns um!","Lass uns einen anderen Weg gehen als sonst."],
+"g.dl.good":["Was für ein schöner Tag!","Heute geht's mir richtig gut.","Hörst du die Vögel? Herrlich."],
+"g.dl.goodLow":["Für dich vielleicht … mir ist heute nicht danach.","Schön für dich, {n}. Ich hatte einen schweren Tag."],
+"g.dl.goodToo":["Ja, wunderschön, {n}!","Find ich auch! So ein Tag ist ein Geschenk."],
+"g.dl.low":["Heute ist irgendwie nicht mein Tag.","Mir ist ein bisschen schwer ums Herz.","Ach, ich weiß auch nicht …"],
+"g.dl.lowFond":["Komm her, {n}. Morgen wird's besser, versprochen.","Erzähl mir, was los ist. Ich hör dir zu."],
+"g.dl.lowKind":["Kopf hoch, {n}.","Das wird schon wieder."],
+"g.dl.didToo":["Da war ich auch! Haben wir uns verpasst?","Ich auch, das machen wir beide gern."],
+"g.dl.didNice":["Klingt schön.","Das muss ich auch mal wieder machen."],
+"g.dl.chat":["Hast du gehört, was am Brunnen erzählt wird?","Wie geht's deiner Familie?","Das Wetter hält sich, oder?"],
+"g.dl.chatBack":["Ach, die Leute reden viel. Mir geht's gut, danke!","Alles bestens, danke der Nachfrage.","Ja, bisher schon."],
+"g.dl.bye":["Mach's gut!","Bis später!","Schönen Tag noch."],
+"g.dl.byeFond":["Bis bald, {n}. Ich freu mich schon.","Pass auf dich auf, {n}!"],
+"g.dl.tell.eat":["Ich war mittags essen, die Suppe war herrlich.","Ich hab gerade gegessen, ich bin pappsatt."],
+"g.dl.tell.cafe":["Ich war im Café, da sitzen jetzt immer welche am Fenster.","Im Café gibt's neuen Kuchen, probier ihn!"],
+"g.dl.tell.plaza":["Ich war am Platz, da war viel los.","Am Brunnen haben die Kinder gespielt, das war lustig."],
+"g.dl.tell.walk":["Ich bin um das ganze Dorf gelaufen.","Ich hab einen Weg entdeckt, den ich noch nicht kannte."],
+"g.dl.tell.park":["Im Park blühen die Beete, das musst du sehen.","Ich saß im Park unter den Bäumen, so friedlich."],
+"g.dl.tell.garden":["Ich war im Garten, die Bohnen wachsen schon hoch.","Ich hab Unkraut gezupft, den ganzen Morgen."],
+"g.dl.tell.home":["Ich war zu Hause und hab einfach mal nichts getan.","Ich hab daheim aufgeräumt."],
+"g.dl.tell.play":["Ich hab mit den Kindern gespielt!","Fangen gespielt, ich bin ganz außer Atem."],
+"g.dl.tell.learn":["Ich hab gelesen, ein Buch über die Sterne.","Ich hab etwas Neues gelernt."],
+"g.dl.did.eat":["Ich komm gerade vom Essen.","Das Mittagessen war heute gut."],
+"g.dl.did.cafe":["Ich war vorhin im Café.","Der Kaffee heute war besonders gut."],
+"g.dl.did.plaza":["Ich war vorhin am Platz.","Am Brunnen war heute viel los."],
+"g.dl.did.walk":["Ich war spazieren, einmal ums Dorf.","Ich bin vorhin die Wege abgelaufen."],
+"g.dl.did.park":["Ich war im Park, die Beete blühen.","Im Park ist es gerade wunderschön."],
+"g.dl.did.garden":["Ich war den Morgen im Garten.","Mein Garten wächst prächtig."],
+"g.dl.did.home":["Ich hab mir zu Hause eine Pause gegönnt.","Ich war daheim, ein bisschen ausruhen."],
+"g.dl.did.play":["Wir haben vorhin gespielt!","Ich hab mit den anderen gespielt."],
+"g.dl.did.learn":["Ich hab heute viel gelernt.","Ich war am Lesen."],
 "g.dr.you":["Schön, dich wiederzusehen!","Da bist du ja wieder!","Ich hab schon an dich gedacht.","Hallo, Freund! Wie geht's dir?"],
 "g.dr.fav":["Da ist ja {n}! Ich geh mal rüber.","{n}! Warte auf mich!","Ich such {n}, wir wollten zusammen los."],
 "g.se.when.now":"vorhin",
