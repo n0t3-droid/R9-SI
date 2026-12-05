@@ -609,8 +609,8 @@
     // v0.65: water (a river, a lake, the sea) within 6 blocks of a spot: eight points round it, a block up and down
     waterNear(at) {
       const w = this.g.world, T = R.T;
-      for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4, x = Math.floor(at[0] + Math.cos(an) * 5), z = Math.floor(at[2] + Math.sin(an) * 5); for (let y = at[1] - 2; y <= at[1] + 1; y++) { const b = w.getBlock(x, y, z); if (b && (T.flags[b] & F.WATER)) return true; } }
-      return false;
+      for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4, x = Math.floor(at[0] + Math.cos(an) * 5), z = Math.floor(at[2] + Math.sin(an) * 5); for (let y = at[1] - 2; y <= at[1] + 1; y++) { const b = w.getBlock(x, y, z); if (b && (T.flags[b] & F.WATER)) return [x + 0.5, y + 0.5, z + 0.5]; } }
+      return null;
     }
     // v0.61: the person this one likes most (drives.js W), awake and out in the village within 40 blocks, or null
     favOut(a) {
@@ -875,6 +875,7 @@
               // (v0.65: a place is felt — water near it, a river's or a lake's, gladdens; the mood on arrival is kept to learn
               // what the place was worth when the walk goes on: drives.js place)
               if (a.dr && act.m0 === undefined) { act.m0 = a.dr.m; act.wet = this.waterNear(act.spot); if (act.wet) a.dr.m = Math.min(1, a.dr.m + 0.03); }
+              if (act.wet) a.lookAt = act.wet;   // (v0.69: by the water they watch it run)
               // (v0.64: a tired walker sits down on the ground for a while before going on — drives.js)
               const tired = a.dr && a.dr.e < 0.3 && !a.kid;
               if (tired && a.pose === 'stand') a.pose = 'sitground';
