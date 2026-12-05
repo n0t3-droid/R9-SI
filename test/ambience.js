@@ -76,7 +76,7 @@ const before = ctx.nodes.length;
 const amb = new VR.Ambience(audio);
 amb.init(ctx);
 const built = ctx.nodes.length - before;
-check(built <= 20, 'at most 20 persistent Web Audio nodes (' + built + ' built; e-music2: surf and the cabin; v0.60: a river\'s stream and rush)');
+check(built <= 22, 'at most 22 persistent Web Audio nodes (' + built + ' built; e-music2: surf and the cabin; v0.60: a river\'s stream and rush; v0.66: frogs)');
 check(amb.L && ['wind', 'rain', 'water', 'birds', 'crickets', 'surf', 'cabin'].every(k => amb.L[k] && amb.L[k].src && amb.L[k].g), 'each layer has a source and a gain');
 {
   let ok = true, rmsAll = [];
@@ -241,6 +241,14 @@ check(amb.L && ['wind', 'rain', 'water', 'birds', 'crickets', 'surf', 'cabin'].e
   check(gainOf(amb, 'stream') < 0.01 && gainOf(amb, 'rush') < 0.01 && gainOf(amb, 'water') > 0.05, 'a still lake laps, it does not babble');
   const L = amb.L, ok = ['stream', 'rush'].every(k => { const b = L[k].src.buffer; let good = b.length > 0 && L[k].src.loop; for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); let m = 0, q = 0; for (let i = 0; i < d.length; i++) { m = Math.max(m, Math.abs(d[i])); q += d[i] * d[i]; } if (!(m <= 1 && Math.sqrt(q / d.length) > 0.05)) good = false; } return good; });
   check(ok, 'stream and rush are synthesized loops, neither silent nor clipped');
+}
+// ---- v0.66: frogs on a warm night by a lake, not by day, not in the cold
+{
+  const lake = { w: makeWorld({ lake: 8 }), eye: [0.5, 71, 0.5], E: env({ night: 1 }), biome: B('meadow'), speed: 0, dim: 'overworld', underwater: false };
+  run(amb, 3, lake); const fn = gainOf(amb, 'frogs');
+  run(amb, 3, Object.assign({}, lake, { E: env({ night: 0 }) })); const fd = gainOf(amb, 'frogs');
+  run(amb, 3, Object.assign({}, lake, { E: env({ night: 1 }), biome: B('snowy_plains') || B('ice_spikes') })); const fc = gainOf(amb, 'frogs');
+  check(fn > 0.1 && fd < 0.01 && fc < 0.01, 'frogs: a warm night by the lake, not by day, not in the cold (' + fn.toFixed(3) + ' / ' + fd.toFixed(3) + ' / ' + fc.toFixed(3) + ')');
 }
 // ---- the context is sampled, not every frame: the world is read about twice a second
 {

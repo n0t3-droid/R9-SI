@@ -169,7 +169,10 @@
         const FR = this.ffReach || 14;
         if (this.ff.length < cap.firefly && Math.random() < dt * 5 * FR / 14) {
           const x = eye[0] + (Math.random() * 2 - 1) * FR, z = eye[2] + (Math.random() * 2 - 1) * FR, top = w.topAt(Math.floor(x), Math.floor(z));
-          if (isGrass(w, Math.floor(x), top, Math.floor(z))) this.ff.push({ x, y: top + 1.2 + Math.random() * 1.6, z, ph: Math.random() * 6.28, fr: 1.2 + Math.random() * 1.0, wx: (Math.random() - 0.5) * 0.4, wz: (Math.random() - 0.5) * 0.4, life: 10 + Math.random() * 8 });
+          // (v0.66: over a river too, low over its water — gen_rivers.js flow bytes; a firefly by running water stays near it)
+          const fc = w.col ? w.col(Math.floor(x) >> 4, Math.floor(z) >> 4) : null, overRiver = !!(fc && fc.flow && (fc.flow[((Math.floor(z) & 15) << 4) | (Math.floor(x) & 15)] & 0x80));
+          if (overRiver) this.ff.push({ x, y: top + 0.5 + Math.random() * 1.1, z, ph: Math.random() * 6.28, fr: 1.2 + Math.random() * 1.0, wx: (Math.random() - 0.5) * 0.25, wz: (Math.random() - 0.5) * 0.25, life: 10 + Math.random() * 8 });
+          else if (isGrass(w, Math.floor(x), top, Math.floor(z))) this.ff.push({ x, y: top + 1.2 + Math.random() * 1.6, z, ph: Math.random() * 6.28, fr: 1.2 + Math.random() * 1.0, wx: (Math.random() - 0.5) * 0.4, wz: (Math.random() - 0.5) * 0.4, life: 10 + Math.random() * 8 });
         }
       }
       for (let i = this.ff.length - 1; i >= 0; i--) {

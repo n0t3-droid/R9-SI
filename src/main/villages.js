@@ -591,6 +591,18 @@
       a.drCh = { win, ch, at: tod, m0: d.m };
       return ch;
     }
+    // v0.67 · "How are you?" answered from the person's own state (drives.js): what they lack or how glad they are, and the
+    // friend they spend their time with (the strongest liking, if it is strong)
+    howLine(a) {
+      const d = a.dr, D = VR.Drives, h = H(a.p.seed, this.time | 0, 51);
+      const one = (k, v) => { const L = TL(k); return L.length ? L[h % L.length].replace(/\{n\}/g, (v && v.n) || '') : ''; };
+      const lk = D.lack(d);
+      let s = lk ? one('g.dr.ask.' + lk) : d.m > 0.72 ? one('g.dr.good') : d.m < 0.4 ? one('g.dr.howLow') : one('g.dr.howOk');
+      let best = null, bw = 0.3;
+      for (const id in d.W) { if (id === 'you') continue; if (d.W[id] > bw) { bw = d.W[id]; best = id; } }
+      if (best) { const p = a.vil.people.find((q) => q.home + ':' + q.idx === best); if (p) s += ' ' + one('g.dr.howFriend', { n: p.name }); }
+      return s || this.chatLine(a);
+    }
     // v0.65: water (a river, a lake, the sea) within 6 blocks of a spot: eight points round it, a block up and down
     waterNear(at) {
       const w = this.g.world, T = R.T;
@@ -1377,7 +1389,7 @@
     talkOptions(a) {
       const box = $('#tk_opts'); box.innerHTML = '';
       const add = (label, fn) => { const b = document.createElement('button'); b.className = 'btn small'; b.textContent = label; b.onclick = () => { this.chirp(a); fn(); }; box.appendChild(b); };
-      add(T('g.talk.how'), () => this.talkText(this.chatLine(a)));
+      add(T('g.talk.how'), () => this.talkText(a.dr && VR.Drives && Math.random() < 0.6 ? this.howLine(a) : this.chatLine(a)));   // (v0.67: mostly the truth, from their needs and friends)
       add(T('g.talk.about', { v: a.vil.name }), () => this.talkText(this.aboutVillage(a)));
       add(T('g.talk.help'), () => this.talkText(this.quest(a)));
       if (!a.kid) add(T('g.talk.trade'), () => this.showTrade(a));

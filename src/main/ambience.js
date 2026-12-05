@@ -2,7 +2,7 @@
 // Ambience (A1 Atmosphäre): the sound of the place and the weather — wind, rain and thunder, birds by day among the
 // trees, crickets at night in warm places, water near water. All of it is synthesized when the audio starts (no audio
 // files). The layers ride one bus; indoors (sky light under 4) and under water the bus is muffled: lowpass 800 Hz and
-// −9 dB. Eighteen layer nodes and the bus make twenty persistent Web Audio nodes (v0.60: a river's stream and rush); a thunder adds three for a few seconds.
+// −9 dB. Twenty layer nodes and the bus make twenty-two persistent Web Audio nodes (v0.60: a river's stream and rush; v0.66: frogs); a thunder adds three for a few seconds.
 // e-music2: surf at open water, the cabin's hum in space (where every air layer is silent), birds weighted by the biome.
 // ============================================================================
 (function (VR) {
@@ -94,6 +94,27 @@
     if (m > 0) for (let i = 0; i < n; i++) { L[i] *= 0.8 / m; Rc[i] *= 0.8 / m; }
     return [L, Rc];
   }
+  // v0.66 · frogs on a warm night by the water: a few voices, each a croak of rapid pulses (a 220–420 Hz voice, 30–60 pulses a
+  // second) repeated a few times, then a pause; panned apart, in a 7 s loop
+  function genFrogs(r) {
+    const T = 7, n = RATE * T, L = new Float32Array(n), Rc = new Float32Array(n);
+    for (let v = 0; v < 5; v++) {
+      const f0 = 220 + r() * 200, pr = 30 + r() * 30, pan = r(), amp = 0.25 + r() * 0.2, reps = 2 + Math.floor(r() * 3);
+      let t0 = r() * T;
+      for (let k = 0; k < reps; k++) {
+        const len = 0.18 + r() * 0.14, s0 = Math.floor(t0 * RATE), sl = Math.floor(len * RATE);
+        for (let i = 0; i < sl; i++) {
+          const t = i / RATE, p = i / sl, pulse = Math.max(0, Math.sin(2 * Math.PI * pr * t));
+          const sv = Math.sin(2 * Math.PI * f0 * (1 + 0.08 * p) * t) * pulse * pulse * Math.sin(Math.PI * p) * amp, j = (s0 + i) % n;
+          L[j] += sv * (1 - pan); Rc[j] += sv * pan;
+        }
+        t0 += len + 0.12 + r() * 0.2;
+      }
+    }
+    let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(L[i]), Math.abs(Rc[i]));
+    if (m > 0) for (let i = 0; i < n; i++) { L[i] *= 0.8 / m; Rc[i] *= 0.8 / m; }
+    return [L, Rc];
+  }
   // … and where it falls over a step: a full rush of white water, 150 Hz to 4 kHz, churning (a slow beat in the loop)
   function genRush(r) {
     const n = RATE * 4, x = highpass(lowpass(white(n, r), 4000), 150), lo = lowpass(lowpass(white(n, r), 300), 300);
@@ -159,7 +180,7 @@
       this.busGain = ctx.createGain(); this.busGain.gain.value = 1;
       this.muffle.connect(this.busGain); this.busGain.connect(this.audio.amb);
       const birds = genBirds(r);
-      const bufs = { wind: mkBuf([genWind(r)]), rain: mkBuf([genRain(r)]), water: mkBuf([genWater(r)]), birds: mkBuf(birds), crickets: mkBuf([genCrickets(r)]), surf: mkBuf([genSurf(r)]), cabin: mkBuf([genCabin(r)]), stream: mkBuf(genStream(r)), rush: mkBuf([genRush(r)]) };   // (e-music2: surf, cabin) (v0.60: a river's stream and rush)
+      const bufs = { wind: mkBuf([genWind(r)]), rain: mkBuf([genRain(r)]), water: mkBuf([genWater(r)]), birds: mkBuf(birds), crickets: mkBuf([genCrickets(r)]), surf: mkBuf([genSurf(r)]), cabin: mkBuf([genCabin(r)]), stream: mkBuf(genStream(r)), rush: mkBuf([genRush(r)]), frogs: mkBuf(genFrogs(r)) };   // (e-music2: surf, cabin) (v0.60: a river's stream and rush)
       this.L = {};
       for (const k of Object.keys(bufs)) {
         const src = ctx.createBufferSource(); src.buffer = bufs[k]; src.loop = true;
@@ -235,6 +256,8 @@
         // v0.60: a river babbles, a step rushes (the river's water then takes the place of the still water's swell)
         stream: nat ? clamp01(S.river / 3) * 0.38 : 0,
         rush: nat ? clamp01(S.rapids / 1.5) * 0.42 : 0,
+        // v0.66: frogs at night by the water where it is warm (still water most: a lake's bank, a calm river)
+        frogs: nat && night > 0.5 && warm && dryAir ? night * clamp01(S.water / 5) * (1 - 0.5 * clamp01(S.rapids / 1.5)) * 0.32 : 0,
         crickets: nat && night > 0.4 && warm && dryAir ? night * clamp01(0.3 + S.trees / 6) * 0.3 : 0,
         rain: wx && !(b.down <= 0) ? rain * 0.5 : 0,                     // no rain sound in a desert
       };
@@ -252,7 +275,7 @@
     // one line for the F3 overlay: the layer levels and what the place reads as
     info() {
       const S = this.S, g = (k) => (this.L && this.L[k] ? this.L[k].g.gain.value.toFixed(2) : '–');
-      return `wind ${g('wind')} rain ${g('rain')} birds ${g('birds')} crickets ${g('crickets')} water ${g('water')} stream ${g('stream')} rush ${g('rush')} · trees ${S.trees} water ${S.water} valley ${S.valley.toFixed(2)}${S.indoors ? ' · indoors' : ''}`;
+      return `wind ${g('wind')} rain ${g('rain')} birds ${g('birds')} crickets ${g('crickets')} water ${g('water')} stream ${g('stream')} rush ${g('rush')} frogs ${g('frogs')} · trees ${S.trees} water ${S.water} valley ${S.valley.toFixed(2)}${S.indoors ? ' · indoors' : ''}`;
     }
     // a bolt's thunder, delay seconds after the flash: far away it is quieter and duller
     thunder(delay) {
