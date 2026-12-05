@@ -56,7 +56,8 @@
     d.n = clamp(d.n - min * R.n * open * (sleep ? 0 : act === d.last ? 1.4 : 0.6));
     if (ef) for (const k of K) if (ef[k]) d[k] = clamp(d[k] + min * ef[k]);
     if (act === 'breakfast') d.f = clamp(d.f + min / 30);
-    const target = 0.25 + 0.75 * D.need(d);
+    // (v0.70: the meaning of the days is part of the mood — purpose.js)
+    const N = D.need(d), target = 0.25 + 0.75 * (d.u >= 0 ? 0.8 * N + 0.2 * d.u : N);
     d.m += (target - d.m) * Math.min(1, min / 60);
   };
   // the worth of a choice now: the rise of the need it brings in an hour (from EFF), plus the learned value
@@ -70,7 +71,8 @@
     // tiring — and value company more, the curious what is new)
     const ext = d.ext || 1, open = d.open || 1;
     const learned = x && d.B && VR.Brain ? VR.Brain.q(d.B, x, act) : (d.V[act] || 0);
-    return D.need(t) - D.need(d) + ((ef.social || 0) * 0.04 + (t.s - d.s) * 0.3) * (ext - 1) + (t.n - d.n) * 0.12 * (open - 1) + learned;
+    const fit = VR.Purpose ? VR.Purpose.fit(d, act) : 0;   // (v0.70: what serves the person's purpose weighs more)
+    return D.need(t) - D.need(d) + ((ef.social || 0) * 0.04 + (t.s - d.s) * 0.3) * (ext - 1) + (t.n - d.n) * 0.12 * (open - 1) + learned + fit;
   };
   // choose among the allowed choices: soft (the person's temperature), r a random number 0…1 (seeded by the caller)
   D.choose = function (d, opts, r, x) {
@@ -143,7 +145,10 @@
     const W = Object.keys(d.W || {}).sort((a, b) => d.W[b] - d.W[a]).slice(0, D.WMAX).map((id) => [id, r3(d.W[id])]);
     const V = {}; for (const k in d.V || {}) V[k] = r3(d.V[k]);
     return [K.map((k) => Math.round(d[k] * 100)), Math.round(d.m * 100), r3(d.temp || 0.1), Math.round((d.ext || 1) * 100), Math.round((d.open || 1) * 100), d.last || '', V, W,
-      (d.P || []).map((q) => [q[0] | 0, q[1] | 0, q[2] | 0, r3(q[3])]), d.B ? d.B.map(r3) : 0, d.h | 0];
+      (d.P || []).map((q) => [q[0] | 0, q[1] | 0, q[2] | 0, r3(q[3])]), d.B ? d.B.map(r3) : 0, d.h | 0,
+      // (v0.70: purpose, meaning, kindness, intention, a child's dreams — purpose.js)
+      VR.Purpose ? VR.Purpose.KINDS.indexOf(d.p) : -1, Math.round((d.u >= 0 ? d.u : 0.5) * 100), Math.round((d.emp >= 0 ? d.emp : 0.4) * 100), Math.round((d.intent || 0) * 100),
+      Object.keys(d.lean || {}).map((k) => [k, r3(d.lean[k])])];
   };
   D.unpack = function (a) {
     if (!Array.isArray(a) || !Array.isArray(a[0]) || a[0].length !== 4) return null;
@@ -156,6 +161,11 @@
     d.W = {}; if (Array.isArray(a[7])) for (const e of a[7].slice(0, D.WMAX)) if (Array.isArray(e) && typeof e[0] === 'string') d.W[e[0].slice(0, 24)] = cl(e[1] / 1000);
     d.P = Array.isArray(a[8]) ? a[8].slice(0, D.PMAX).filter((q) => Array.isArray(q) && q.length === 4).map((q) => [q[0] | 0, q[1] | 0, q[2] | 0, (+q[3] || 0) / 1000]) : [];
     if (Array.isArray(a[9]) && VR.Brain && a[9].length === VR.Brain.SIZE && a[9].every(Number.isFinite)) d.B = a[9].map((v) => v / 1000);
+    if (VR.Purpose && a.length > 11) {
+      const K6 = VR.Purpose.KINDS; if (K6[a[11]]) d.p = K6[a[11]];
+      d.u = cl(a[12] / 100); d.emp = cl(a[13] / 100); d.intent = cl(a[14] / 100);
+      d.lean = {}; if (Array.isArray(a[15])) for (const e of a[15]) if (Array.isArray(e) && K6.indexOf(e[0]) >= 0) d.lean[e[0]] = cl(e[1] / 1000);
+    }
     return d;
   };
   // the strongest need now, for what the person says ('' when all are met)

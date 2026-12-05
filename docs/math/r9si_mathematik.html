@@ -762,6 +762,28 @@ der Seele der Person und übersteht das Speichern (bis v0.67 gingen die Pegel be
 \(m_A\leftarrow m_A+(m_B-m_A)(0{,}08+0{,}15\,W_{AB})\). Gemessen in einem Dorf von 20 Netzen (Node), in dem nur drei den Park
 erlebt haben: nach zehn Tagen mit 30 Gesprächen erwarten 8 der 17 anderen Gutes vom Park, ohne Gespräche 3.</p>
 
+<h3>16.15 Sinn — wofür einer lebt, und wie Güte wächst</h3>
+<p class="src">src/shared/purpose.js · src/main/villages.js (careCheck, care) · test/purpose.js</p>
+<p>Jede Person lebt für etwas: für andere da sein, Dinge wachsen lassen, weitergeben, entdecken, Freude machen oder den Ort
+hüten (aus ihrer Arbeit und ihrem Keim; jedes der sechs in jedem Dorf, keins für alle). Wer tut, was seinem Sinn dient,
+gewinnt Sinn \(u\), ein Tag ohne lässt ihn langsam sinken, und \(u\) ist Teil der Stimmung:</p>
+\[ \dot u=\begin{cases}+\tfrac1{300} & a\in A_p\\ -\tfrac1{1600} & \text{sonst}\end{cases}\ \text{(pro Minute)},\qquad
+m\to0{,}25+0{,}75\,\big(0{,}8\,N(e,f,s,n)+0{,}2\,u\big),\qquad Q_a\mathrel{+}=[a\in A_p]\,\big(0{,}03+0{,}06\,(1-u)+0{,}05\,\iota\big) \]
+<p><b>Helfen.</b> Alle paar Sekunden schaut, wer frei ist, sich um (14 Blöcke). Not hat, wer hungrig ist (\(f<0{,}3\)),
+einsam (\(s<0{,}25\)), traurig (\(m<0{,}35\)) oder erschöpft (\(e<0{,}15\)), mit der Schwere \(\sigma\) des größten
+Mangels. Wie sehr A zu B gehen will, wenn A überhaupt kann (Brot teilt nur, wer deutlich mehr hat: \(f_A>0{,}35\) und \(f_A>f_B+0{,}2\)):</p>
+\[ \text{score}(A,B)=\min\!\big(1,\ \sigma_B\,(k_A+0{,}6\,W_{AB}+0{,}25\,[p_A=\text{Fürsorge}])\big)\cdot\big(1-\tfrac{d}{28}\big) \]
+<p>und sie gehen mit der Wahrscheinlichkeit \(\min(1;\,1{,}5\cdot\text{score})\). Dort wird die Not gelindert (Essen \(+0{,}35\), Gesellschaft \(+0{,}3\), Trost
+\(+0{,}15\) Stimmung), der Helfer gewinnt Sinn (\(+0{,}15\)), der Geholfene Zuneigung (\(W_{BA}\mathrel{+}=0{,}15\)). Und die
+Güte \(k\) wächst, auf beiden Seiten, gegen 0,9:</p>
+\[ k_A\leftarrow k_A+0{,}012\,(0{,}9-k_A),\qquad k_B\leftarrow k_B+0{,}006\,(0{,}9-k_B) \]
+<p>Nachts blickt jeder auf den Tag zurück: Ein Tag ohne Sinn (\(u<0{,}4\)) wird zur Absicht \(\iota\leftarrow
+0{,}5\,\iota+2\,(0{,}4-u)\) für den nächsten, ein erfüllter lässt sie ruhen (\(\iota\leftarrow0{,}4\,\iota\)). Kinder lernen,
+was die Großen leben, die sie mögen: \(\ell_p\mathrel{+}=0{,}002\,t\,(0{,}1+W)\); ihr Traum ist \(\arg\max_p\ell_p\).</p>
+<p><b>Gemessen</b> (ein Dorf aus 24 Menschen, 30 Tage, Node): mit Helfen wächst die Güte im Mittel von 0,53 auf 0,74, ohne
+bleibt sie bei 0,53; die Stimmung liegt im Mittel bei 0,699 statt 0,651, und es gibt 8 % weniger Stunden in Not (4 952 statt
+5 359), mit 1 128 Hilfen. Das ist Evolution durch das, was ein Leben erfüllt, nicht durch den, der gewinnt.</p>
+
 <h2 id="schluss">17 · Offen und frei</h2>
 <p>R9-SI ist ein unabhängiges, nicht-kommerzielles Hobbyprojekt. Der vollständige Quelltext liegt auf GitHub; das Spiel ist
 eine einzige HTML-Datei, die ohne Installation im Browser läuft. Jede Formel in diesem Heft lässt sich dort nachlesen und

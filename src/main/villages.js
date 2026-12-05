@@ -491,7 +491,7 @@
       const cx = Math.floor(a.pos[0]), cz = Math.floor(a.pos[2]);
       if (!w.isLoaded(cx, cz)) return;
       a.thinkT -= dt;
-      if (a.thinkT <= 0 || !a.act) { a.thinkT = 1.2 + Math.random() * 0.8; if (VR.Drives) this.drives(a, tod); this.think(a, tod); }   // (v0.63: everyone's needs tick, also those whose day other modules run — the crafters, the traders)
+      if (a.thinkT <= 0 || !a.act) { a.thinkT = 1.2 + Math.random() * 0.8; if (VR.Drives) this.drives(a, tod); this.think(a, tod); if (VR.Purpose && a.dr) this.careCheck(a); }   // (v0.63: everyone's needs tick, also those whose day other modules run — the crafters, the traders) (v0.70: and they see who needs them)
       a.eyesClosed = false; a.steer = null;
       this.runAct(a, dt, tod);
       if (!a.inBoat) this.move(a, dt);
@@ -527,6 +527,7 @@
         if (!a.act || a.act.type !== 'hide') { this.setAct(a, { type: 'hide' }); if (Math.random() < 0.6) a.say(Folk.say('danger', H(a.p.seed, this.time | 0, 1)), 3); }
         return;
       }
+      if (a.act && a.act.type === 'care' && !a.act.done) return;   // (v0.70: on the way to someone who needs them)
       if (a.act && a.act.type === 'outing' && vil.outing === a.act.o) return;
       if (a.act && a.act.type === 'hide') { a.act = null; }
       if (a.act && a.act.type === 'fight') a.act = null;
@@ -545,8 +546,12 @@
         let m = null; try { m = VR.SeelenGame && VR.SeelenGame.mind && a.vil ? VR.SeelenGame.mind(this.g, a) : null; } catch (e) { m = null; }
         d = m ? (m.dr || (m.dr = D.fresh(a.p.seed | 0))) : D.fresh(a.p.seed | 0);
         if (d.ext === undefined) { const f = D.fresh(a.p.seed | 0); d.ext = f.ext; d.open = f.open; }   // (a soul from v0.61: its kind)
-        a.dr = d; a.drTod = tod; return d;
+        if (VR.Purpose) VR.Purpose.init(d, a.role, a.p.seed | 0, !!a.kid);   // (v0.70: what they live for — purpose.js)
+        a.dr = d; a.drTod = tod; a.drDay = this.g.env ? this.g.env.day | 0 : 0; return d;
       }
+      // (v0.70: a new day — at night each looks back on the day that was: purpose.js reflect)
+      const day = this.g.env ? this.g.env.day | 0 : 0;
+      if (VR.Purpose && a.drDay !== day) { a.drDay = day; a.resolved = VR.Purpose.reflect(d); }
       let dtk = tod - a.drTod; if (dtk < 0) dtk += 24000;
       a.drTod = tod;
       if (dtk > 2000) { d.e = Math.max(d.e, 0.85); d.f = Math.max(0, d.f - 0.25); return d; }
@@ -554,11 +559,22 @@
       if (min <= 0) return d;
       const t = a.act ? a.act.type : '';
       const kind = t === 'sleep' ? 'sleep' : t === 'work' || t === 'school' || t === 'patrol' ? 'work' : t === 'breakfast' ? 'breakfast' : D.EFF[t] ? t : t === 'talk' ? 'plaza' : '';
-      const ids = [];
-      for (const b of this.agents) { if (b === a || b.vil !== a.vil || b.pose === 'sleep') continue; if ((b.pos[0] - a.pos[0]) ** 2 + (b.pos[2] - a.pos[2]) ** 2 < 36) ids.push(b.p.home + ':' + b.p.idx); }
+      const ids = [], PU = VR.Purpose;
+      for (const b of this.agents) {
+        if (b === a || b.vil !== a.vil || b.pose === 'sleep') continue;
+        if ((b.pos[0] - a.pos[0]) ** 2 + (b.pos[2] - a.pos[2]) ** 2 < 36) {
+          const bid = b.p.home + ':' + b.p.idx; ids.push(bid);
+          // (v0.70: a child near a grown-up learns what that grown-up lives for, the more the dearer they are: their dream)
+          if (PU && a.kid && !b.kid && b.dr && b.dr.p) PU.learnFrom(d, b.dr.p, min, d.W[bid] || 0);
+        }
+      }
       // (you count as company too, and are liked the same way — W.you: the eyes and the greetings follow it)
       const pp = this.g.player && this.g.player.pos;
       if (pp && (pp[0] - a.pos[0]) ** 2 + (pp[2] - a.pos[2]) ** 2 < 36 && Math.abs(pp[1] - a.pos[1]) < 4) ids.push('you');
+      // (meaning from living one's purpose; a work counts as what it is — the teacher teaches, the ranger keeps watch, the
+      // barista brings joy)
+      const pt = t === 'work' ? (a.role === 'teacher' ? 'teach' : a.role === 'ranger' ? 'patrol' : a.role === 'barista' || a.role === 'cashier' ? 'joy' : a.role === 'gardener' ? 'garden' : 'work') : t;
+      if (PU) PU.tick(d, min, pt);
       D.tick(d, min, kind, ids.length, D.liking(d, ids));
       if (ids.length) D.near(d, ids, min);
       a.drNear = ids;
@@ -604,7 +620,59 @@
       let best = null, bw = 0.3;
       for (const id in d.W) { if (id === 'you') continue; if (d.W[id] > bw) { bw = d.W[id]; best = id; } }
       if (best) { const p = a.vil.people.find((q) => q.home + ':' + q.idx === best); if (p) s += ' ' + one('g.dr.howFriend', { n: p.name }); }
-      return s || this.chatLine(a);
+      // (v0.70: a child tells what they want to be, a grown-up how full their days are of what they live for)
+      if (VR.Purpose && d.p) {
+        if (a.kid) s += ' ' + this.dreamLine(a);
+        else if (d.u > 0.65) s += ' ' + one('g.pp.glad.' + d.p);
+        else if (d.u < 0.35) s += ' ' + one('g.pp.want.' + d.p);
+      }
+      return s.trim() || this.chatLine(a);
+    }
+    // v0.70: a child's dream (purpose.js dream) and the grown-up it comes from — the one they love most who lives for it
+    dreamLine(a) {
+      const PU = VR.Purpose, d = a.dr, dr = PU.dream(d), what = T('g.pp.do.' + dr);
+      let who = null, bw = 0.05;
+      for (const b of a.vil.agents || []) { if (b === a || b.kid || !b.dr || b.dr.p !== dr) continue; const w = d.W[b.p.home + ':' + b.p.idx] || 0; if (w > bw) { bw = w; who = b; } }
+      const L = TL(who ? 'g.pp.dream' : 'g.pp.dreamSolo');
+      return L.length ? L[H(a.p.seed, this.time | 0, 61) % L.length].replace(/\{what\}/g, what).replace(/\{n\}/g, who ? who.p.name : '') : '';
+    }
+    // v0.70 · Fürsorge: every few seconds a person who is free looks round (their own village, 14 blocks): is someone hungry,
+    // lonely, sad or worn out? The one they most want to go to (purpose.js score: the need, their kindness, how dear the
+    // other is, a carer's calling; nearer first) — and they go, as likely as that wish is strong. A child comforts but has no
+    // bread to give. One helper at a time for each (two minutes), a helper helps again after a minute
+    careCheck(a) {
+      const PU = VR.Purpose, d = a.dr;
+      if (!PU || !d || a.pose === 'sleep' || !a.act || a.inBoat) return;
+      const t = a.act.type;
+      if (!/^(stroll|plaza|park|garden|home|lunch|cafe|play|learn|work|breakfast)$/.test(t)) return;
+      if (t === 'work' && Math.random() > 0.3) return;
+      if ((a.careT || 0) > this.time) return;
+      a.careT = this.time + 8;
+      let best = null, bs = 0;
+      for (const b of a.vil.agents || []) {
+        if (b === a || !b.dr || b.pose === 'sleep' || !b.act || /^(care|talk|fight|hide|outing|sleep)$/.test(b.act.type) || (b.caredT || 0) > this.time || b.inBoat) continue;
+        const d2 = (b.pos[0] - a.pos[0]) ** 2 + (b.pos[2] - a.pos[2]) ** 2;
+        if (d2 > 196 || Math.abs(b.pos[1] - a.pos[1]) > 4) continue;
+        let sc = PU.score(d, b.dr, d.W[b.p.home + ':' + b.p.idx] || 0);
+        if (a.kid) { const n = PU.need(b.dr); if (n && n.k === 'f') sc = 0; }
+        sc *= 1 - Math.sqrt(d2) / 28;
+        if (sc > bs) { bs = sc; best = b; }
+      }
+      if (!best || Math.random() > Math.min(1, bs * 1.5)) return;
+      const n = PU.need(best.dr);
+      a.act = { type: 'care', who: best, k: n.k, t: 0, phase: 'go' }; a.path = null; a.goal = null; a.steer = null;
+      if (a.pose === 'sit' || a.pose === 'sitground') a.pose = 'stand';
+      best.caredT = this.time + 120; a.careT = this.time + 60;
+      this.careN = (this.careN | 0) + 1;
+    }
+    // what the helper says and the helped answers (g.care.<k>.give / .thanks), when you are near; the helper's heart glows
+    careWords(a, b, k) {
+      if (!this.near(a, 22)) return;
+      const one = (key, n) => { const L = TL(key); return L.length ? L[Math.floor(Math.random() * L.length)].replace(/\{n\}/g, n || '') : ''; };
+      const s1 = one('g.care.' + k + '.give', b.p.name), s2 = one('g.care.' + k + '.thanks', a.p.name);
+      if (s1) a.say(s1, 2.6);
+      if (s2) setTimeout(() => { if (b.act && b.act.type === 'talk') b.say(s2, 2.6); }, 1800);
+      for (let i = 0; i < 4; i++) this.g.particles.glow((a.pos[0] + b.pos[0]) / 2 + (Math.random() - 0.5) * 0.6, a.pos[1] + 1.7 + Math.random() * 0.4, (a.pos[2] + b.pos[2]) / 2 + (Math.random() - 0.5) * 0.6, [1, 0.8, 0.45], 1.6, 0.07, 0.4);
     }
     // v0.65: water (a river, a lake, the sea) within 6 blocks of a spot: eight points round it, a block up and down
     waterNear(at) {
@@ -634,6 +702,8 @@
       }
       if (nearYou) a.youSeen = this.time;
       a.youNear = nearYou;
+      // (v0.70: the morning after an empty day, one says what they mean to do today — purpose.js reflect)
+      if (a.resolved && d.p && !a.kid && this.near(a, 12) && !a.bubble && Math.random() < 0.3) { const L = TL('g.pp.resolve.' + d.p); if (L.length) { a.say(L[0], 3); a.resolved = false; } }
       if (a.talkCool > 0 || !this.near(a, 10)) return;
       if (Math.random() > dt * 0.012) return;
       const k = VR.Drives.lack(d) || (d.m > 0.78 ? 'good' : '');
@@ -979,6 +1049,26 @@
           return;
         }
         case 'work': this.work(a, dt, tod); return;
+        case 'care': {
+          // v0.70 · going to someone who needs them (careCheck): there, the need is eased (purpose.js give) and they speak
+          const b = act.who;
+          if (!b || !b.dr || b.pose === 'sleep' || act.t > 40 || this.agents.indexOf(b) < 0) { a.act = null; a.pose = 'stand'; return; }
+          if (!act.there) {
+            if (this.goTo(a, Math.floor(b.pos[0]), Math.floor(b.pos[1]), Math.floor(b.pos[2]), 1.5)) {
+              act.there = true; act.t0 = act.t; a.path = null;
+              if (!b.act || b.act.type !== 'talk') { b.act = { type: 'talk', with: a, t: 0, len: 5.4, resume: b.act, care: 0 }; b.path = null; }
+              const ia = a.p.home + ':' + a.p.idx, ib = b.p.home + ':' + b.p.idx;
+              VR.Purpose.give(a.dr, b.dr, act.k, ia, ib);
+              if (act.k === 'e') b.drPlan = { ch: 'home', until: (g.env.timeOfDay % 24000) + 2000 };
+              this.careWords(a, b, act.k);
+              a.talkCool = Math.max(a.talkCool || 0, 12); b.talkCool = Math.max(b.talkCool || 0, 12);
+            }
+            return;
+          }
+          a.lookAt = [b.pos[0], b.pos[1] + 1.5, b.pos[2]]; a.pose = 'talk';
+          if (act.t - act.t0 > 5) { act.done = true; a.act = null; a.pose = 'stand'; a.lookAt = null; }
+          return;
+        }
         case 'talk': {
           if (act.t > act.len) { a.act = null; a.lookAt = null; a.pose = 'stand'; return; }
           if (act.with) a.lookAt = act.with.pos;
@@ -1240,7 +1330,7 @@
     }
     // chance meetings: family hugs, friends chatting
     social(a, dt, tod) {
-      if (a.talkCool > 0 || !a.act || a.pose === 'sleep') return;
+      if (a.talkCool > 0 || !a.act || a.pose === 'sleep' || a.act.type === 'care') return;
       if (tod >= 13600 && tod < 22700 && a.role !== 'ranger') { a.talkCool = 30; return; }   // (v0.66: deep in the night the houses are quiet — no talks; since v0.63 they really talk)
       const t = a.act.type;
       if (t === 'fight' || t === 'hide' || t === 'talk' || t === 'sleep' || t === 'outing' || a.inBoat || (t === 'play' && Math.random() < 0.9) || (t === 'work' && a.role !== 'farmer' && Math.random() < 0.7)) { a.talkCool = 3; return; }
@@ -1270,7 +1360,7 @@
         // v0.63 · a talk from how they are (dialog.js): turn by turn, and a plan they both keep
         const id = (o) => o.p.home + ':' + o.p.idx, D = VR.Drives;
         const pn = this.g.playerName || T('g.talk.traveler');
-        const me = (o, other) => ({ name: o.p.name, lack: D.lack(o.dr), m: o.dr.m, last: o.drCh ? o.drCh.ch : o.dr.last, w: o.dr.W[id(other)] || 0, you: o.dr.W.you || 0, pname: pn });
+        const me = (o, other) => ({ name: o.p.name, lack: D.lack(o.dr), m: o.dr.m, last: o.drCh ? o.drCh.ch : o.dr.last, w: o.dr.W[id(other)] || 0, you: o.dr.W.you || 0, pname: pn, p: o.kid ? '' : o.dr.p, u: o.dr.u });
         const tk = VR.Dialog.talk(me(a, best), me(best, a), Math.random);
         const dur = 1.6 * tk.lines.length + 1;
         a.act.len = best.act.len = dur;
@@ -1358,6 +1448,8 @@
       $('#tk_role').innerHTML = esc(T('g.talk.role', { role: Folk.roleTitle(a.role), v: vil.name, trait: T('g.trait.' + a.p.trait, null, a.p.trait), likes: T('g.likes.' + a.p.likes, null, a.p.likes) })) + (rel ? '<br>' + T('g.talk.family', { list: rel }) : '');
       // v0.64: how close this person feels to you (drives.js W.you, grown from time together and gifts): five dots
       if (a.dr && VR.Drives) { const b = Math.round(5 * Math.min(1, a.dr.W.you || 0)); $('#tk_role').innerHTML += '<br><span class="note">' + esc(T('g.dr.bond', { h: '●'.repeat(b) + '○'.repeat(5 - b) })) + '</span>'; }
+      // v0.70: what this person lives for (a child: what they want to be one day)
+      if (a.dr && a.dr.p && VR.Purpose) $('#tk_role').innerHTML += '<br><span class="note">' + esc(a.kid ? T('g.pp.kidLine', { p: T('g.pp.do.' + VR.Purpose.dream(a.dr)) }) : T('g.pp.line', { p: T('g.pp.' + a.dr.p) })) + '</span>';
       this.renderRep();
       const pname = g.playerName || T('g.talk.traveler');
       const tod = g.env.timeOfDay;
