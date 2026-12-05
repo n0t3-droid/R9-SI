@@ -258,6 +258,7 @@
       if (this.env && this.env.wx) this.env.wx.setMode(S.wx);
       if (this.ambience) this.ambience.setOptions({ nature: S.natSound !== 'off', weather: S.wx !== 'off' });
       if (this.particles) this.particles.budget = [0.25, 0.6, 1][S.particles];
+      if (this.riverLife) this.riverLife.setOn(S.airLife !== false && VR.AirLife.tierOf(S) > 0);   // (v0.66: the spray rides the living air)
       if (this.airLife) { this.airLife.setOn(S.airLife !== false, VR.AirLife.tierOf(S)); this.airLife.ffReach = S.motion ? 24 : 14; }   // (t-motion: the fireflies rise over the lawns beyond a plaza too)
       if (this.motionAir) this.motionAir.setOn(S.airLife !== false, VR.AirLife.tierOf(S));   // (t-motion: the new air rides the living air's switch and tiers)
       if (this.ui) { this.ui.fps(S.showFps ? '' : null); }
@@ -475,7 +476,8 @@
       if (VR.LiveLoop) VR.LiveLoop.updateLum(this);
       this.icons = new VR.Icons(tex);
       this.particles = new VR.Particles(this);
-      this.airLife = new VR.AirLife(this);   // the living air (F3 · Da-Sein): caps per tier, see airlife.js
+      this.airLife = new VR.AirLife(this);
+      if (VR.RiverLife) this.riverLife = new VR.RiverLife(this);   // v0.66: the spray at a river's steps (riverlife.js)   // the living air (F3 · Da-Sein): caps per tier, see airlife.js
       this.motionAir = VR.MotionAir ? new VR.MotionAir(this) : null;   // t-motion: steam, motes under the trees, sparkle on water, storm leaves, rain splashes (motion.js)
       this.trails = VR.Trails ? new VR.Trails(this) : null;
       this.vents = VR.Vents ? new VR.Vents(this) : null;
@@ -1463,7 +1465,8 @@
       if (VR.Fairy && VR.Fairy.frame) VR.Fairy.frame(this, dt, eye, E);   // a-fairy: the enchanted places, their folk and adventures (fairy.js)
       if (VR.StoryPlay) VR.StoryPlay.frame(this, dt);   // a-story: the story's offer and scene, the Regie (story.js, regie.js)
       if (this.wonders) this.wonders.update(dt, E);   // ✨ sites, the rise, discovery, the Wunderkompass
-      if (this.airLife) { const pl = this.player, vy = pl.viewYaw !== undefined ? pl.viewYaw : pl.yaw, rr = this.renderer, asp = rr && rr.W > 0 && rr.H > 0 ? rr.W / rr.H : 16 / 9, fv = (this.settings.fov || 70) * Math.PI / 180; this.airLife.update(dt, { w, eye, E, underwater: underwater || inLava, particles: this.particles, fwd: [-Math.sin(vy), 0, -Math.cos(vy)], half: Math.atan(Math.tan(fv / 2) * asp) }); }   // the living air is spawned before the particles move (F3)
+      if (this.airLife) { const pl = this.player, vy = pl.viewYaw !== undefined ? pl.viewYaw : pl.yaw, rr = this.renderer, asp = rr && rr.W > 0 && rr.H > 0 ? rr.W / rr.H : 16 / 9, fv = (this.settings.fov || 70) * Math.PI / 180; this.airLife.update(dt, { w, eye, E, underwater: underwater || inLava, particles: this.particles, fwd: [-Math.sin(vy), 0, -Math.cos(vy)], half: Math.atan(Math.tan(fv / 2) * asp) }); }
+      if (this.riverLife) this.riverLife.update(dt, { eye, underwater: underwater || inLava, particles: this.particles });   // v0.66: the spray at a river's steps   // the living air is spawned before the particles move (F3)
       if (this.motionAir) this.motionAir.update(dt, { w, eye, E, underwater: underwater || inLava, particles: this.particles, drama: !!this.settings.wxDrama });   // (t-motion)
       if (this.particles.setWind) this.particles.setWind(E, dt);   // (t-motion: smoke and mist take up the world's wind)
       // t-motion · Wetter-Drama: the morning's fog banks in the valleys round the eye (where the clouds are sprites), every 3 s

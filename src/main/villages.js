@@ -630,8 +630,16 @@
       const role = a.role, vil = a.vil;
       const d = this.drives(a, tod);
       const school = (vil.workOf.teacher || [])[0], cafe = (vil.workOf.barista || [])[0], park = (vil.workOf.gardener || []).find(w => w.seats && w.seats.length);
-      if (tod >= 13000 && tod < 23300) return role === 'ranger' && (a.p.idx === 0 || a.p.fam % 2 === 0) ? 'patrol' : 'sleep';
-      if (tod >= 23300 || tod < 900) return 'breakfast';
+      // (v0.66: each wakes at their own hour — early birds from 22 700, late sleepers to 600, and one still tired sleeps 400
+      // longer — then breakfast; the night counted from 13 000)
+      const t2 = (tod - 13000 + 24000) % 24000;
+      let wake = 10300;
+      if (d) { const ch = (((a.p.seed | 0) >>> 9) % 15) * 100 - 600; wake += ch + (d.e < 0.6 ? 400 : 0); }
+      // (a late sleeper stays up at home a while after 13 000, as long as their wake is late — a night owl)
+      const owl = d ? Math.max(0, wake - 10300) : 0;
+      if (t2 < owl && !(role === 'ranger' && (a.p.idx === 0 || a.p.fam % 2 === 0))) return 'home';
+      if (t2 < wake) return role === 'ranger' && (a.p.idx === 0 || a.p.fam % 2 === 0) ? 'patrol' : 'sleep';
+      if (t2 < Math.max(wake + 700, 11900)) return 'breakfast';
       if (tod >= 5600 && tod < 6900) { const fb = (a.p.seed & 1) ? (cafe && !a.kid && ((a.p.seed >> 4) & 1) ? 'cafe' : 'plaza') : 'lunch'; return a.kid ? fb : this.freeChoice(a, tod, 'lunch', cafe ? ['lunch', 'cafe', 'plaza'] : ['lunch', 'plaza'], fb); }
       // dusk (the street's budget, src/shared/folkcrowd.js): each person walks home at its own time, so the streets empty
       // gradually; the adults who are out roam the village roads, a few sit at the plaza's benches, the children run
@@ -1217,6 +1225,7 @@
     // chance meetings: family hugs, friends chatting
     social(a, dt, tod) {
       if (a.talkCool > 0 || !a.act || a.pose === 'sleep') return;
+      if (tod >= 13600 && tod < 22700 && a.role !== 'ranger') { a.talkCool = 30; return; }   // (v0.66: deep in the night the houses are quiet — no talks; since v0.63 they really talk)
       const t = a.act.type;
       if (t === 'fight' || t === 'hide' || t === 'talk' || t === 'sleep' || t === 'outing' || a.inBoat || (t === 'play' && Math.random() < 0.9) || (t === 'work' && a.role !== 'farmer' && Math.random() < 0.7)) { a.talkCool = 3; return; }
       a.talkCool = 2 + Math.random() * 3;
