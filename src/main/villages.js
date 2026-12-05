@@ -1301,6 +1301,8 @@
       $('#tk_name').innerHTML = `<b>${esc(a.name)}</b>${a.p.years ? ` <span class="note">· ${esc(T('g.talk.years', { n: a.p.years }))}</span>` : ''}`;
       const rel = fam.members.filter(m => m !== a.p).map(m => `${esc(m.name)} <span class="note">(${esc(T('g.rel.' + this.relation(a.p, m)))})</span>`).join(', ');
       $('#tk_role').innerHTML = esc(T('g.talk.role', { role: Folk.roleTitle(a.role), v: vil.name, trait: T('g.trait.' + a.p.trait, null, a.p.trait), likes: T('g.likes.' + a.p.likes, null, a.p.likes) })) + (rel ? '<br>' + T('g.talk.family', { list: rel }) : '');
+      // v0.64: how close this person feels to you (drives.js W.you, grown from time together and gifts): five dots
+      if (a.dr && VR.Drives) { const b = Math.round(5 * Math.min(1, a.dr.W.you || 0)); $('#tk_role').innerHTML += '<br><span class="note">' + esc(T('g.dr.bond', { h: '●'.repeat(b) + '○'.repeat(5 - b) })) + '</span>'; }
       this.renderRep();
       const pname = g.playerName || T('g.talk.traveler');
       const tod = g.env.timeOfDay;
@@ -1309,6 +1311,16 @@
       else if (first) hello = T(a.kid ? 'g.talk.firstKid' : 'g.talk.first', { n: a.p.name, v: vil.name });
       else hello = Folk.say('helloBack', H(a.p.seed, this.time | 0, 20), { p: pname });
       if (tod >= 13000 && tod < 23300 && !first) hello = T('g.talk.sleepy', { s: hello });
+      // v0.64 · how they are with you (drives.js): one fond of you greets you as a friend, one who lacks something says so
+      // and may ask you for it — bring food to a hungry one; talking with you is time together
+      const d = a.dr;
+      if (d && VR.Drives && !first && st.rep >= -4) {
+        const pick = (k) => { const L = TL(k); return L.length ? L[H(a.p.seed, this.time | 0, 23) % L.length] : ''; };
+        if ((d.W.you || 0) > 0.5) hello = pick('g.dl.hiFond').replace(/\{n\}/g, pname) || hello;
+        const lk = VR.Drives.lack(d);
+        if (lk) { const ask = pick('g.dr.ask.' + lk); if (ask) hello += ' ' + ask; }
+        VR.Drives.near(d, ['you'], 5);
+      }
       this.talkText(hello);
       this.talkOptions(a);
       this.chirp(a);
@@ -1494,6 +1506,17 @@
       const loved = (a.p.likes === 'bread' && /bread|cake|cookie|pie/.test(h.id)) || (a.p.likes === 'flowers' && /poppy|dandelion|tulip|orchid|allium|bluet|daisy|rose|lily|flower/.test(h.id)) || (a.p.likes === 'crystals' && /crystal|shard|amethyst|lantern|glow_berr/.test(h.id)) || (a.p.likes === 'books' && /book|paper/.test(h.id)) || (a.p.likes === 'stars' && /star|glow/.test(h.id));
       const food = def && def.food;
       st.rep = (st.rep || 0) + (loved ? 3 : food ? 2 : 1);
+      // v0.64 · a gift reaches the person's needs (drives.js): food fills a hungry one — and is remembered far more than
+      // a present they did not need; every gift lifts the mood and grows their liking for you
+      const d = a.dr, D = VR.Drives;
+      let fed = false;
+      if (d && D) {
+        if (food && d.f < 0.45) { d.f = Math.min(1, d.f + 0.55); fed = true; }
+        d.m = Math.min(1, d.m + (fed ? 0.15 : loved ? 0.1 : 0.05));
+        d.W.you = Math.min(1, (d.W.you || 0) + (fed ? 0.25 : loved ? 0.15 : 0.08));
+      }
+      if (fed) { const L = TL('g.dr.fed'); this.talkText(L.length ? L[H(a.p.seed, this.time | 0, 42) % L.length] : Folk.say('thanks', H(a.p.seed, this.time | 0, 41))); }
+      else
       this.talkText(loved ? T('g.gift.love', { item: name, likes: T('g.likes.' + a.p.likes, null, a.p.likes) }) : Folk.say('thanks', H(a.p.seed, this.time | 0, 41)));
       this.hearts(a); this.renderRep();
       g.audio.play('pop');
