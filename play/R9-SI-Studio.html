@@ -2152,7 +2152,7 @@ const EXACT=('nemo dory paul elsa anna olaf ariel simba nala moana maui merida b
 'aang katara sokka zuko toph korra naruto sasuke goku vegeta totoro kiki chihiro haku ponyo luna neville draco severus albus '+
 'sirius remus tonks pumba timon rafiki zazu scar kovu kiara sven kristoff hans tiana mowgli baloo bagheera kaa raya sisu '+
 'mirabel bruno lotte lotti fiete pelle thea bendix wolfram hedwig moritz till linus wilma smilla hanni nanni krümel puck '+
-'kalle pauli nuki kuddel wuschel knopf hummel pusteblume rosenheim rosenthal silbersee sternberg amarant amaranth glutani '+
+'dude bro kaka pipi kalle pauli nuki kuddel wuschel knopf hummel pusteblume rosenheim rosenthal silbersee sternberg amarant amaranth glutani '+
 'zippel purzel fussel wispel hörbe hoerbe nivari nivarian sylvari ussr seven eleven sesy kira light ryuk dune mars luna terra gaia sol eden zeus hera odin').split(' ');
 
 const SUB=['nazi','hitler','sex','fuck','shit','fick','hure','nutte','kack','scheis','piss','penis','porn','mord',
@@ -2246,6 +2246,48 @@ A:['I','Is','Ve','Vi','Sel','Sil','Ly','Yl','Fe','Ni','Ki','Se','Ys','El','Sy','
 B:['vi','ka','sen','lin','ris','vel','ya','fen','kis','vie','ra','sil'],
 K:['li','fi','pi','ni','ki','sy'],E:['velvar','syren','sande','korvel','skil','vane','lisvin','frida'],
 F:['vik','fjel','sen','dal','skar','kel','lind','vist'],L:['frost','krist','ven','lys','mir','skel'],
+},
+
+
+
+sonne:{
+de:'Ashani',en:'Ashani',sound:'warm and bright: k t m n s y and open a o e — sun on red earth',
+A:['A','Asha','Ko','Ze','Na','Sa','Ta','Ke','Mo','Ifa','Oba','Ama','Du','Ye','Lo','Ra'],
+B:['ri','ma','ni','sa','ko','de','le','yo','ba','tu','re','wa'],
+K:['bi','tu','ya','ni','po','ka'],E:['adeo','makar','sefane','obaru','tanike','kamaro','yeleni','dumasi'],
+F:['kabeyo','olume','sanaro','temba','ayodi','mukari','zenabe','raboti'],L:['kari','mesa','dombe','sahu','yeni','tobo'],
+},
+
+regen:{
+de:'Lumea',en:'Lumea',sound:'melodic and soft: l m n w k and many vowels — rain on wide leaves',
+A:['I','Lu','Mae','Tui','Ewa','Kai','Ani','Iru','Ola','Ume','Ria','Toa','Nai','Esi','Wai','Oli'],
+B:['lani','mea','ru','kio','nai','wena','lia','oko','mau','ri','ta','ne'],
+K:['lu','mi','po','nui','wi','ki'],E:['manoa','kealu','ilemai','tuanu','oriwa','malelu','anuhe','wairo'],
+F:['lowai','mahenu','keolani','nawema','ulaki','temaro','ilowa','raunui'],L:['mau','lani','wai','tumu','rowa','kea'],
+},
+
+frost:{
+de:'Hjeldar',en:'Hjeldar',sound:'crisp and clear: s v k t d and bright e i y — wind over snow',
+A:['Sva','Ha','Ine','Kje','Bjo','Si','Are','Thy','Ula','Eyo','Ra','Fro','Li','Asta','To','Ve'],
+B:['rid','mar','vin','dis','ulf','run','ny','ka','ste','hild','gun','va'],
+K:['li','ka','sy','ni','ve','to'],E:['valdor','eskil','torvin','halvar','solvei','runhild','aslev','sigvor'],
+F:['dal','vik','sen','lund','heim','by','vold','nes'],L:['vik','dal','heim','nes','by','fjel'],
+},
+
+hoch:{
+de:'Kirapa',en:'Kirapa',sound:'high and clear: p k t ch w y and short a i u — wind on the high plateau',
+A:['Pa','Ki','Ta','Ka','Wa','Ya','Chu','Ri','Ma','Su','Ho','Ti','Pu','Ane','Ulu','Ne'],
+B:['kan','wa','ri','ma','yu','ta','sun','pa','ku','li','chi','ra'],
+K:['chi','pi','ku','ti','wa','yu'],E:['kusiro','pachen','yupari','tamaku','sanqui','urpai','titaku','wankar'],
+F:['wasi','pachu','rumi','tanka','yupay','kalla','churo','mayu'],L:['marka','pampa','wasi','raqa','kuchu','tambo'],
+},
+
+kuste:{
+de:'Ondari',en:'Ondari',sound:'flowing and bright: l r v s and open a o e — waves against the harbour wall',
+A:['Ma','Le','Ro','Ve','Ca','Si','Lo','Mar','Del','Ri','Pe','Na','Sol','Ti','Al','Ga'],
+B:['rina','lo','sa','ven','tes','mar','ia','no','ra','lia','do','ce'],
+K:['lu','to','pi','mi','ne','co'],E:['aurelo','severa','martino','lucento','dorella','ambrogi','celesta','vittore'],
+F:['marsi','delvan','rovelle','santaro','calvero','pescari','molari','vescado'],L:['porto','mare','riva','sole','cala','vela'],
 },
 
 
@@ -14829,6 +14871,7 @@ GEN.TREES3_VGEN=20;
 GEN.AQUA_VGEN=23;
 GEN.TOWN23_VGEN=23;
 GEN.RIVER_VGEN=24;
+GEN.LANDS_VGEN=25;
 GEN.trees3=(g)=> !!g&&(g.vgen|0)>=GEN.TREES3_VGEN;
 GEN.trees2=(g)=> !!g&&(g.vgen|0)>=GEN.TREE2_VGEN;
 const plant2=(w,name,x,y,z,rng)=>{
@@ -19941,7 +19984,7 @@ if(style==='modern')site.rad=g.vgen>=5?230:120;
 
 if(!home&&(style==='meadow'||style==='cherry')&&VG.hallOn&&VG.hallOn(g)&&VG.hallFits(g,x,z,site.seed)){site.style='hall';site.from=style;site.rad=VG.HALL.RAD;}
 else if(!home&&g.vgen>=9&&style!=='modern'&&style!=='tech')site.rad=100;
-site.name=VG.name(site.seed);
+site.name=VR.Lands&&VR.Lands.on(g)?VR.Lands.siteName(g,x,z,site.seed,VG.name):VG.name(site.seed);
 if(home)g._homeFound=true;
 }
 }
@@ -50030,10 +50073,28 @@ if(L.length&&r<0.6)return r<0.4||L.length===1?L[0]:L[1];
 return P.KINDS[Math.floor(hs(seed+103)*P.KINDS.length)%P.KINDS.length];
 };
 
-P.init=function(d,role,seed,kid){
-if(P.KINDS.indexOf(d.p)<0)d.p=P.ofRole(kid?'child':role,seed|0);
+
+
+P.TRAIT={
+shy:{ext:[0.6,0.85]},energetic:{ext:[1.3,1.6],temp:1.3},curious:{open:[1.3,1.6],p:'explore'},
+dreamy:{open:[1.1,1.4],ext:[0.7,1.0]},jokester:{ext:[1.2,1.6],p:'joy'},wise:{temp:0.6,p:'teach'},
+kind:{emp:0.2,p:'care'},cheerful:{ext:[1.1,1.4],p:'joy'},
+};
+P.character=function(d,trait,seed){
+const T=P.TRAIT[trait];if(!T)return d;
+const at=(lo,hi,k)=>lo+(hi-lo)*hs(seed+k);
+if(T.ext)d.ext=at(T.ext[0],T.ext[1],211);
+if(T.open)d.open=at(T.open[0],T.open[1],213);
+if(T.temp&&d.temp)d.temp=Math.max(0.03,Math.min(0.4,d.temp*T.temp));
+return d;
+};
+
+P.init=function(d,role,seed,kid,trait){
+if(trait)P.character(d,trait,seed|0);
+const Tt=trait?P.TRAIT[trait]:null;
+if(P.KINDS.indexOf(d.p)<0)d.p=Tt&&Tt.p&&hs(seed+109)<0.65?Tt.p:P.ofRole(kid?'child':role,seed|0);
 if(!(d.u>=0))d.u=0.5;
-if(!(d.emp>=0))d.emp=0.3+0.35*hs(seed+107)+(d.p==='care'?0.15:0);
+if(!(d.emp>=0))d.emp=Math.min(0.9,0.3+0.35*hs(seed+107)+(d.p==='care'?0.15:0)+(Tt&&Tt.emp?Tt.emp:0));
 if(!(d.intent>=0))d.intent=0;
 if(!d.lean||typeof d.lean!=='object')d.lean={};
 return d;
@@ -50099,6 +50160,86 @@ let b=null,bv=0.05;
 for(const k in kid.lean||{})if(kid.lean[k]>bv){bv=kid.lean[k];b=k;}
 return b||kid.p;
 };
+})(typeof VR!=='undefined'?VR:(self.VR=self.VR||{}));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function(VR){
+'use strict';
+const L=VR.Lands={};
+L.CELL=3000;
+L.HEART=2400;
+L.KINDS=['herz','sonne','regen','frost','hoch','kuste'];
+L.TRAVEL=0.125;
+const h01=(a,b,c)=>{let h=Math.imul((a|0)^0x5bd1e995,0x27d4eb2d)^Math.imul((b|0)+0x165667b1,0x9e3779b1)^Math.imul((c|0)+0x7feb352d,0x846ca68b);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return(h>>>0)/4294967296;};
+const cl=(x)=>(x<0?0:x>1?1:x);
+L.on=(g)=> !!(g&&VR.GEN&&g.vgen>=(VR.GEN.LANDS_VGEN||1e9)&&g.singleBiome<0&& !g.flat&&g.computeClimate);
+
+const climate=(g,x,z)=>(VR.Rivers&&VR.Rivers.raw?VR.Rivers.raw(g,x,z):g.computeClimate(x,z));
+
+L.cell=function(g,I,J){
+const C=g._lands||(g._lands=new Map()),key=I+','+J;
+let o=C.get(key);if(o)return o;
+const S=L.CELL,s=g.seed|0;
+const x=(I+0.5+(h01(I,J,s^0x11)-0.5)*0.8)*S,z=(J+0.5+(h01(I,J,s^0x22)-0.5)*0.8)*S;
+let t=0,hu=0,mt=0,co=0,n=0;
+for(const[dx,dz]of[[0,0],[700,0],[-700,0],[0,700],[0,-700]]){const c=climate(g,x+dx,z+dz);t+=c.t;hu+=c.h;mt+=c.mountain||0;co+=c.c;n++;}
+t/=n;hu/=n;mt/=n;co/=n;
+const heart=Math.hypot(x,z)<L.HEART;
+const kind=heart?'herz':t< -0.3?'frost':mt>0.45?'hoch':t>0.3&&hu<0.05?'sonne':t>0.2?'regen':co<0.02?'kuste':'herz';
+const sun=cl(0.45+0.42*t-0.18*hu+0.1*mt+(h01(I,J,s^0x33)-0.5)*0.08);
+o={I,J,x,z,kind,sun,seed:Math.floor(h01(I,J,s^0x44)*2147483647),id:I+'_'+J};
+if(C.size>400)C.clear();
+C.set(key,o);
+return o;
+};
+
+L.at=function(g,x,z){
+const S=L.CELL,I0=Math.floor(x/S),J0=Math.floor(z/S);
+let best=null,bd=Infinity;
+for(let J=J0-1;J<=J0+1;J++)for(let I=I0-1;I<=I0+1;I++){
+const o=L.cell(g,I,J),d=(o.x-x)**2+(o.z-z)**2;
+if(d<bd){bd=d;best=o;}
+}
+return best;
+};
+
+L.info=function(g,x,z){const o=L.at(g,x,z);return{k:o.kind,sun: +o.sun.toFixed(3),id:o.id,name:L.name(o)};};
+L.name=(o)=>{
+if(o.kind==='herz'|| !VR.Names)return'';
+
+for(let k=0;k<8;k++){const w=VR.Names.place(o.kind,o.seed+k*7919,3);if(!/(.{2,4})\1/i.test(w))return w;}
+return VR.Names.place(o.kind,o.seed,3);
+};
+
+L.siteName=function(g,x,z,seed,fallback){
+const o=L.at(g,x,z);
+return o.kind==='herz'|| !VR.Names?fallback(seed):VR.Names.place(o.kind,seed);
+};
+
+
+L.skin=function(sun,seed,n){
+n=n||7;
+if(h01(seed,1,0x51)<L.TRAVEL)return Math.floor(h01(seed,2,0x52)*n)%n;
+const mu=0.4+5.4*cl(sun),u1=Math.max(1e-6,h01(seed,3,0x53)),u2=h01(seed,4,0x54);
+const z=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
+return Math.max(0,Math.min(n-1,Math.round(mu+z*0.9)));
+};
+
+
+L.fairHair=(sun)=>0.08+0.45*(1-cl(sun))*(1-cl(sun));
+L.lightEyes=(sun)=>0.1+0.55*(1-cl(sun))*(1-cl(sun));
 })(typeof VR!=='undefined'?VR:(self.VR=self.VR||{}));
 
 
@@ -53746,7 +53887,7 @@ post({type:'surface',id:m.id,res});
 const g=getGen(m.dim),VG=VR.VillageGen;
 let plan=null;
 if(VR.WorldEco&&g.bgen>=VR.WorldEco.BGEN&& /^eco:/.test(String(m.vid)))plan=VR.WorldEco.planFor(g,m.vid);
-else if(VG&&g.climateAt&&g.singleBiome<0){const ij=String(m.vid).split('_').map(Number);const site=VG.site(g,ij[0],ij[1]);if(site&&site.id===m.vid)plan=VG.summary(VG.plan(g,site));}
+else if(VG&&g.climateAt&&g.singleBiome<0){const ij=String(m.vid).split('_').map(Number);const site=VG.site(g,ij[0],ij[1]);if(site&&site.id===m.vid){plan=VG.summary(VG.plan(g,site));if(VR.Lands&&VR.Lands.on(g))plan.land=VR.Lands.info(g,site.x,site.z);}}
 post({type:'villageplan',id:m.id,vid:m.vid,plan});
 }else if(m.type==='villages'){
 const g=getGen(m.dim),VG=VR.VillageGen,list=[];
@@ -54680,7 +54821,7 @@ const EXACT=('nemo dory paul elsa anna olaf ariel simba nala moana maui merida b
 'aang katara sokka zuko toph korra naruto sasuke goku vegeta totoro kiki chihiro haku ponyo luna neville draco severus albus '+
 'sirius remus tonks pumba timon rafiki zazu scar kovu kiara sven kristoff hans tiana mowgli baloo bagheera kaa raya sisu '+
 'mirabel bruno lotte lotti fiete pelle thea bendix wolfram hedwig moritz till linus wilma smilla hanni nanni krümel puck '+
-'kalle pauli nuki kuddel wuschel knopf hummel pusteblume rosenheim rosenthal silbersee sternberg amarant amaranth glutani '+
+'dude bro kaka pipi kalle pauli nuki kuddel wuschel knopf hummel pusteblume rosenheim rosenthal silbersee sternberg amarant amaranth glutani '+
 'zippel purzel fussel wispel hörbe hoerbe nivari nivarian sylvari ussr seven eleven sesy kira light ryuk dune mars luna terra gaia sol eden zeus hera odin').split(' ');
 
 const SUB=['nazi','hitler','sex','fuck','shit','fick','hure','nutte','kack','scheis','piss','penis','porn','mord',
@@ -54774,6 +54915,48 @@ A:['I','Is','Ve','Vi','Sel','Sil','Ly','Yl','Fe','Ni','Ki','Se','Ys','El','Sy','
 B:['vi','ka','sen','lin','ris','vel','ya','fen','kis','vie','ra','sil'],
 K:['li','fi','pi','ni','ki','sy'],E:['velvar','syren','sande','korvel','skil','vane','lisvin','frida'],
 F:['vik','fjel','sen','dal','skar','kel','lind','vist'],L:['frost','krist','ven','lys','mir','skel'],
+},
+
+
+
+sonne:{
+de:'Ashani',en:'Ashani',sound:'warm and bright: k t m n s y and open a o e — sun on red earth',
+A:['A','Asha','Ko','Ze','Na','Sa','Ta','Ke','Mo','Ifa','Oba','Ama','Du','Ye','Lo','Ra'],
+B:['ri','ma','ni','sa','ko','de','le','yo','ba','tu','re','wa'],
+K:['bi','tu','ya','ni','po','ka'],E:['adeo','makar','sefane','obaru','tanike','kamaro','yeleni','dumasi'],
+F:['kabeyo','olume','sanaro','temba','ayodi','mukari','zenabe','raboti'],L:['kari','mesa','dombe','sahu','yeni','tobo'],
+},
+
+regen:{
+de:'Lumea',en:'Lumea',sound:'melodic and soft: l m n w k and many vowels — rain on wide leaves',
+A:['I','Lu','Mae','Tui','Ewa','Kai','Ani','Iru','Ola','Ume','Ria','Toa','Nai','Esi','Wai','Oli'],
+B:['lani','mea','ru','kio','nai','wena','lia','oko','mau','ri','ta','ne'],
+K:['lu','mi','po','nui','wi','ki'],E:['manoa','kealu','ilemai','tuanu','oriwa','malelu','anuhe','wairo'],
+F:['lowai','mahenu','keolani','nawema','ulaki','temaro','ilowa','raunui'],L:['mau','lani','wai','tumu','rowa','kea'],
+},
+
+frost:{
+de:'Hjeldar',en:'Hjeldar',sound:'crisp and clear: s v k t d and bright e i y — wind over snow',
+A:['Sva','Ha','Ine','Kje','Bjo','Si','Are','Thy','Ula','Eyo','Ra','Fro','Li','Asta','To','Ve'],
+B:['rid','mar','vin','dis','ulf','run','ny','ka','ste','hild','gun','va'],
+K:['li','ka','sy','ni','ve','to'],E:['valdor','eskil','torvin','halvar','solvei','runhild','aslev','sigvor'],
+F:['dal','vik','sen','lund','heim','by','vold','nes'],L:['vik','dal','heim','nes','by','fjel'],
+},
+
+hoch:{
+de:'Kirapa',en:'Kirapa',sound:'high and clear: p k t ch w y and short a i u — wind on the high plateau',
+A:['Pa','Ki','Ta','Ka','Wa','Ya','Chu','Ri','Ma','Su','Ho','Ti','Pu','Ane','Ulu','Ne'],
+B:['kan','wa','ri','ma','yu','ta','sun','pa','ku','li','chi','ra'],
+K:['chi','pi','ku','ti','wa','yu'],E:['kusiro','pachen','yupari','tamaku','sanqui','urpai','titaku','wankar'],
+F:['wasi','pachu','rumi','tanka','yupay','kalla','churo','mayu'],L:['marka','pampa','wasi','raqa','kuchu','tambo'],
+},
+
+kuste:{
+de:'Ondari',en:'Ondari',sound:'flowing and bright: l r v s and open a o e — waves against the harbour wall',
+A:['Ma','Le','Ro','Ve','Ca','Si','Lo','Mar','Del','Ri','Pe','Na','Sol','Ti','Al','Ga'],
+B:['rina','lo','sa','ven','tes','mar','ia','no','ra','lia','do','ce'],
+K:['lu','to','pi','mi','ne','co'],E:['aurelo','severa','martino','lucento','dorella','ambrogi','celesta','vittore'],
+F:['marsi','delvan','rovelle','santaro','calvero','pescari','molari','vescado'],L:['porto','mare','riva','sole','cala','vela'],
 },
 
 
@@ -77557,6 +77740,8 @@ VR.I18N.add('en',{
 "g.dl.pp.keep":["I looked in on the animals by the wood today. They're all well."],
 "g.dl.ppSame":["I know that! I feel the same.","Yes! That's what I live for too."],
 "g.dl.ppOther":["How lovely that you've found what fills you.","It shows, you're glowing."],
+"g.land.from":"People: {p}",
+"g.land.fromIn":"People: {p} · Land: {l}",
 "g.dr.you":["Good to see you again!","There you are again!","I was just thinking of you.","Hello, friend! How are you?"],
 "g.dr.fav":["There's {n}! I'll go over.","{n}! Wait for me!","I'm looking for {n}, we wanted to go together."],
 "g.se.when.now":"earlier",
@@ -82818,6 +83003,8 @@ VR.I18N.add('de',{
 "g.dl.pp.keep":["Ich hab heute nach den Tieren am Wald geschaut. Allen geht es gut."],
 "g.dl.ppSame":["Das kenne ich! Mir geht es genauso.","Ja! Dafür lebe ich auch."],
 "g.dl.ppOther":["Schön, dass du gefunden hast, was dich erfüllt.","Das sieht man dir an, du strahlst."],
+"g.land.from":"Volk: {p}",
+"g.land.fromIn":"Volk: {p} · Land: {l}",
 "g.dr.you":["Schön, dich wiederzusehen!","Da bist du ja wieder!","Ich hab schon an dich gedacht.","Hallo, Freund! Wie geht's dir?"],
 "g.dr.fav":["Da ist ja {n}! Ich geh mal rüber.","{n}! Warte auf mich!","Ich such {n}, wir wollten zusammen los."],
 "g.se.when.now":"vorhin",
