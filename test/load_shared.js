@@ -24,7 +24,8 @@ files.push('attention');
 files.push('drives');
 files.push('dialog');
 files.push('brain');
-files.push('purpose');   // v0.70: VR.Purpose (what each person lives for, meaning, helping, kindness; pure)   // v0.68: VR.Brain (a person's little learning network, pure)   // v0.63: VR.Dialog (the people's talks, pure)   // v0.61: VR.Drives (the people's needs, pure)   // v0.60: VR.Attention (the people's eyes, pure)   // r-seelen: VR.Seelen (the villagers' souls, pure)
+files.push('purpose');
+files.push('lands');   // v0.71: VR.Lands (the overworld's lands and peoples, pure)   // v0.70: VR.Purpose (what each person lives for, meaning, helping, kindness; pure)   // v0.68: VR.Brain (a person's little learning network, pure)   // v0.63: VR.Dialog (the people's talks, pure)   // v0.61: VR.Drives (the people's needs, pure)   // v0.60: VR.Attention (the people's eyes, pure)   // r-seelen: VR.Seelen (the villagers' souls, pure)
 const skip = (process.env.R9_SKIP || '').split(',');   // (test/land_v9_same.js: the shared code without some files)
 for (const f of files) { if (skip.includes(f)) continue; const p = __dirname + '/../src/shared/' + f + '.js'; if (require('fs').existsSync(p)) require(p); }
 module.exports=globalThis.VR;

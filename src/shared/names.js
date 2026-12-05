@@ -64,7 +64,7 @@
     'aang katara sokka zuko toph korra naruto sasuke goku vegeta totoro kiki chihiro haku ponyo luna neville draco severus albus ' +
     'sirius remus tonks pumba timon rafiki zazu scar kovu kiara sven kristoff hans tiana mowgli baloo bagheera kaa raya sisu ' +
     'mirabel bruno lotte lotti fiete pelle thea bendix wolfram hedwig moritz till linus wilma smilla hanni nanni krümel puck ' +
-    'kalle pauli nuki kuddel wuschel knopf hummel pusteblume rosenheim rosenthal silbersee sternberg amarant amaranth glutani ' +
+    'dude bro kaka pipi kalle pauli nuki kuddel wuschel knopf hummel pusteblume rosenheim rosenthal silbersee sternberg amarant amaranth glutani ' +
     'zippel purzel fussel wispel hörbe hoerbe nivari nivarian sylvari ussr seven eleven sesy kira light ryuk dune mars luna terra gaia sol eden zeus hera odin').split(' ');
   // inside any longer word: rude or cruel words in German and English, and a few names that must never show through
   const SUB = ['nazi', 'hitler', 'sex', 'fuck', 'shit', 'fick', 'hure', 'nutte', 'kack', 'scheis', 'piss', 'penis', 'porn', 'mord',
@@ -158,6 +158,48 @@
       B: ['vi', 'ka', 'sen', 'lin', 'ris', 'vel', 'ya', 'fen', 'kis', 'vie', 'ra', 'sil'],
       K: ['li', 'fi', 'pi', 'ni', 'ki', 'sy'], E: ['velvar', 'syren', 'sande', 'korvel', 'skil', 'vane', 'lisvin', 'frida'],
       F: ['vik', 'fjel', 'sen', 'dal', 'skar', 'kel', 'lind', 'vist'], L: ['frost', 'krist', 'ven', 'lys', 'mir', 'skel'],
+    },
+    // ---- v0.71 · the peoples of the overworld's lands (src/shared/lands.js): each land's folk named in their own sound;
+    // where the land lies decides who lives there (the climate of its middle), not what they are like
+    // the Ashani of the sun lands (hot and dry): warm and bright, open a and long vowels — sun on red earth
+    sonne: {
+      de: 'Ashani', en: 'Ashani', sound: 'warm and bright: k t m n s y and open a o e — sun on red earth',
+      A: ['A', 'Asha', 'Ko', 'Ze', 'Na', 'Sa', 'Ta', 'Ke', 'Mo', 'Ifa', 'Oba', 'Ama', 'Du', 'Ye', 'Lo', 'Ra'],
+      B: ['ri', 'ma', 'ni', 'sa', 'ko', 'de', 'le', 'yo', 'ba', 'tu', 're', 'wa'],
+      K: ['bi', 'tu', 'ya', 'ni', 'po', 'ka'], E: ['adeo', 'makar', 'sefane', 'obaru', 'tanike', 'kamaro', 'yeleni', 'dumasi'],
+      F: ['kabeyo', 'olume', 'sanaro', 'temba', 'ayodi', 'mukari', 'zenabe', 'raboti'], L: ['kari', 'mesa', 'dombe', 'sahu', 'yeni', 'tobo'],
+    },
+    // the Lumea of the rain lands (hot and wet): melodic, many vowels, soft l m n w — rain on wide leaves
+    regen: {
+      de: 'Lumea', en: 'Lumea', sound: 'melodic and soft: l m n w k and many vowels — rain on wide leaves',
+      A: ['I', 'Lu', 'Mae', 'Tui', 'Ewa', 'Kai', 'Ani', 'Iru', 'Ola', 'Ume', 'Ria', 'Toa', 'Nai', 'Esi', 'Wai', 'Oli'],
+      B: ['lani', 'mea', 'ru', 'kio', 'nai', 'wena', 'lia', 'oko', 'mau', 'ri', 'ta', 'ne'],
+      K: ['lu', 'mi', 'po', 'nui', 'wi', 'ki'], E: ['manoa', 'kealu', 'ilemai', 'tuanu', 'oriwa', 'malelu', 'anuhe', 'wairo'],
+      F: ['lowai', 'mahenu', 'keolani', 'nawema', 'ulaki', 'temaro', 'ilowa', 'raunui'], L: ['mau', 'lani', 'wai', 'tumu', 'rowa', 'kea'],
+    },
+    // the Hjeldar of the frost lands (cold): crisp and clear, s v k t d and bright e i y — wind over snow
+    frost: {
+      de: 'Hjeldar', en: 'Hjeldar', sound: 'crisp and clear: s v k t d and bright e i y — wind over snow',
+      A: ['Sva', 'Ha', 'Ine', 'Kje', 'Bjo', 'Si', 'Are', 'Thy', 'Ula', 'Eyo', 'Ra', 'Fro', 'Li', 'Asta', 'To', 'Ve'],
+      B: ['rid', 'mar', 'vin', 'dis', 'ulf', 'run', 'ny', 'ka', 'ste', 'hild', 'gun', 'va'],
+      K: ['li', 'ka', 'sy', 'ni', 've', 'to'], E: ['valdor', 'eskil', 'torvin', 'halvar', 'solvei', 'runhild', 'aslev', 'sigvor'],
+      F: ['dal', 'vik', 'sen', 'lund', 'heim', 'by', 'vold', 'nes'], L: ['vik', 'dal', 'heim', 'nes', 'by', 'fjel'],
+    },
+    // the Kirapa of the high lands (the mountains): high and clear, p k t ch w y and short a i u — wind on the plateau
+    hoch: {
+      de: 'Kirapa', en: 'Kirapa', sound: 'high and clear: p k t ch w y and short a i u — wind on the high plateau',
+      A: ['Pa', 'Ki', 'Ta', 'Ka', 'Wa', 'Ya', 'Chu', 'Ri', 'Ma', 'Su', 'Ho', 'Ti', 'Pu', 'Ane', 'Ulu', 'Ne'],
+      B: ['kan', 'wa', 'ri', 'ma', 'yu', 'ta', 'sun', 'pa', 'ku', 'li', 'chi', 'ra'],
+      K: ['chi', 'pi', 'ku', 'ti', 'wa', 'yu'], E: ['kusiro', 'pachen', 'yupari', 'tamaku', 'sanqui', 'urpai', 'titaku', 'wankar'],
+      F: ['wasi', 'pachu', 'rumi', 'tanka', 'yupay', 'kalla', 'churo', 'mayu'], L: ['marka', 'pampa', 'wasi', 'raqa', 'kuchu', 'tambo'],
+    },
+    // the Ondari of the coasts: flowing and bright, l r v s and open a o e — waves against the harbour wall
+    kuste: {
+      de: 'Ondari', en: 'Ondari', sound: 'flowing and bright: l r v s and open a o e — waves against the harbour wall',
+      A: ['Ma', 'Le', 'Ro', 'Ve', 'Ca', 'Si', 'Lo', 'Mar', 'Del', 'Ri', 'Pe', 'Na', 'Sol', 'Ti', 'Al', 'Ga'],
+      B: ['rina', 'lo', 'sa', 'ven', 'tes', 'mar', 'ia', 'no', 'ra', 'lia', 'do', 'ce'],
+      K: ['lu', 'to', 'pi', 'mi', 'ne', 'co'], E: ['aurelo', 'severa', 'martino', 'lucento', 'dorella', 'ambrogi', 'celesta', 'vittore'],
+      F: ['marsi', 'delvan', 'rovelle', 'santaro', 'calvero', 'pescari', 'molari', 'vescado'], L: ['porto', 'mare', 'riva', 'sole', 'cala', 'vela'],
     },
     // the Flausel of the enchanted places (a-fairy): the small forest folk under the Slumber Tree. German first,
     // tiny and whispery: given names are little sounds of the wood ending in -el (Huschel, Tröpfel, Summsel), children
