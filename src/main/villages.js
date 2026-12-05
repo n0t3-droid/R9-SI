@@ -491,7 +491,7 @@
       const cx = Math.floor(a.pos[0]), cz = Math.floor(a.pos[2]);
       if (!w.isLoaded(cx, cz)) return;
       a.thinkT -= dt;
-      if (a.thinkT <= 0 || !a.act) { a.thinkT = 1.2 + Math.random() * 0.8; this.think(a, tod); }
+      if (a.thinkT <= 0 || !a.act) { a.thinkT = 1.2 + Math.random() * 0.8; if (VR.Drives) this.drives(a, tod); this.think(a, tod); }   // (v0.63: everyone's needs tick, also those whose day other modules run — the crafters, the traders)
       a.eyesClosed = false; a.steer = null;
       this.runAct(a, dt, tod);
       if (!a.inBoat) this.move(a, dt);
@@ -576,6 +576,9 @@
       const c = a.drCh;
       if (c && c.win === win && opts.indexOf(c.ch) >= 0) { let el = tod - c.at; if (el < 0) el += 24000; if (el < 1000) return c.ch; }
       if (c) D.learn(d, c.ch, c.m0);
+      // (a plan made in a talk — dialog.js: "Komm, wir gehen zusammen essen" — is kept when its hour comes)
+      const pl = a.drPlan;
+      if (pl) { a.drPlan = null; if (tod <= pl.until && opts.indexOf(pl.ch) >= 0) { a.drCh = { win, ch: pl.ch, at: tod, m0: d.m }; return pl.ch; } }
       const r = ((Math.imul((a.p.seed | 0) ^ (tod | 0), 2654435761) >>> 0) % 10007) / 10007;
       let ch = D.choose(d, opts, r);
       // (friends go together: if the one this person likes most has chosen this hour already, they join them as often as
@@ -1196,9 +1199,11 @@
       const t = a.act.type;
       if (t === 'fight' || t === 'hide' || t === 'talk' || t === 'sleep' || t === 'outing' || a.inBoat || (t === 'play' && Math.random() < 0.9) || (t === 'work' && a.role !== 'farmer' && Math.random() < 0.7)) { a.talkCool = 3; return; }
       a.talkCool = 2 + Math.random() * 3;
+      // (v0.63: a partner is anyone not in a talk lately — over 5 s of cool-down left. Every try sets 2–5 s, so the old rule
+      // "no cool-down at all" found nobody: two people's tries almost never fell on the same frame, and no one ever talked)
       let best = null, bd = 3.2 * 3.2;
       for (const o of a.vil.agents) {
-        if (o === a || o.talkCool > 0 || !o.act || o.pose === 'sleep' || o.act.type === 'talk' || o.act.type === 'outing' || o.inBoat) continue;
+        if (o === a || o.talkCool > 5 || !o.act || o.pose === 'sleep' || o.act.type === 'talk' || o.act.type === 'outing' || o.inBoat) continue;
         const d = (o.pos[0] - a.pos[0]) ** 2 + (o.pos[2] - a.pos[2]) ** 2;
         if (d < bd && Math.abs(o.pos[1] - a.pos[1]) < 1.5) { bd = d; best = o; }
       }
@@ -1215,6 +1220,25 @@
       let l1, l2;
       if (fam && a.kid && !best.kid) { l1 = Folk.say('kidParent', H(a.p.seed, this.time | 0, 1)); l2 = Folk.say('parentKid', H(best.p.seed, this.time | 0, 2), { n: a.p.name }); }
       else if (fam && !a.kid && best.kid) { l1 = Folk.say('parentKid', H(a.p.seed, this.time | 0, 3), { n: best.p.name }); l2 = Folk.say('kidParent', H(best.p.seed, this.time | 0, 4)); }
+      else if (a.dr && best.dr && VR.Dialog && !a.kid && !best.kid && Math.random() < 0.7) {
+        // v0.63 · a talk from how they are (dialog.js): turn by turn, and a plan they both keep
+        const id = (o) => o.p.home + ':' + o.p.idx, D = VR.Drives;
+        const me = (o, other) => ({ name: o.p.name, lack: D.lack(o.dr), m: o.dr.m, last: o.drCh ? o.drCh.ch : o.dr.last, w: o.dr.W[id(other)] || 0 });
+        const tk = VR.Dialog.talk(me(a, best), me(best, a), Math.random);
+        const dur = 1.6 * tk.lines.length + 1;
+        a.act.len = best.act.len = dur;
+        D.near(a.dr, [id(best)], 10); D.near(best.dr, [id(a)], 10);   // (a good talk is time together)
+        if (tk.plan) { const ch = tk.plan === 'eat' ? ((a.vil.workOf.barista || [])[0] ? 'cafe' : 'lunch') : tk.plan === 'walk' ? 'stroll' : 'plaza'; const until = (this.g.env.timeOfDay % 24000) + 2500; a.drPlan = { ch, until }; best.drPlan = { ch, until }; }
+        if (this.near(a, 22)) {
+          tk.lines.forEach((ln, i) => {
+            const who = ln.who ? best : a, L = TL ? TL(ln.k) : [];
+            if (!L.length) return;
+            const text = L[Math.floor(Math.random() * L.length)].replace(/\{n\}/g, ln.v.n || '');
+            setTimeout(() => { if (who.act && who.act.type === 'talk') who.say(text, 1.9); }, i * 1600);
+          });
+        }
+        return;
+      }
       else if (fam) { l1 = Folk.say(tod < 2000 || tod > 23000 ? 'morning' : 'family', H(a.p.seed, this.time | 0, 5), vars); l2 = Folk.say('family', H(best.p.seed, this.time | 0, 6), { n: a.p.name }); }
       else if (this.g.env.rain > 0.3) { l1 = Folk.say('rain', H(a.p.seed, this.time | 0, 7)); l2 = Folk.say('friends', H(best.p.seed, this.time | 0, 8), { n: a.p.name, fact: vars.fact }); }
       else { l1 = Folk.say('friends', H(a.p.seed, this.time | 0, 9), vars); l2 = Folk.say('friends', H(best.p.seed, this.time | 0, 10), { n: a.p.name, fact: vars.fact }); }

@@ -726,6 +726,19 @@ ausgeruht und froh ist, bleibt abends länger. Die Pegel leben in der Seele der 
 simulierten Monat tut niemand eine Sache mehr als 60 % der Zeit, zwei Personen leben verschiedene Monate; eine Tätigkeit,
 die die Stimmung immer drückt, wird seltener gewählt; zwei, die ihre Abende teilen, mögen sich 60-mal mehr als einen Fremden.</p>
 
+<h3>16.13 Gespräche — aus dem, wie es einem geht</h3>
+<p class="src">src/shared/dialog.js · src/main/villages.js (social) · test/dialog.js</p>
+<p>Wenn sich zwei treffen, beginnt der eine mit dem, was ihn am meisten drückt: dem größten Mangel
+\(k^{\ast}=\arg\min_k x_k\) mit \(x_{k^{\ast}}<0{,}3\), sonst der Stimmung (\(m>0{,}72\): froh, \(m<0{,}38\): bedrückt) oder dem, was
+er zuletzt getan hat. Der andere antwortet aus seinem eigenen Zustand: derselbe Mangel wird geteilt, Zuneigung
+(\(W>0{,}4\)) macht Gruß, Trost und Abschied wärmer. Manche Gespräche enden in einem Plan, den beide halten, wenn ihre freie
+Stunde kommt (zwei Hungrige gehen zusammen essen, ein Einsamer und ein Freund zum Platz). Jedes gute Gespräch zählt als
+Zeit miteinander für die Hebb-Regel (16.12).</p>
+<p><b>Gefunden.</b> Bis v0.62 sprach im Dorf fast niemand miteinander: Jeder Versuch setzte die eigene Wartezeit auf 2–5 s,
+und ein Partner durfte gar keine Wartezeit haben. Zwei Versuche fielen fast nie auf dasselbe Bild. Gemessen am Mittagsplatz:
+29 475 Versuche, 0 Gespräche. Mit der Regel „kein Gespräch in den letzten Sekunden“ (Wartezeit \(\le 5\) s): 33 Gespräche in
+derselben Zeit, 17 davon aus den Bedürfnissen.</p>
+
 <h2 id="schluss">17 · Offen und frei</h2>
 <p>R9-SI ist ein unabhängiges, nicht-kommerzielles Hobbyprojekt. Der vollständige Quelltext liegt auf GitHub; das Spiel ist
 eine einzige HTML-Datei, die ohne Installation im Browser läuft. Jede Formel in diesem Heft lässt sich dort nachlesen und
