@@ -522,13 +522,16 @@
     }
     chat(text) {
       const t = String(text).slice(0, 200);
+      // (v0.72: here we are kind to each other — a hateful or insulting line is not sent; the player may say it otherwise)
+      if (VR.Sprache && VR.Sprache.rude && VR.Sprache.rude(t)) { this.g.ui.chatLine(T('g.mp.kind'), '#ffcf8a'); return; }
       this.g.ui.chatLine('<' + this.myName() + '> ' + t, '#e8f4ff');
       this.send('chat', { t });
     }
     onChat(m) {
       if (m.sameTab) return;
-      const t = String((m.data && m.data.t) || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, 200);
+      let t = String((m.data && m.data.t) || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, 200);
       if (!t) return;
+      if (VR.Sprache && VR.Sprache.rude && VR.Sprache.rude(t)) t = T('g.mp.hidden');   // (v0.72: one sent from an older game, hidden)
       const a = this.remote.get(m.peer);
       this.g.ui.chatLine('<' + (a ? a.name : T('g.talk.friend')) + '> ' + t, '#ffe9a8');
     }

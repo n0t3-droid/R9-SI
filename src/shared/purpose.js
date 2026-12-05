@@ -31,6 +31,7 @@
   };
   // the purposes a work leans to (the first twice as likely); the rest of the people take theirs from the seed
   const ROLE = { farmer: ['make', 'keep'], gardener: ['keep', 'make'], crafter: ['make'], trader: ['joy', 'explore'], teacher: ['teach', 'care'], ranger: ['keep', 'care'], barista: ['joy', 'care'], cashier: ['joy'], pilot: ['explore'], operator: ['make', 'explore'], child: [], elder: ['teach', 'care'] };
+  P.ROLE = ROLE;   // (v0.72: the language talks — sprache_game.js says whether one's work is what they live for)
   const hs = (x) => { let h = Math.imul((x | 0) ^ 0x7f4a7c15, 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
   const cl = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
   P.ofRole = function (role, seed) {

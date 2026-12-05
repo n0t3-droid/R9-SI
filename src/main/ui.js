@@ -99,7 +99,7 @@
         <canvas id="minimap" width="180" height="180"></canvas><div id="compass"></div>
         <div id="vehiclehud"></div>
       </div>
-      <input type="text" id="chatin" maxlength="200" autocomplete="off">
+      <input type="text" id="chatin" maxlength="200" autocomplete="off"><button id="chatmic" class="btn small" type="button" style="display:none">🎤</button>
       <div id="pause" class="screen"><div class="panel box col gap" style="align-items:stretch;min-width:340px">
         <h2 style="text-align:center" data-t="g.pause.title"></h2>
         <button class="btn primary" data-act="resume" data-t="g.pause.resume"></button>
@@ -156,10 +156,20 @@
       for (let i = 0; i < 9; i++) { const s = el('div', 'slot'); s.innerHTML = `<span class="num">${i + 1}</span><canvas width="48" height="48"></canvas><span class="cnt"></span><div class="dur" style="display:none"><i></i></div>`; hb.appendChild(s); this.hudSlots.push(s); }
       // chat input
       const ci = $('#chatin');
+      const mb = $('#chatmic');
       ci.addEventListener('keydown', (e) => {
         e.stopPropagation();
         if (e.key === 'Enter') { const v = ci.value.trim(); ci.value = ''; this.closeChat(); if (v) this.game.chat(v); }
         else if (e.key === 'Escape') this.closeChat();
+        else if (e.key === ' ' && e.ctrlKey && mb && mb.style.display !== 'none') { e.preventDefault(); mb.click(); }   // (v0.72: Ctrl+Space speaks)
+      });
+      // v0.72 · the microphone (⚙ Spiel, off by default): what you say is written and sent as a line (sprache_game.js)
+      if (mb) mb.addEventListener('click', () => {
+        const SG = VR.SpracheGame; if (!SG) return;
+        mb.classList.add('on');
+        const ok = SG.listen(this.game, (t) => { this.closeChat(); this.game.chat(t); }, () => mb.classList.remove('on'));
+        if (!ok) mb.classList.remove('on');
+        ci.focus();
       });
       window.addEventListener('mousemove', (e) => { this.mx = e.clientX; this.my = e.clientY; this.moveCursor(); });
       this.meterIcons();
@@ -372,10 +382,12 @@
     }
     openChat(prefix) {
       const ci = $('#chatin'); ci.style.display = 'block'; ci.value = prefix || ''; this.typing = true;
+      // (v0.72: the line names who will answer — the person you look at or stand by — and the microphone shows when it is on)
+      { const SG = VR.SpracheGame, g = this.game; let who = null; try { who = SG && g.villages && !(g.mp && g.mp.active && !g.villages.lookTarget) ? SG.target(g, '') : null; } catch (e) { who = null; } ci.placeholder = who && who.p ? T('g.sp.chatTo', { n: who.p.name }) : ''; const mb = $('#chatmic'); if (mb) mb.style.display = SG && SG.micOK(g) ? 'block' : 'none'; }
       this.game.input.releaseLock(); this.game.input.captured = false;
       setTimeout(() => ci.focus(), 0);
     }
-    closeChat() { const ci = $('#chatin'); ci.style.display = 'none'; ci.blur(); this.typing = false; if (!this.blocking) { this.game.input.captured = true; this.game.input.requestLock(); } }
+    closeChat() { const ci = $('#chatin'); ci.style.display = 'none'; ci.blur(); this.typing = false; { const mb = $('#chatmic'); if (mb) mb.style.display = 'none'; } if (!this.blocking) { this.game.input.captured = true; this.game.input.requestLock(); } }
     showDeath(cause) { const known = ['fall', 'lava', 'drown', 'void', 'starve', 'fire', 'mob', 'explosion', 'laser']; this.deathCause = cause; $('#deathmsg').textContent = T('g.death.msg', { how: T('g.death.' + (known.includes(cause) ? cause : 'died')) }); this.show('death'); }
     // ---------------------------------------------------------------- pause & zen
     pause() {

@@ -1814,7 +1814,8 @@
       if (shown !== kind) say(T('g.wx.limited', { w: VR.WX.label(shown), tab: T('g.set.audio') }), '#ffcf8a');
     }
     chat(text) {
-      if (!text.startsWith('/')) { if (this.mp && this.mp.active) this.mp.chat(text); else this.ui.chatLine('<' + T('g.chat.you') + '> ' + text); return; }
+      // (v0.72: a line to the person you look at, name or stand by is theirs to answer — sprache_game.js; else your friends')
+      if (!text.startsWith('/')) { if (VR.SpracheGame && VR.SpracheGame.hear(this, text, 'chat')) return; if (this.mp && this.mp.active) this.mp.chat(text); else this.ui.chatLine('<' + T('g.chat.you') + '> ' + text); return; }
       { // commands everyone may use, cheats or not
         const [c0, ...a0] = text.slice(1).split(/\s+/);
         const say0 = (m, c) => this.ui.chatLine(m, c || '#cfe6ff');

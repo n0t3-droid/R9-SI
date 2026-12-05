@@ -170,8 +170,15 @@
       if (!$('#talk')) {
         const s = document.createElement('div');
         s.id = 'talk'; s.className = 'screen';
-        s.innerHTML = `<div class="panel box talkbox"><div class="row gap" style="align-items:center"><canvas id="tk_face" width="96" height="96"></canvas><div class="col" style="gap:2px;flex:1"><div id="tk_name"></div><div id="tk_role" class="note"></div><div id="tk_rep"></div></div></div><div id="tk_text" class="tktext"></div><div id="tk_opts" class="tkopts"></div></div>`;
+        s.innerHTML = `<div class="panel box talkbox"><div class="row gap" style="align-items:center"><canvas id="tk_face" width="96" height="96"></canvas><div class="col" style="gap:2px;flex:1"><div id="tk_name"></div><div id="tk_role" class="note"></div><div id="tk_rep"></div></div></div><div id="tk_text" class="tktext"></div><div id="tk_opts" class="tkopts"></div><div id="tk_log" class="tklog" style="display:none"></div><div class="tkchat"><input type="text" id="tk_in" maxlength="200" autocomplete="off"><button id="tk_mic" class="btn small" type="button" style="display:none">🎤</button></div><div id="tk_warm" class="note tkwarm"></div></div>`;
         ui.appendChild(s);
+        // v0.72 · the long talk: a line to write (and the microphone, when switched on) under the person's words
+        const ti = s.querySelector('#tk_in'), tm = s.querySelector('#tk_mic');
+        if (ti) {
+          ti.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { const v = ti.value.trim(); ti.value = ''; if (v && this.talking && VR.SpracheGame) VR.SpracheGame.hear(this.g, v, 'panel'); } else if (e.key === 'Escape') { ti.blur(); this.closeTalk(); } });
+          ti.addEventListener('keyup', (e) => e.stopPropagation());
+        }
+        if (tm) tm.addEventListener('click', () => { const SG = VR.SpracheGame; if (!SG) return; tm.classList.add('on'); if (!SG.listen(this.g, (t) => { if (this.talking) SG.hear(this.g, t, 'panel'); }, () => tm.classList.remove('on'))) tm.classList.remove('on'); });
       }
     }
     destroy() { if (this.bubRoot) this.bubRoot.innerHTML = ''; this.agents.length = 0; this.known.clear(); }
@@ -260,6 +267,7 @@
       if (this.updateBoats) this.updateBoats(dt);
       if (this.separate) this.separate(dt);
       this.updateDoors(dt);
+      if (VR.SpracheGame && VR.SpracheGame.tick) VR.SpracheGame.tick(g, dt);   // (v0.72: the talks' questions, the lanterns — sprache_game.js, laternen.js)
       if (this.agents.length) { const e = p.eyePos(), d = p.lookDir(); const hit = this.ray(e, d, 10); this.lookTarget = hit ? hit.ent : null; } else this.lookTarget = null;
       this.updateBubbles();
     }
@@ -530,6 +538,12 @@
         if (!a.act || a.act.type !== 'hide') { this.setAct(a, { type: 'hide' }); if (Math.random() < 0.6) a.say(Folk.say('danger', H(a.p.seed, this.time | 0, 1)), 3); }
         return;
       }
+      // (v0.72: with you, or stepping back from you, they stay at it; showing you their work, they keep working —
+      // sprache_game.js; one who keeps away after rudeness steps back when you come within 4 blocks)
+      if (a.act && a.act.type === 'withYou' && want === 'sleep') this.endWith(a, true);   // (tired at night: home to bed)
+      if (a.act && (a.act.type === 'withYou' || a.act.type === 'away')) return;
+      if ((a.avoidT || 0) > this.time && this.near(a, 4)) { this.setAct(a, { type: 'away', len: 5 }); return; }
+      if (a.showing) { if (!a.act || a.act.type !== 'work') this.setAct(a, { type: 'work' }); return; }
       if (a.act && a.act.type === 'care' && !a.act.done) return;   // (v0.70: on the way to someone who needs them)
       if (a.act && a.act.type === 'outing' && vil.outing === a.act.o) return;
       if (a.act && a.act.type === 'hide') { a.act = null; }
@@ -699,9 +713,10 @@
       const d = a.dr; if (!d || a.bubble || a.pose === 'sleep') return;
       // (one who has grown fond of you greets you when you come back after a while: a wave and a warm word)
       const nearYou = this.near(a, 7);
-      if (nearYou && !a.youNear && (d.W.you || 0) > 0.35 && this.time - (a.youSeen || -1e9) > 240) {
-        const L = TL ? TL('g.dr.you') : [];
-        if (L.length) { a.say(L[Math.floor(Math.random() * L.length)], 3.5); a.waveT = Math.max(a.waveT || 0, 1.4); a.talkCool = Math.max(a.talkCool || 0, 15); }
+      if (nearYou && !a.youNear && (d.W.you || 0) > 0.35 && this.time - (a.youSeen || -1e9) > 240 && !((a.avoidT || 0) > this.time)) {
+        const L = TL ? TL('g.dr.you') : [], quiet = VR.SpracheGame && VR.SpracheGame.quiet(this.g);   // (v0.72: you asked for space — only the wave)
+        if (L.length && !quiet) a.say(L[Math.floor(Math.random() * L.length)], 3.5);
+        a.waveT = Math.max(a.waveT || 0, 1.4); a.talkCool = Math.max(a.talkCool || 0, 15);
       }
       if (nearYou) a.youSeen = this.time;
       a.youNear = nearYou;
@@ -1072,6 +1087,38 @@
           if (act.t - act.t0 > 5) { act.done = true; a.act = null; a.pose = 'stand'; a.lookAt = null; }
           return;
         }
+        case 'withYou': {
+          // v0.72 · with you (sprache_game.js startWith): to the place first (act.to) with you following — they wait and look
+          // back when you fall behind — and stay there a while; then near you wherever you go, till you part (40 blocks),
+          // say goodbye, or ten minutes have passed
+          const pl = g.player.pos, dd = Math.hypot(pl[0] - a.pos[0], pl[2] - a.pos[2]);
+          if (act.t > act.len || dd > 40) { this.endWith(a, dd <= 40); return; }
+          if (act.m0 === undefined && a.dr) { act.m0 = a.dr.m; act.s0 = a.dr.s; }
+          if (act.to) {
+            if (dd > 14) { a.path = null; a.pose = 'stand'; a.lookAt = [pl[0], pl[1] + 1.5, pl[2]]; if (!act.called && !a.bubble) { act.called = true; a.say(this.spLine('g.sp.comeOn'), 2.5); } return; }
+            act.called = false;
+            if (this.goTo(a, act.to[0], act.to[1], act.to[2], 2.2) || act.t > 150) {
+              act.wet = this.waterNear(act.to); act.to = null; act.atT = act.t;
+              a.say(this.spLine(act.wet ? 'g.sp.placeHereWater' : 'g.sp.placeHere'), 4.5);
+              if (a.dr) a.dr.m = Math.min(1, a.dr.m + 0.04);
+            }
+            return;
+          }
+          if (act.atT !== undefined && act.t - act.atT < 30 && dd < 10) { a.pose = 'stand'; a.path = null; a.lookAt = act.wet ? act.wet.slice() : [pl[0], pl[1] + 1.5, pl[2]]; return; }
+          if (dd > 3.2) {
+            if (!act.goal || Math.hypot(act.goal[0] - pl[0], act.goal[2] - pl[2]) > 2.5) act.goal = [Math.floor(pl[0]), Math.floor(pl[1]), Math.floor(pl[2])];
+            this.goTo(a, act.goal[0], act.goal[1], act.goal[2], 2.4);
+            act.run = dd > 9 ? true : dd < 5 ? false : act.run;
+          } else { a.path = null; a.pose = 'stand'; if (Math.random() < dt * 0.4) a.lookAt = [pl[0], pl[1] + 1.5, pl[2]]; }
+          return;
+        }
+        case 'away': {
+          // v0.72 · a step back from you (a calm boundary, a wish to be alone): 7 blocks off, then their day goes on
+          const pl = g.player.pos;
+          if (!act.spot) { const dx = a.pos[0] - pl[0], dz = a.pos[2] - pl[2], l = Math.hypot(dx, dz) || 1; act.spot = [Math.floor(a.pos[0] + dx / l * 7), Math.floor(a.pos[1]), Math.floor(a.pos[2] + dz / l * 7)]; }
+          if (this.goTo(a, act.spot[0], act.spot[1], act.spot[2], 1.6) || act.t > (act.len || 5) + 6) { a.act = null; a.pose = 'stand'; a.lookAt = null; }
+          return;
+        }
         case 'talk': {
           if (act.t > act.len) { a.act = null; a.lookAt = null; a.pose = 'stand'; return; }
           if (act.with) a.lookAt = act.with.pos;
@@ -1080,6 +1127,14 @@
         }
       }
     }
+    // v0.72 · the end of a walk with you: the warmth of the time together (mood and company it gave — waerme.js) and a word
+    endWith(a, near) {
+      const act = a.act, W = VR.Waerme;
+      if (W && a.dr && act && act.m0 !== undefined) { const dw = 0.6 * (a.dr.m - act.m0) + 0.1 * (a.dr.s - act.s0); if (dw > 0.004) W.award(this.g, Math.max(1, Math.round(dw * W.K)), 'walk', a); }
+      a.act = null; a.pose = 'stand'; a.lookAt = null;
+      if (near && !a.bubble) a.say(this.spLine('g.sp.walkEnd'), 3);
+    }
+    spLine(key) { const L = TL(key), pn = (this.g.settings && this.g.settings.playerName) || T('g.talk.traveler'); return L.length ? L[Math.floor(Math.random() * L.length)].replace(/\{p\}/g, pn) : ''; }
     // a route for a stroller: a point of a village road (the light-line paths) at least 12 blocks away (the first of six
     // tries that is that far); the children roam running, an adult now and then walks with a neighbour (a pair)
     pickRoute(a, act, H2) {
@@ -1415,10 +1470,13 @@
     }
     onHit(a, from) {
       const g = this.g;
-      a.hurt = 0.4;
-      if (from) { const dx = a.pos[0] - from[0], dz = a.pos[2] - from[2], l = Math.hypot(dx, dz) || 1; a.vel[0] += dx / l * 5; a.vel[2] += dz / l * 5; a.vel[1] = 4.5; }
+      a.hurt = 0.3;
+      // v0.72 · not here: a blow flings nobody. They step back, say calmly that here we do not hurt each other, and keep
+      // away from you a while (sprache_game.js boundary; a sorry mends it)
+      if (from) { const dx = a.pos[0] - from[0], dz = a.pos[2] - from[2], l = Math.hypot(dx, dz) || 1; a.vel[0] += dx / l * 1.2; a.vel[2] += dz / l * 1.2; }
       if (a.pose === 'sleep' || a.pose === 'sit') this.wake(a);
-      a.say(Folk.say('hurt', H(a.p.seed, this.time | 0, 13)), 3);
+      const SG = VR.SpracheGame;
+      a.say(SG && SG.boundary ? SG.boundary(g, a, 'hit') : Folk.say('hurt', H(a.p.seed, this.time | 0, 13)), 3.5);
       g.audio.play('hurt', { at: a.pos });
       a.vil.st.rep = Math.max(-20, (a.vil.st.rep || 0) - 2);
       const fam = a.vil.agents.find(o => o !== a && o.p.fam === a.p.fam && !o.kid && Math.hypot(o.pos[0] - a.pos[0], o.pos[2] - a.pos[2]) < 16);
@@ -1477,7 +1535,10 @@
       this.talkText(hello);
       this.talkOptions(a);
       this.chirp(a);
+      // v0.72: the long talk — the log starts empty, the line names the person, the microphone when it is on, your warmth
+      { const lg = $('#tk_log'); if (lg) { lg.innerHTML = ''; lg.style.display = 'none'; } const ti = $('#tk_in'); if (ti) { ti.value = ''; ti.placeholder = T('g.sp.inPh', { n: a.p.name }); } const tm = $('#tk_mic'); if (tm) { tm.style.display = VR.SpracheGame && VR.SpracheGame.micOK(g) ? '' : 'none'; tm.title = T('g.sp.mic'); } this.renderWarm(); }
     }
+    renderWarm() { const el = $('#tk_warm'); if (el) el.textContent = VR.Waerme ? T('g.warm.have', { n: VR.Waerme.have(this.g) }) : ''; }
     relation(me, other) {
       if (me.age === 'child' && other.age === 'adult') return 'parent';
       if (me.age === 'child' && other.age === 'child') return 'sibling';
@@ -1494,6 +1555,7 @@
       const r = a.vil.st.rep || 0;
       const hearts = Math.max(0, Math.min(10, Math.round(r / 2)));
       $('#tk_rep').innerHTML = `<span style="color:#ff6a8a">${'♥'.repeat(hearts)}</span><span style="color:#44303a">${'♥'.repeat(10 - hearts)}</span> <span class="note">${esc(T('g.talk.rep'))}</span>`;
+      this.renderWarm();
     }
     talkText(s) { const el = $('#tk_text'); el.textContent = s; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
     talkOptions(a) {
@@ -1505,6 +1567,7 @@
       if (!a.kid) add(T('g.talk.trade'), () => this.showTrade(a));
       add(T('g.talk.give'), () => this.gift(a));
       if (a.role === 'pilot' && a.vil.plan.pad && this.g.starships) add(T('g.talk.fly'), () => this.rideMenu(a));
+      if (VR.Wunschfest && a.vil.plan.plaza && !a.kid) add('🏮 ' + T('g.wfest.opt', { c: VR.Wunschfest.COST }), () => { this.talkText(VR.SpracheGame ? VR.SpracheGame.fest(this.g, a) : ''); this.renderWarm(); });   // (v0.72: warmth buys a festival for you — wunschfest.js)
       add(T('g.talk.bye'), () => this.closeTalk());
     }
     // the village pilot lends you the shuttle, with the autopilot set for another village
@@ -1632,27 +1695,30 @@
       q[a.p.id] = { id: d[0], n: d[1], done: false };
       return T('g.quest.' + role) + T('g.quest.hold');
     }
-    gift(a) {
-      if (VR.Quests && VR.Quests.gift(this, a)) return;   // a-quests: the held thing hands in an open Bringen quest (quests.js)
-      const g = this.g, p = g.player, h = p.inv.held;
+    gift(a) { const s = this.giveHeld(a); if (s) this.talkText(s); }
+    // the held thing given (the talk window's button, or said in words — sprache_game.js 'give'): → the person's words, or
+    // null when quests.js handled it. v0.72: the good it does is warmth (waerme.js) — a request done 12 on top
+    giveHeld(a) {
+      if (VR.Quests && VR.Quests.gift(this, a)) return null;   // a-quests: the held thing hands in an open Bringen quest (quests.js)
+      const g = this.g, p = g.player, h = p.inv.held, WM = VR.Waerme, wb0 = WM ? WM.wb(a.dr) : 0;
       const st = a.vil.st;
-      if (!h) { this.talkText(T('g.gift.empty')); return; }
+      if (!h) return T('g.gift.empty');
       const q = st.quests && st.quests[a.p.id];
       const name = VR.itemName ? VR.itemName(h.id) : h.id;
       if (q && !q.done && h.id === q.id) {
         const have = p.inv.count(q.id);
-        if (have < q.n) { this.talkText(T('g.gift.short', { have, n: q.n })); return; }
+        if (have < q.n) return T('g.gift.short', { have, n: q.n });
         p.inv.remove(q.id, q.n); q.done = true;
         st.rep = (st.rep || 0) + 4;
         const rewards = [['emerald', 6], ['cake', 1], ['vx_crystal_violet', 2], ['golden_apple', 1], ['vx_window_shutter_green', 8], ['vx_lamppost', 4], ['shuttle_beacon', 1]];
         const rw = rewards[H(a.p.seed, 77, 1) % rewards.length];
         const ok = VR.itemDef(rw[0]) || R.byName[rw[0]];
         if (ok) p.inv.add(rw[0], rw[1]); else p.inv.add('emerald', 5);
-        this.talkText(T('g.gift.done', { n: rw[1], item: VR.itemName ? VR.itemName(rw[0]) : rw[0] }));
         g.audio.play('levelup'); this.hearts(a); this.renderRep();
         if (g.codex && g.codex.event) g.codex.event('quest');
         if (VR.Adventure) VR.Adventure.award('quest', { size: 'S', id: a.p.id });   // a-core: a request done is a small quest of the Abenteuer (20 XP, 15 Heliataler; adventure.js)
-        return;
+        if (WM) WM.award(g, WM.QUEST, 'quest', a);
+        return T('g.gift.done', { n: rw[1], item: VR.itemName ? VR.itemName(rw[0]) : rw[0] });
       }
       p.inv.consumeHeld(1);
       const def = VR.itemDef(h.id);
@@ -1668,11 +1734,11 @@
         d.m = Math.min(1, d.m + (fed ? 0.15 : loved ? 0.1 : 0.05));
         d.W.you = Math.min(1, (d.W.you || 0) + (fed ? 0.25 : loved ? 0.15 : 0.08));
       }
-      if (fed) { const L = TL('g.dr.fed'); this.talkText(L.length ? L[H(a.p.seed, this.time | 0, 42) % L.length] : Folk.say('thanks', H(a.p.seed, this.time | 0, 41))); }
-      else
-      this.talkText(loved ? T('g.gift.love', { item: name, likes: T('g.likes.' + a.p.likes, null, a.p.likes) }) : Folk.say('thanks', H(a.p.seed, this.time | 0, 41)));
       this.hearts(a); this.renderRep();
       g.audio.play('pop');
+      if (WM) WM.gain(g, a, wb0, 'gift');
+      if (fed) { const L = TL('g.dr.fed'); return L.length ? L[H(a.p.seed, this.time | 0, 42) % L.length] : Folk.say('thanks', H(a.p.seed, this.time | 0, 41)); }
+      return loved ? T('g.gift.love', { item: name, likes: T('g.likes.' + a.p.likes, null, a.p.likes) }) : Folk.say('thanks', H(a.p.seed, this.time | 0, 41));
     }
     hearts(a) { for (let k = 0; k < 10; k++) this.g.particles.glow(a.pos[0] + (Math.random() - 0.5) * 0.8, a.pos[1] + a.h + Math.random() * 0.6, a.pos[2] + (Math.random() - 0.5) * 0.8, [1, 0.35, 0.55], 1.8, 0.1, 0.8); }
     showTrade(a) {
@@ -1895,6 +1961,8 @@
       for (const a of this.agents) {
         const d2 = (a.pos[0] - pl[0]) ** 2 + (a.pos[2] - pl[2]) ** 2;
         if (d2 < 5 * 5 && !a.greeted && a.pose !== 'sleep' && a.act && a.act.type !== 'talk' && a.act.type !== 'hide') {
+          if ((a.avoidT || 0) > this.time) { a.greeted = true; continue; }   // (v0.72: keeping away after rudeness — no hello)
+          if (VR.SpracheGame && VR.SpracheGame.quiet(g)) { a.greeted = true; a.waveT = 1.2; continue; }   // (v0.72: you asked for space — a wave)
           if (VR.Gossip && VR.Gossip.hello && VR.Gossip.hello(this, a)) continue;   // f-ux2: the deed greeting is their first word (u-gossip)
           a.greeted = true; a.waveT = 1.2;
           const st = a.vil.st;

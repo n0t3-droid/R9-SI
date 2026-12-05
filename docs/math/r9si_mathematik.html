@@ -802,6 +802,37 @@ Wesen (einem Zug wie scheu, neugierig, gütig), nie aus Volk oder Haut; der Test
 (Unterschiede der Mittel unter 0,1). Die Namen klingen nach dem Volk: Silben, die wir für jedes gewählt haben
 (Ashani: Amasa, Zetu; Lumea: Kaiwena, Ewalani; Hjeldar: Ineste, Bjogun; Kirapa: Aneri, Chuku; Ondari: Pelia, Alven).</p>
 
+<h3>16.17 Die Sprache der Menschen — verstehen, ohne einen Dienst zu fragen</h3>
+<p class="src">src/shared/sprache.js · src/shared/sprache_model.js · lab/sprache/corpus.js · lab/sprache/train.js · src/main/sprache_game.js · src/main/waerme.js · src/main/wunschfest.js · test/sprache.js</p>
+<p>Was du einem Menschen schreibst (oder sagst), versteht ein kleines eigenes Netz: Es ordnet den Satz einer von 55 Bedeutungen zu
+(Gruß, Frage nach dem Fluss, Einladung zum Spaziergang, „zeig mir deine Arbeit“, Trost, Grobheit …). Kein Dienst, kein fremdes
+Modell: gelernt aus eigenen Sätzen (Vorlagen mit Wahlteilen, Deutsch und Englisch, 32 000 Beispiele), im Spiel 240 KB groß.
+Der Satz wird zu einem Merkmalsvektor: jedes Wort (Gewicht 2), jedes Wortpaar (1) und jedes Stück aus 3 und 4 Buchstaben (0,5 —
+so tragen Tippfehler und zusammengesetzte Wörter noch), gestreut in \(D=4096\) Fächer:</p>
+\[ x_i=\sum_{k:\ \operatorname{FNV}(k)\bmod D=i} w_k,\qquad x\leftarrow \frac{x}{\lVert x\rVert},\qquad
+h=\max\big(0,\ W_1^{\top}x+b_1\big)\in\mathbb R^{40},\qquad p=\operatorname{softmax}\big(W_2h+b_2\big) \]
+<p>Gelernt wird mit dem Gradienten der Kreuzentropie \(-\log p_y\) (Schrittweite \(0{,}25\cdot0{,}88^{\text{Epoche}}\), 24 Epochen,
+ein Zehntel der Merkmale beim Lernen zufällig weggelassen, damit ein fehlendes Wort nicht alles umwirft). Die Gewichte stehen
+mit 8 Bit da, je Zeile mit einem Maßstab: \(w\approx s_r\,q,\ q\in\{-127,\dots,127\},\ s_r=\max_j|w_{rj}|/127\).
+Ehrlich gemessen: Ein Fünftel der Vorlagen (nach einem Hash ausgewählt) sieht das Netz beim Lernen nie; von diesen Sätzen
+versteht es <b>81 %</b> richtig. Danach lernt es alle. Ist die größte Wahrscheinlichkeit kleiner als 0,42, sagen die Menschen
+freundlich, dass sie es nicht verstehen.</p>
+<p>Die Antwort kommt nicht aus dem Netz, sondern aus dem, was der Mensch ist und weiß: seine Bedürfnisse und seine Stimmung
+(16.12), wofür er lebt (16.15), seine Freunde, seine Lieblingsorte, sein Volk (16.16), das Wetter, der nächste Fluss (aus den
+Fließbytes der Spalten, 2.4), was im Dorf geschah — und du: wie nah ihr euch seid (\(W_{\text{du}}\)) und warum du hier bist.</p>
+<p><b>Güte.</b> Wer nicht antwortet oder weggeht, ist beschäftigt oder will allein sein — nie unhöflich: Eine offene Frage
+verfällt nach 30 s ohne ein Wort. „Ich hab keine Zeit“ gibt dir 180 s Ruhe, „lass mich allein“ 300 s (niemand beginnt ein
+Gespräch, man winkt nur). Grobheit erkennt eine Wortliste sicher (Stufe 2: Hass, Beschimpfung, Todeswunsch; Stufe 1: ein
+Schimpfwort höchstens vier Wörter nach „du“, „ihr“, „you“ — „ich bin so dumm heute“ beleidigt niemanden). Darauf antworten sie
+ruhig, treten zurück und halten 100 s Abstand (nach einem Schlag 150 s, die Nächsten 45 s); ein „Entschuldigung“ heilt es.
+Ein geteiltes Spiel sendet solche Zeilen nicht.</p>
+<p><b>Wärme</b> ist das Gute, das du tust — gemessen daran, wie viel besser es einem Menschen danach geht:</p>
+\[ \operatorname{wb}=0{,}6\,m+0{,}1\,(e+f+s+n),\qquad \text{Wärme}=\operatorname{round}\big(60\,\Delta\operatorname{wb}\big)\ \ \text{für}\ \Delta\operatorname{wb}>0{,}004 \]
+<p>Ein Hungriger satt (\(f\): 0,2 → 0,75, \(m\): 0,5 → 0,65): \(\Delta\operatorname{wb}=0{,}6\cdot0{,}15+0{,}1\cdot0{,}55=0{,}145\),
+also 9. Ein freundliches Wort, das nichts ändert, gibt nichts; von einem Menschen höchstens 30 am Tag; eine erfüllte Bitte 12
+dazu. Das Erste, was Wärme kauft (40): ein Fest für dich — das Dorf feiert sein Laternenfest eigens für dich, sagt, für wen es
+ist, und wer dich mag, kommt mit einem warmen Wort vorbei.</p>
+
 <h2 id="schluss">17 · Offen und frei</h2>
 <p>R9-SI ist ein unabhängiges, nicht-kommerzielles Hobbyprojekt. Der vollständige Quelltext liegt auf GitHub; das Spiel ist
 eine einzige HTML-Datei, die ohne Installation im Browser läuft. Jede Formel in diesem Heft lässt sich dort nachlesen und

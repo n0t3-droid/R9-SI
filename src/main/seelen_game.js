@@ -352,6 +352,7 @@
   function endCome(V, a) { a.seCome = false; a.act = null; a.thinkT = 0; a.pose = 'stand'; const R = R0(V.g); if (R.come === a) R.come = null; }
   function friendComes(V, vil, R) {
     const g = V.g; if (R.come || V.talking || (g.ui && g.ui.blocking) || night(g.env.timeOfDay)) return;
+    if (VR.SpracheGame && VR.SpracheGame.quiet && VR.SpracheGame.quiet(g)) return;   // (v0.72: you asked for space — nobody comes to you)
     const t = now(g); if (t - R.comeT < 120) return;
     const p = g.player.pos, day = dayOf(g);
     let best = null, bs = -1;
