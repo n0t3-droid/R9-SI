@@ -49778,6 +49778,21 @@ const keys=Object.keys(W);
 if(keys.length>D.WMAX){keys.sort((a,b)=>W[b]-W[a]);for(const id of keys.slice(D.WMAX))delete W[id];}
 for(const id of keys)if(W[id]<0.005)delete W[id];
 };
+
+
+D.hear=function(d,act,val,w,x){
+if(!D.EFF[act])return;
+const t=Math.max(0,Math.min(1,w||0)),target=Math.max(-0.5,Math.min(0.5,val));
+if(x&&d.B&&VR.Brain){const lr=VR.Brain.LR;VR.Brain.LR=lr*(0.1+0.6*t);VR.Brain.learn(d.B,x,act,target);VR.Brain.LR=lr;d.B=VR.Brain.pack(d.B);}
+else{const v=d.V[act]||0;d.V[act]=v+D.ALPHA*(0.1+0.6*t)*(target*0.25-v);}
+};
+
+
+D.catchMood=function(a,b,wab,wba){
+const ma=a.m,mb=b.m;
+a.m=ma+(mb-ma)*(0.08+0.15*Math.min(1,wab||0));
+b.m=mb+(ma-mb)*(0.08+0.15*Math.min(1,wba||0));
+};
 D.liking=(d,ids)=>{let s=0;for(const id of ids)s+=d.W[id]||0;return s;};
 
 D.favourite=(d,ids)=>{let b=null,bw=0.05;for(const id of ids){const w=d.W[id]||0;if(w>bw){bw=w;b=id;}}return b;};

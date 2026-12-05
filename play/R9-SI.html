@@ -56302,6 +56302,21 @@ const keys=Object.keys(W);
 if(keys.length>D.WMAX){keys.sort((a,b)=>W[b]-W[a]);for(const id of keys.slice(D.WMAX))delete W[id];}
 for(const id of keys)if(W[id]<0.005)delete W[id];
 };
+
+
+D.hear=function(d,act,val,w,x){
+if(!D.EFF[act])return;
+const t=Math.max(0,Math.min(1,w||0)),target=Math.max(-0.5,Math.min(0.5,val));
+if(x&&d.B&&VR.Brain){const lr=VR.Brain.LR;VR.Brain.LR=lr*(0.1+0.6*t);VR.Brain.learn(d.B,x,act,target);VR.Brain.LR=lr;d.B=VR.Brain.pack(d.B);}
+else{const v=d.V[act]||0;d.V[act]=v+D.ALPHA*(0.1+0.6*t)*(target*0.25-v);}
+};
+
+
+D.catchMood=function(a,b,wab,wba){
+const ma=a.m,mb=b.m;
+a.m=ma+(mb-ma)*(0.08+0.15*Math.min(1,wab||0));
+b.m=mb+(ma-mb)*(0.08+0.15*Math.min(1,wba||0));
+};
 D.liking=(d,ids)=>{let s=0;for(const id of ids)s+=d.W[id]||0;return s;};
 
 D.favourite=(d,ids)=>{let b=null,bw=0.05;for(const id of ids){const w=d.W[id]||0;if(w>bw){bw=w;b=id;}}return b;};
@@ -59497,7 +59512,7 @@ return m;
 HI.bytes=function(layers){let n=0;for(let lv=0;lv<HI.LEVELS;lv++)n+=(HI.N>>lv)*(HI.N>>lv)*4*2*layers;return n;};
 })(VR);
 
-VR.TEX_SRC_HASH="c77bbe48c91f54e8";
+VR.TEX_SRC_HASH="aa14b8ff2db9459f";
 
 
 
@@ -109770,6 +109785,14 @@ const tk=VR.Dialog.talk(me(a,best),me(best,a),Math.random);
 const dur=1.6*tk.lines.length+1;
 a.act.len=best.act.len=dur;
 D.near(a.dr,[id(best)],10);D.near(best.dr,[id(a)],10);
+if(D.catchMood)D.catchMood(a.dr,best.dr,a.dr.W[id(best)]||0,best.dr.W[id(a)]||0);
+
+
+if(D.hear&&VR.Brain){
+const tod0=this.g.env.timeOfDay%24000,rain=this.g.env.rain||0;
+const tell=(sp,li)=>{const act=sp.drCh?sp.drCh.ch:sp.dr.last;if(!act|| !D.EFF[act])return;const xs=sp.dr.B?VR.Brain.input(sp.dr,tod0,rain):null,val=xs?VR.Brain.q(sp.dr.B,xs,act):(sp.dr.V[act]||0);D.hear(li.dr,act,val,li.dr.W[id(sp)]||0,li.dr.B?VR.Brain.input(li.dr,tod0,rain):null);};
+tell(a,best);tell(best,a);
+}
 if(tk.plan){const ch=tk.plan==='eat'?((a.vil.workOf.barista||[])[0]?'cafe':'lunch'):tk.plan==='walk'?'stroll':'plaza';const until=(this.g.env.timeOfDay%24000)+2500;a.drPlan={ch,until};best.drPlan={ch,until};}
 if(this.near(a,22)){
 tk.lines.forEach((ln,i)=>{
