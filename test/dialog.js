@@ -4,6 +4,7 @@
 //  c · a lonely one and a fond friend go to the square together
 //  d · the turns alternate, every talk has 3 or 4 lines, every key is in both languages with a text for each slot
 //  e · fond ones greet and part warmer than strangers
+//  f · one fond of the player speaks of them by name, and the other answers by their own liking
 //   node test/dialog.js
 'use strict';
 const VR = require('./load_shared.js');
@@ -43,6 +44,11 @@ console.log('dialogue');
 {
   const f = G.talk(P({ w: 0.7 }), P({ w: 0.7 }), r), s = G.talk(P({ w: 0 }), P({ w: 0 }), r);
   check(keys(f)[0] === 'hiFond' && keys(s)[0] === 'hi', 'e · fond ones greet warmer', keys(f)[0] + ' vs ' + keys(s)[0]);
+}
+{
+  let found = null;
+  for (let i = 0; i < 40 && !found; i++) { const t = G.talk(P({ you: 0.8, pname: 'R9' }), P({ you: 0.6 }), r); if (t.lines.some((l) => l.k === 'g.dl.you')) found = t; }
+  check(found && found.lines.some((l) => l.k === 'g.dl.youToo' && l.v.p === 'R9'), 'f · one fond of you speaks of you by name', found ? keys(found).join(' ') : 'never');
 }
 console.log(fails ? fails + ' FAILED' : 'all passed');
 process.exit(fails ? 1 : 0);

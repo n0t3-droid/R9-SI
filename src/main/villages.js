@@ -591,6 +591,12 @@
       a.drCh = { win, ch, at: tod, m0: d.m };
       return ch;
     }
+    // v0.65: water (a river, a lake, the sea) within 6 blocks of a spot: eight points round it, a block up and down
+    waterNear(at) {
+      const w = this.g.world, T = R.T;
+      for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4, x = Math.floor(at[0] + Math.cos(an) * 5), z = Math.floor(at[2] + Math.sin(an) * 5); for (let y = at[1] - 2; y <= at[1] + 1; y++) { const b = w.getBlock(x, y, z); if (b && (T.flags[b] & F.WATER)) return true; } }
+      return false;
+    }
     // v0.61: the person this one likes most (drives.js W), awake and out in the village within 40 blocks, or null
     favOut(a) {
       const D = VR.Drives, d = a.dr; if (!D || !d) return null;
@@ -836,15 +842,24 @@
             if (!act.spot) {
               // (v0.61: half the time a walk goes to the one the person likes most, if they are out — drives.js, Hebb)
               const f = (H2(31 + (act.legs = (act.legs | 0) + 1)) & 1) ? this.favOut(a) : null;
-              if (f) { act.spot = [Math.floor(f.pos[0] + 1.5), Math.floor(f.pos[1]), Math.floor(f.pos[2] + 1)]; if (this.near(a, 12) && !a.bubble && Math.random() < 0.5) { const L = TL ? TL('g.dr.fav') : []; if (L.length) a.say(L[H2(33) % L.length].replace('{n}', f.p.name), 3); } }
+              const fp = !f && a.dr && VR.Drives.pickPlace && (H2(41 + act.legs) % 10) < 4 ? VR.Drives.pickPlace(a.dr, (H2(43 + act.legs) % 1000) / 1000) : null;   // (v0.65: or to a place they love)
+              if (fp) act.spot = [fp[0], fp[1], fp[2]];
+              else if (f) { act.spot = [Math.floor(f.pos[0] + 1.5), Math.floor(f.pos[1]), Math.floor(f.pos[2] + 1)]; if (this.near(a, 12) && !a.bubble && Math.random() < 0.5) { const L = TL ? TL('g.dr.fav') : []; if (L.length) a.say(L[H2(33) % L.length].replace('{n}', f.p.name), 3); } }
               else this.pickRoute(a, act, H2);
             }
             if (this.goTo(a, act.spot[0], act.spot[1], act.spot[2], 1.6)) {
               a.lookAt = null; act.rest = (act.rest || 0) + dt;
+              // (v0.65: a place is felt — water near it, a river's or a lake's, gladdens; the mood on arrival is kept to learn
+              // what the place was worth when the walk goes on: drives.js place)
+              if (a.dr && act.m0 === undefined) { act.m0 = a.dr.m; act.wet = this.waterNear(act.spot); if (act.wet) a.dr.m = Math.min(1, a.dr.m + 0.03); }
               // (v0.64: a tired walker sits down on the ground for a while before going on — drives.js)
               const tired = a.dr && a.dr.e < 0.3 && !a.kid;
               if (tired && a.pose === 'stand') a.pose = 'sitground';
-              if (act.rest > (tired ? 9 + (H2(9) % 60) / 10 : 2 + (H2(9) % 20) / 10)) { act.spot = null; act.rest = 0; if (a.pose === 'sitground') a.pose = 'stand'; }
+              if (act.rest > (tired ? 9 + (H2(9) % 60) / 10 : 2 + (H2(9) % 20) / 10)) {
+                // (what the place was worth: the mood it brought, water by it, people about it, and how glad the person is there)
+                if (a.dr && act.m0 !== undefined && VR.Drives.place) VR.Drives.place(a.dr, act.spot, (a.dr.m - act.m0) + (act.wet ? 0.02 : 0) + ((a.drNear || []).length >= 2 ? 0.01 : 0) + (a.dr.m - 0.55) * 0.02);
+                act.spot = null; act.rest = 0; act.m0 = undefined; if (a.pose === 'sitground') a.pose = 'stand';
+              }
             }
           }
           return;
@@ -1229,7 +1244,8 @@
       else if (a.dr && best.dr && VR.Dialog && !a.kid && !best.kid && Math.random() < 0.7) {
         // v0.63 · a talk from how they are (dialog.js): turn by turn, and a plan they both keep
         const id = (o) => o.p.home + ':' + o.p.idx, D = VR.Drives;
-        const me = (o, other) => ({ name: o.p.name, lack: D.lack(o.dr), m: o.dr.m, last: o.drCh ? o.drCh.ch : o.dr.last, w: o.dr.W[id(other)] || 0 });
+        const pn = this.g.playerName || T('g.talk.traveler');
+        const me = (o, other) => ({ name: o.p.name, lack: D.lack(o.dr), m: o.dr.m, last: o.drCh ? o.drCh.ch : o.dr.last, w: o.dr.W[id(other)] || 0, you: o.dr.W.you || 0, pname: pn });
         const tk = VR.Dialog.talk(me(a, best), me(best, a), Math.random);
         const dur = 1.6 * tk.lines.length + 1;
         a.act.len = best.act.len = dur;
@@ -1239,7 +1255,7 @@
           tk.lines.forEach((ln, i) => {
             const who = ln.who ? best : a, L = TL ? TL(ln.k) : [];
             if (!L.length) return;
-            const text = L[Math.floor(Math.random() * L.length)].replace(/\{n\}/g, ln.v.n || '');
+            const text = L[Math.floor(Math.random() * L.length)].replace(/\{n\}/g, ln.v.n || '').replace(/\{p\}/g, ln.v.p || '');
             setTimeout(() => { if (who.act && who.act.type === 'talk') who.say(text, 1.9); }, i * 1600);
           });
         }

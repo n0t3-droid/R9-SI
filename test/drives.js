@@ -8,6 +8,7 @@
 //  f · the mood follows the body: fed, rested, in company is happier than hungry, tired and alone
 //  g · personality: an outgoing person seeks people more than a reserved one, a curious one new places more
 //  h · the player is liked the same way: time near in a good mood, not in a bad one
+//  i · places: a spot where the mood rose is kept and chosen again; one where it fell is forgotten; at most PMAX kept
 //   node test/drives.js
 'use strict';
 const VR = require('./load_shared.js');
@@ -73,6 +74,14 @@ function month(seed, days, hook, set) {
   const glad = Object.assign(D.fresh(8), { m: 0.85 }), low = Object.assign(D.fresh(8), { m: 0.25 });
   for (let k = 0; k < 10; k++) { D.near(glad, ['you'], 30); D.near(low, ['you'], 30); }
   check((glad.W.you || 0) > 0.3 && (low.W.you || 0) === 0, 'h · liking for the player grows near in a good mood only', (glad.W.you || 0).toFixed(2) + ' vs ' + (low.W.you || 0).toFixed(2));
+}
+{
+  const d = D.fresh(12); let rr = 3; const rn = () => { rr = (rr * 1103515245 + 12345) >>> 0; return rr / 4294967296; };
+  for (let k = 0; k < 6; k++) { D.place(d, [10, 64, 20], 0.08); D.place(d, [50, 64, -30], -0.06); D.place(d, [90, 64, 5], 0.01); }
+  const c = {}; for (let i = 0; i < 300; i++) { const p = D.pickPlace(d, rn()); const k = p ? p[0] : 'none'; c[k] = (c[k] || 0) + 1; }
+  check((c[10] || 0) > 150 && !c[50], 'i · a good spot is chosen again, a bad one forgotten', JSON.stringify(c));
+  for (let k = 0; k < 40; k++) D.place(d, [k * 7, 64, k], 0.05);
+  check(d.P.length <= D.PMAX, 'i · at most ' + D.PMAX + ' places kept', d.P.length + '');
 }
 console.log(fails ? fails + ' FAILED' : 'all passed');
 process.exit(fails ? 1 : 0);

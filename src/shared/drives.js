@@ -97,6 +97,26 @@
   D.liking = (d, ids) => { let s = 0; for (const id of ids) s += d.W[id] || 0; return s; };
   // the one among ids the person likes most (or null)
   D.favourite = (d, ids) => { let b = null, bw = 0.05; for (const id of ids) { const w = d.W[id] || 0; if (w > bw) { bw = w; b = id; } } return b; };
+  // places (v0.65): spots the person came to on their walks, each with a value learned from how their mood changed there
+  // (V ← V + α (Δm·10 − V), Δm per visit); a spot of negative value is forgotten, at most PMAX kept (the least valued go).
+  // A walk picks among the valued ones by their worth (null: none worth it — the village's roads as before)
+  D.PMAX = 6;
+  D.place = function (d, at, dm) {
+    const P = d.P || (d.P = []);
+    let e = null;
+    for (const q of P) if (Math.abs(q[0] - at[0]) + Math.abs(q[2] - at[2]) < 4) { e = q; break; }
+    if (!e) { e = [at[0] | 0, at[1] | 0, at[2] | 0, 0]; P.push(e); }
+    e[3] += D.ALPHA * (dm * 10 - e[3]);
+    for (let i = P.length - 1; i >= 0; i--) if (P[i][3] < -0.02) P.splice(i, 1);
+    if (P.length > D.PMAX) { P.sort((a, b) => b[3] - a[3]); P.length = D.PMAX; }
+  };
+  D.pickPlace = function (d, r) {
+    const P = d.P; if (!P || !P.length) return null;
+    let sum = 0; for (const q of P) if (q[3] > 0.01) sum += q[3];
+    if (sum <= 0) return null;
+    let acc = 0; for (const q of P) { if (q[3] <= 0.01) continue; acc += q[3] / sum; if (r < acc) return q; }
+    return null;
+  };
   // the strongest need now, for what the person says ('' when all are met)
   D.lack = (d) => { let b = '', bv = 0.3; for (const k of K) if (d[k] < bv) { bv = d[k]; b = k; } return b; };
 })(typeof VR !== 'undefined' ? VR : (self.VR = self.VR || {}));
