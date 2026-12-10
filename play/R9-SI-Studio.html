@@ -72447,7 +72447,21 @@ I.add=function(lang,table){if(VR.Names&&VR.Names.fixTable)VR.Names.fixTable(lang
 
 const fx=(s)=>(VR.Names&&VR.Names.fixText&&typeof s==='string'?VR.Names.fixText(I.lang==='de'?'de':'en',s):s);
 
-const fill=(s,v)=>(v?String(s).replace(/\{(\w+)\}/g,(m,k)=>(v[k]!==undefined?fx(v[k]):m)):String(s));
+
+
+const PR={},CATS={2:['one','other'],3:['one','few','many'],4:['one','few','many','other'],6:['zero','one','two','few','many','other']};
+I.plural=function(n,forms,lang){
+const f=String(forms).split('|');if(f.length<2)return f[0];
+const L=lang||I.lang||'en',x=Number(n);
+let c='other';
+try{c=(PR[L]||(PR[L]=new Intl.PluralRules(L))).select(x);}catch(e){c=x===1?'one':'other';}
+const cats=CATS[f.length]||CATS[2];
+let i=cats.indexOf(c);
+if(i<0)i=f.length===3&&c==='other'?2:f.length===2?1:f.length-1;
+return f[Math.min(i,f.length-1)];
+};
+
+const fill=(s,v)=>(v?String(s).replace(/\{(\w+)(?::([^{}]*))?\}/g,(m,k,f)=>(v[k]===undefined?m:f!==undefined?I.plural(v[k],f):fx(v[k]))):String(s));
 I.t=function(key,vars,fallback){
 let s;
 const d=I.dict[I.lang];if(d)s=d[key];
@@ -78013,6 +78027,14 @@ VR.I18N.add('en',{
 "g.sp.unknown":["I don't quite understand … Could you say it another way?","Hm? I don't know about that. Ask me about the village, the water, the animals – or how I am."],
 "g.sp.unsure":["I'm not sure what you mean. Could you say it differently?"],
 
+
+"g.talk.more":"More: who they are, trade, give, your warmth",
+"g.talk.send":"Send",
+"g.talk.aboutEnd":".",
+"g.set.voiceLang":"Microphone language",
+"g.set.voiceLang.tip":"The language the microphone listens for. “By itself” takes the language you last talked in, else the game's. The people answer in the language you write or speak – any of the 13.",
+"g.set.voiceLang.auto":"By itself",
+
 });
 })(typeof VR!=='undefined'?VR:(self.VR=self.VR||{}));
 
@@ -83483,6 +83505,14 @@ VR.I18N.add('de',{
 "g.sp.okNo":["Okay, ein andermal.","Kein Problem."],
 "g.sp.unknown":["Das verstehe ich nicht ganz … Sagst du es anders?","Hm? Davon weiß ich nichts. Frag mich nach dem Dorf, dem Wasser, den Tieren – oder wie es mir geht."],
 "g.sp.unsure":["Ich bin nicht sicher, was du meinst. Sagst du's nochmal anders?"],
+
+
+"g.talk.more":"Mehr: wer sie sind, Handeln, Schenken, deine Wärme",
+"g.talk.send":"Senden",
+"g.talk.aboutEnd":".",
+"g.set.voiceLang":"Sprache des Mikrofons",
+"g.set.voiceLang.tip":"Die Sprache, auf die das Mikrofon hört. „Von selbst“ nimmt die Sprache, in der du zuletzt gesprochen hast, sonst die des Spiels. Die Leute antworten in der Sprache, in der du schreibst oder sprichst – in allen 13.",
+"g.set.voiceLang.auto":"Von selbst",
 
 });
 })(typeof VR!=='undefined'?VR:(self.VR=self.VR||{}));
