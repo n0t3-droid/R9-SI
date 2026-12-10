@@ -64,6 +64,11 @@ module.exports = {
     rude: 'çok (aptalsın|salaksın|çirkinsin|sıkıcısın|işe yaramazsın) ; kes sesini ; sus ; beni sinir ediyorsun ; senden nefret ediyorum ; defol ; sen bir aptalsın',
     celebrate: 'hadi parti yapalım ; kutlayalım ; fener şenliği ; birlikte kutlayalım ; hepiniz için bir şenlik istiyorum ; bu gece şenlik var',
     unknown: 'yedi kere sekiz kaç eder ; en iyi ekran kartı hangisi ; bu akşam maçı kim kazanır ; bana {topic} anlat ; {topic} nedir ; (yağmurdan|pazartesilerden|ödevden) nefret ediyorum ; bu oyun çok (zor|aptal|kolay)',
+    ask_house: 'bana evinden bahset ; evin nasıl yapıldı ; evin neyden yapılmış ; evini kim yaptı ; güzel ev, nasıl yaptınız ; evin hangi tarzda ; evleriniz neden böyle görünüyor ; evlerinizi neyle yapıyorsunuz ; evin kışın sıcak mı ; evlerinizi nasıl yapıyorsunuz ; çatınız neyden',
+    ask_material: 'ahşap ne işe yarar ; hangisi daha iyi, ahşap mı taş mı ; çatı için en iyi malzeme hangisi ; en iyi neyle inşa edilir ; kerpiç iyi midir ; hangi malzeme en uzun dayanır ; duvarlar için en iyi malzeme hangisi ; neden (ahşapla|taşla|tuğlayla) yapıyorsunuz ; cam sıcak tutar mı ; ahşap iyi bir malzeme mi ; taş mı daha iyi ahşap mı',
+    ask_how_build: 'ev nasıl yapılır ; nasıl ev yaparım ; inşaatta önce ne gelir ; bana inşa etmeyi öğret ; çatı nasıl yapılır ; temel nasıl atılır ; bir ev nasıl ortaya çıkar ; bir ev için neye ihtiyacım var',
+    want_buy_house: 'bir ev satın almak istiyorum ; burada ev alabilir miyim ; satılık ev var mı ; bir ev kaça ; burada yaşamak istiyorum ; kendime bir yuva arıyorum ; evimi nereye yapabilirim ; boş bir arsa var mı ; satılık evleri göster ; bir ev istiyorum',
+    ask_architecture: 'hangi mimari tarzları biliyorsun ; bana mimariden bahset ; yarı ahşap ev nedir ; bauhaus nedir ; başka halklar nasıl inşa eder ; en güzel evler sence hangileri ; karda nasıl ev yapılır ; çölde nasıl ev yapılır',
   },
   lex: {
     ask_animals: 'hayvanlar ; hayvanları ; geyik ; tilkiler ; tavşanlar ; kuşlar ; koyunlar ; kedi ; köpek',
@@ -77,6 +82,10 @@ module.exports = {
     joke: 'bir fıkra ; komik bir şey',
     ask_world: 'bu dünya ; senin dünyan ; diyarlar ; halklar',
     ask_origin: 'memleketin ; halkın ; köklerin',
+    ask_material: 'ahşap ; taş ; tuğla ; kerpiç ; saman ; arduvaz ; kiremit ; cam ; beton ; çelik ; bambu ; mermer ; bakır ; malzemeler',
+    ask_architecture: 'mimari ; mimari tarzlar ; yarı ahşap ; bauhaus ; art nouveau ; gotik ; katedraller ; iglolar ; kazık evler',
+    want_buy_house: 'ev almak ; kendi evim ; arsalar ; satılık evler',
+    ask_house: 'evin ; eviniz ; çatın ; evleriniz',
   },
   qf: 'bana {k} anlat ; {k} hakkında bir şey söyle ; {k} hakkında ne biliyorsun ; ya {k} ; {k} hakkında daha çok bilmek istiyorum ; {k}',
   st: {

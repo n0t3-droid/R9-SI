@@ -1583,6 +1583,8 @@
       $('#tk_rep').innerHTML = `<span style="color:#ff6a8a">${'♥'.repeat(hearts)}</span><span style="color:#44303a">${'♥'.repeat(10 - hearts)}</span> <span class="note">${esc(T('g.talk.rep'))}</span>`;
       this.renderWarm();
     }
+    // v0.74 · a card in the talk (the house market's offers, wohnen.js): a ready element, theirs, the newest in view
+    chatCard(node) { const lg = $('#tk_log'); if (!lg || !node) return; lg.appendChild(node); while (lg.children.length > 80) lg.firstChild.remove(); lg.scrollTop = lg.scrollHeight; }
     // their words in the talk: a line in the conversation (v0.73; #tk_text keeps the newest — quests.js, tales.js read it)
     talkText(s) { const el = $('#tk_text'); if (el) el.textContent = s; this.chatAdd(false, s); }
     talkOptions(a) {
@@ -1701,7 +1703,7 @@
         const d = Math.round(Math.hypot(other.x - p[0], other.z - p[2]));
         const dir = this.compass(other.x - p[0], other.z - p[2]);
         s += T('g.talk.cousins', { name: other.name, d, dir });
-        if (g.gadgets && g.gadgets.addWaypoint) { try { g.gadgets.addWaypoint(other.name, [other.x, other.y + 2, other.z]); } catch (e) { void e; } }
+        if (g.gadgets && g.gadgets.addWaypoint) { try { g.gadgets.addWaypoint(other.x, other.y + 2, other.z, other.name); } catch (e) { void e; } }   // (v0.74: x, y, z, name — it was given the name first)
       }
       return s;
     }

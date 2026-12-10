@@ -63,6 +63,11 @@ module.exports = {
     rude: 'sei (così|proprio|davvero|) (stupido|scemo|brutto|noioso|inutile) ; stai zitto ; chiudi la bocca ; mi dai fastidio ; ti odio ; sparisci ; sei un idiota',
     celebrate: 'facciamo una festa ; festeggiamo ; una festa delle lanterne ; festeggiamo insieme ; voglio una festa per tutti voi ; stasera si festeggia',
     unknown: 'quanto fa sette per otto ; qual è la migliore scheda video ; chi vince la partita stasera ; parlami di {topic} ; spiegami {topic} ; odio (la pioggia|il lunedì|i compiti) ; questo gioco è (difficile|stupido|troppo facile)',
+    ask_house: 'parlami della tua casa ; com\'è costruita la tua casa ; di cosa è fatta la tua casa ; chi ha costruito la tua casa ; bella casa, come l\'avete costruita ; che stile ha la tua casa ; perché le vostre case sono così ; con cosa costruite le vostre case ; la tua casa è calda d\'inverno',
+    ask_material: 'a cosa serve il legno ; è meglio il legno o la pietra ; che materiale serve per un tetto ; con cosa si costruisce meglio ; l\'argilla va bene ; quale materiale dura di più ; qual è il materiale migliore per i muri ; perché costruite in (legno|pietra|mattoni) ; il vetro tiene caldo',
+    ask_how_build: 'come si costruisce una casa ; come costruisco una casa ; cosa viene prima quando si costruisce ; insegnami a costruire ; come si fa un tetto ; come si fanno le fondamenta ; come nasce una casa ; cosa mi serve per una casa',
+    want_buy_house: 'vorrei comprare una casa ; posso comprare una casa qui ; ci sono case in vendita ; quanto costa una casa ; voglio vivere qui ; cerco una casa tutta mia ; dove posso costruire la mia casa ; c\'è ancora un terreno libero ; fammi vedere le case in vendita ; voglio una casa',
+    ask_architecture: 'quali stili architettonici conosci ; parlami di architettura ; cos\'è il graticcio ; cos\'è il bauhaus ; come costruiscono gli altri popoli ; quali case trovi più belle ; come si costruisce nella neve ; come si costruisce nel deserto',
   },
   lex: {
     ask_animals: 'gli animali ; animali ; il cervo ; le volpi ; i conigli ; gli uccelli ; le pecore ; il gatto ; il cane',
@@ -76,6 +81,10 @@ module.exports = {
     joke: 'una barzelletta ; qualcosa di divertente',
     ask_world: 'questo mondo ; il tuo mondo ; le terre ; i popoli',
     ask_origin: 'la tua terra ; il tuo popolo ; le tue radici',
+    ask_material: 'legno ; pietra ; mattone ; mattoni ; argilla ; paglia ; ardesia ; tegole ; vetro ; cemento ; acciaio ; bambù ; marmo ; rame ; materiali',
+    ask_architecture: 'architettura ; stili ; graticcio ; bauhaus ; liberty ; gotico ; cattedrali ; igloo ; palafitte',
+    want_buy_house: 'comprare casa ; una casa mia ; terreni ; case in vendita',
+    ask_house: 'la tua casa ; la vostra casa ; il tuo tetto ; le vostre case',
   },
   qf: 'parlami di {k} ; dimmi qualcosa su {k} ; cosa sai di {k} ; e {k} ; voglio sapere di più su {k} ; {k}',
   st: {

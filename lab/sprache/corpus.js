@@ -258,6 +258,28 @@ add('unknown',
    'i hate (rain|mondays|homework|the cold|spiders)', 'i don\'t like (winter|vegetables|rain)', 'this game is (hard|stupid|boring|too easy)', 'my brother is annoying', 'school is dumb', 'my homework is hard', 'i had a math test today','what is the capital of france', 'explain quantum physics', 'how much does a car cost', 'who won the election', 'what is bitcoin', 'do you know the internet', 'how does a computer work', 'asdf qwer', 'blah blah', 'what is the square root of two', 'which phone should i buy', 'what\'s on tv', 'who is the president', 'calculate this for me'],
 );
 
+// v0.74 · Wohnen: their houses, the materials, how one builds, the world's ways of building — and a house to buy
+add('ask_house',
+  ['erzähl mir von deinem haus', 'wie ist dein haus gebaut', 'woraus ist dein haus', 'woraus ist euer haus gebaut', 'wer hat dein haus gebaut', 'schönes haus, wie habt ihr das gebaut', 'was für ein haus ist das', 'in welchem stil ist dein haus', 'warum sehen eure häuser so aus', 'woraus baut ihr eure häuser', 'warum habt ihr so ein dach', 'wie wohnst du', 'wie ist es in deinem haus', 'ist dein haus warm im winter', 'wie baut ihr hier eure häuser', 'ist euer haus aus (holz|stein|lehm)', 'woraus ist euer dach', 'warum habt ihr so dicke wände'],
+  ['tell me about your house', 'how is your house built', 'what is your house made of', 'what are your houses made of', 'who built your house', 'nice house, how did you build it', 'what kind of house is this', 'what style is your house', 'why do your houses look like this', 'what do you build your houses from', 'why is your roof like that', 'how do you live', 'what is it like in your house', 'is your house warm in winter', 'how do you build your houses here', 'is your house made of (wood|stone|clay)', 'what is your roof made of', 'why are your walls so thick'],
+);
+add('ask_material',
+  ['wofür ist holz gut', 'was ist besser, holz oder stein', 'welches material nimmt man für ein dach', 'womit baut man am besten', 'was taugt lehm', 'ist stein besser als holz', 'welches baumaterial hält am längsten', 'was ist das beste material für wände', 'warum baut ihr mit (holz|stein|lehm|ziegeln)', 'woraus macht man ziegel', 'hält glas warm', 'brennt holz leicht', 'was ist gut an (holz|stein|lehm|glas|beton|stroh|schiefer|bambus)', 'ist (beton|stahl|marmor|kupfer) teuer', 'was hältst du von (holz|stein|lehm|schiefer|kupfer) als (dach|wand|boden)', 'ist (stroh|schiefer|kupfer|holz) gut fürs dach', 'taugt (marmor|glas|bambus) für wände', 'ist (holz|stein) ein gutes material', 'welches holz nimmt man zum bauen'],
+  ['what is wood good for', 'which is better, wood or stone', 'what material is best for a roof', 'what is the best thing to build with', 'is clay any good', 'is stone better than wood', 'which building material lasts longest', 'what is the best material for walls', 'why do you build with (wood|stone|clay|bricks)', 'what are bricks made of', 'does glass keep warm', 'does wood burn easily', 'what is good about (wood|stone|clay|glass|concrete|thatch|slate|bamboo)', 'is (concrete|steel|marble|copper) expensive', 'what do you think of (wood|stone|clay|slate|copper) for a (roof|wall|floor)', 'is (thatch|slate|copper|wood) good for a roof', 'is (marble|glass|bamboo) good for walls', 'is (wood|stone) a good material', 'which wood is best for building'],
+);
+add('ask_how_build',
+  ['wie baut man ein haus', 'wie baue ich ein haus', 'was kommt beim bauen zuerst', 'bring mir das bauen bei', 'wie macht man ein dach', 'wie baut man ein fundament', 'wie entsteht ein haus', 'was brauche ich für ein haus', 'erklär mir, wie man baut', 'wie fange ich mit dem bauen an', 'wie baut man stabile wände', 'worauf muss man beim hausbau achten', 'wie kann ich selbst ein haus bauen', 'wie baue ich mir ein eigenes haus', 'wie geht hausbau', 'was muss ich zuerst bauen'],
+  ['how do you build a house', 'how do i build a house', 'what comes first when building', 'teach me how to build', 'how do you make a roof', 'how do you build a foundation', 'how is a house made', 'what do i need for a house', 'explain to me how to build', 'how do i start building', 'how do you build strong walls', 'what matters when you build a house', 'how can i build a house of my own', 'how do i make my own house', 'how does building a house work', 'what should i build first'],
+);
+add('want_buy_house',
+  ['ich möchte ein haus kaufen', 'kann ich hier ein haus kaufen', 'gibt es häuser zu kaufen', 'was kostet ein haus', 'ich will hier wohnen', 'ich suche ein zuhause', 'verkauft jemand ein haus', 'wo kann ich mein haus bauen', 'ich hätte gern ein eigenes haus', 'gibt es noch einen freien bauplatz', 'kann ich ein grundstück kaufen', 'ich möchte hier leben', 'zeig mir die häuser zum verkauf', 'ich will ein haus', 'wie viel kostet ein grundstück'],
+  ['i want to buy a house', 'can i buy a house here', 'are there houses for sale', 'how much does a house cost', 'i want to live here', 'i am looking for a home', 'is anyone selling a house', 'where can i build my house', 'i would like a house of my own', 'is there a free plot', 'can i buy some land', 'i would like to live here', 'show me the houses for sale', 'i want a house', 'how much is a plot of land'],
+);
+add('ask_architecture',
+  ['welche baustile kennst du', 'erzähl mir von architektur', 'was ist fachwerk', 'was ist bauhaus', 'wie bauen andere völker', 'welche häuser findest du am schönsten', 'kennst du berühmte häuser', 'wie baut man in anderen ländern', 'was ist ein riad', 'wie baut man im schnee', 'wie baut man in der wüste', 'was für häuser gibt es auf der welt', 'was ist ein passivhaus', 'wie bauen die menschen in (japan|china|marokko|afrika|norwegen|amerika)', 'wie wohnt man in anderen ländern', 'was sind die schönsten gebäude der welt', 'welche gebäude sind berühmt', 'was ist gotik'],
+  ['what building styles do you know', 'tell me about architecture', 'what is timber framing', 'what is bauhaus', 'how do other peoples build', 'which houses do you find most beautiful', 'do you know famous houses', 'how do people build in other countries', 'what is a riad', 'how do you build in the snow', 'how do you build in the desert', 'what kinds of houses are there in the world', 'what is a passive house', 'how do people build in (japan|china|morocco|africa|norway|america)', 'how do people live in other countries', 'which are the most beautiful buildings', 'which buildings are famous', 'what is gothic architecture'],
+);
+
 // ---- the vocabulary of every topic: frames × words, so the network learns the words of a topic and not only the
 // sentences above (a new phrasing with a known word still finds its meaning)
 const LEX = {
@@ -293,6 +315,14 @@ const LEX = {
     ['this world', 'your world', 'the lands', 'the peoples', 'the heartworld', 'the whole world']],
   ask_travelers: [['reisenden', 'reisenden wie mir', 'mir', 'den fremden', 'leuten von woanders'],
     ['travellers', 'travelers like me', 'me', 'strangers', 'people from elsewhere']],
+  ask_material: [['holz', 'stein', 'ziegeln', 'lehm', 'stroh', 'reet', 'schiefer', 'dachziegeln', 'glas', 'beton', 'stahl', 'bambus', 'marmor', 'kupfer', 'baustoffen', 'baumaterial'],
+    ['wood', 'stone', 'bricks', 'clay', 'straw', 'thatch', 'slate', 'roof tiles', 'glass', 'concrete', 'steel', 'bamboo', 'marble', 'copper', 'building materials', 'materials']],
+  ask_architecture: [['architektur', 'baustilen', 'fachwerk', 'bauhaus', 'jugendstil', 'gotik', 'kathedralen', 'iglus', 'pfahlbauten', 'passivhäusern', 'baukunst'],
+    ['architecture', 'building styles', 'timber framing', 'bauhaus', 'art nouveau', 'gothic', 'cathedrals', 'igloos', 'stilt houses', 'passive houses']],
+  want_buy_house: [['dem hauskauf', 'einem eigenen haus', 'grundstücken', 'bauplätzen', 'häusern zum verkauf', 'den hauspreisen'],
+    ['buying a house', 'a house of my own', 'plots of land', 'building plots', 'houses for sale', 'house prices']],
+  ask_house: [['deinem haus', 'eurem haus', 'deinem zuhause', 'eurem dach', 'euren häusern', 'deinen wänden'],
+    ['your house', 'your home', 'your roof', 'your houses', 'your walls']],
 };
 // frames for the topics (German, English); {k} a word of the topic
 const QF = [['erzähl mir von {k}', 'erzähl mir was über {k}', 'was weißt du über {k}', 'wie ist das mit {k}', 'was ist mit {k}', 'ich will mehr über {k} wissen', 'sag mal was zu {k}', 'ich hab eine frage zu {k}', 'reden wir über {k}', 'kannst du mir was zu {k} sagen', '{k}'],

@@ -864,7 +864,40 @@ bin müde“ mit einer Endung, die es verriete (fatigué/fatiguée, устал/�
 forces“, „Сил совсем нет“, „Brak mi sił“, „لا طاقة لي“.</p>
 <p><b>Das Gespräch.</b> V öffnet ein Gespräch wie einen Chat: groß, ganz auf die Worte gerichtet — ihre links, deine rechts
 (Arabisch von rechts nach links), deine Zeile unten. Was sonst da ist — wer sie sind, Handeln, Schenken, deine Wärme — liegt
-hinter ⋯.</p>
+hinter ⋯. (Seit v0.74 wissen die Menschen auch vom Bauen und verkaufen dir ein Haus — 16.19.)</p>
+
+<h3>16.19 Wohnen — was die Menschen vom Bauen wissen, und ein Haus für dich</h3>
+<p class="src">src/shared/bauwissen.js · src/main/wohnen.js · src/main/sprache_game.js (fünf neue Bedeutungen) · src/main/blueprints.js (build) · src/main/baustelle.js (onUndone) · test/wohnen.js (a–g)</p>
+<p><b>Das Wissen als Daten.</b> Sechzehn Baustoffe, jeder mit sieben Eigenschaften auf einer Skala von 0 bis 3 — trägt,
+hält warm, hält lange, kostet wenig, ist leicht, brennt nicht, verträgt Regen — und wofür er taugt (Wände, Gerüst, Böden,
+Dächer, Fundamente, Fenster). Dazu, wie jedes der zwölf Völker baut und warum (die Herzwelt Holz und Ziegel gegen den Winter,
+die Sonnenleute Lehm und Stroh gegen die Hitze, die Regenleute Bambus auf Pfählen gegen die Flut …), fünf Schritte vom
+Fundament zum Zuhause und zehn Bauweisen aus der weiten Welt: Fachwerk, Bauhaus, Jugendstil, Gotik, Riad, Machiya, Siheyuan,
+Pfahlbau, Iglu, Passivhaus. Gesagt wird es in allen dreizehn Sprachen, aus kleinen übersetzten Stücken in die eigenen Sätze
+jeder Sprache gesetzt — nie über Sprachen hinweg zusammengeklebt.</p>
+<p><b>Ein Satz über einen Baustoff.</b> Seine Eigenschaften \(q\in\{0,1,2,3\}^7\) werden geordnet,</p>
+\[ i\prec j\iff q_i>q_j\ \lor\ (q_i=q_j\ \land\ i<j), \]
+<p>die beiden ersten sind seine Stärken, die erste mit \(q_i=0\) (falls es eine gibt) seine Schwäche: „Lehm kostet wenig und
+brennt nicht, verträgt aber keinen Regen. Gut für Wände.“ Ohne Fürwort, denn der Lehm, das Holz und die Ziegel bräuchten
+jedes ein anderes.</p>
+<p><b>Ein Haus kaufen.</b> Wer fragt („Ich möchte ein Haus kaufen“), bekommt im Gespräch drei Häuser als Karten — eines aus
+jedem Drittel des Katalogs nach Größe des Grundstücks, gewählt aus dem Dorf und dem Tag (den ganzen Tag dieselben drei). Der
+Preis folgt dem Grundstück \(w\times d\); die Nachbarschaft hilft mit 1,5 % je Herz des Dorfs \(\rho\), höchstens 30 %:</p>
+\[ B=\operatorname{round}\!\big((40+0{,}6\,w\,d)\cdot s\big),\quad s=\begin{cases}1{,}5&\text{besonderes Haus}\\1&\text{sonst}\end{cases},\qquad r=\min\!\big(30,\ \max(0,\operatorname{round}(1{,}5\,\rho))\big),\qquad P=\operatorname{round}\!\big(B\,(1-r/100)\big). \]
+<p>Bezahlt wird mit Heliatalern, wenn das Abenteuer läuft, sonst mit Smaragden: \(n=\max(1,\lceil P/8\rceil)\). Im
+Kreativmodus ist es ein Geschenk. Beispiel aus dem Spiel: Villa R9 130, Grundstück 29 × 28: \(B=\operatorname{round}(527{,}2)=527\),
+mit 14 % Nachbarschaftshilfe \(P=453\), also 57 Smaragde.</p>
+<p><b>Wo du willst.</b> Der Kauf gibt dir eine Urkunde und den Bauplan in die Hand — auch außerhalb des Kreativmodus. Du
+wählst den Platz selbst (die Vorschau zeigt Grundstück, Haus und Straßenseite; R dreht, F wechselt die Fassade), ein
+Rechtsklick ruft die Baumeister: Die Baustelle ebnet den Grund und zieht das Haus Schicht für Schicht hoch. Steht es, wird
+es dein Zuhause: ein Wegpunkt „Mein Zuhause“ auf der Karte, und alle in 90 Blöcken rücken dir ein wenig näher (\(W_{\text{du}}
+\mathrel{+}=0{,}04\)); die nächste wache erwachsene Person in 40 Blöcken winkt und heißt dich willkommen. Wird der Bau
+abgebrochen oder mit Z zurückgenommen, gilt die Urkunde weiter — und der Plan kommt zurück in die Hand.</p>
+<p><b>Verstehen.</b> Das Netz (16.17) kennt fünf neue Bedeutungen — wie euer Haus gebaut ist, wofür ein Baustoff gut ist, wie
+man ein Haus baut, Architektur, ein Haus kaufen —, jetzt 60 insgesamt. Auf nie gesehenen Vorlagen: 66,5 % (de 80, en 79,
+es 85, pt 75, fr 68, nl 66, it 61, ru 60, tr 59, pl 56, zh 53, ar 53, ja 49 %); die lateinischen Sprachen erkennt es zu
+95,5 %. Welcher Baustoff gemeint ist, findet ein Wortabgleich in der Sprache der Zeile (und auf Deutsch und Englisch, die
+Leute mischen), das längste Wort gewinnt („Dachziegel“ vor „Ziegel“).</p>
 
 <h2 id="schluss">17 · Offen und frei</h2>
 <p>R9-SI ist ein unabhängiges, nicht-kommerzielles Hobbyprojekt. Der vollständige Quelltext liegt auf GitHub; das Spiel ist

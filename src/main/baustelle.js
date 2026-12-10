@@ -191,6 +191,7 @@
     // are told, the plan counts as built (as after Z on a Sofort build — it is not built again)
     onUndone() {
       const running = this.phase === 'earth' || this.phase === 'build';
+      if (this.kind === 'blueprint' && VR.Wohnen && VR.Wohnen.undone) VR.Wohnen.undone(this.g, this);   // (v0.74: a bought house taken back — the deed returns)
       tell(this.g, this.list, this.undo, 0, running ? this.at : this.list.length, true);
       if (!running) { if (this.phase === 'done' && this.show) this.show.onCancel(); return; }   // (taken back while it still celebrates: the party ends)
       if (this.B.slices === this) this.B.slices = null;

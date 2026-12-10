@@ -295,3 +295,8 @@ html.einfach #mirrorchip { font-size: 15px; padding: 7px 13px; bottom: 52px; }  
 /* u-folk2: a villager's icon bubble (♪ ♥ ! ☆ ✿) — small and round, no name (folkjoy.js; villages.js updateBubbles) */
 .vbub.ico { padding: 2px 9px 4px; border-radius: 16px; min-width: 14px; text-align: center; }
 .vbub.ico i { font: 700 17px/1.2 var(--display), sans-serif; font-style: normal; color: #d0406a; }
+/* v0.74 · the house market's cards in the talk (wohnen.js) */
+.tklog .card { display: flex; flex-direction: column; gap: 6px; border: 1px solid rgba(255, 209, 102, 0.55); }
+.tklog .card .cmeta { font-size: 15px; opacity: 0.85; }
+.tklog .card .cbuy { align-self: flex-start; background: var(--gold); color: #1a1408; }
+.tklog .card.sold { opacity: 0.8; } .tklog .card.sold .cbuy { background: rgba(80, 160, 90, 0.9); color: #fff; }

@@ -64,6 +64,11 @@ module.exports = {
     rude: 'tu es (si|vraiment|complètement|) (bête|stupide|nul|moche|ennuyeux|inutile) ; tais-toi ; ferme-la ; tu m\'énerves ; je te déteste ; dégage ; tu es un idiot',
     celebrate: 'faisons la fête ; on fait une fête ; une fête des lanternes ; on fête ensemble ; je veux une fête pour vous tous ; ce soir on fait la fête',
     unknown: 'combien font sept fois huit ; c\'est quoi la meilleure carte graphique ; qui gagne le match ce soir ; parle-moi de {topic} ; explique-moi {topic} ; je déteste (la pluie|les lundis|les devoirs) ; ce jeu est (dur|nul|trop facile)',
+    ask_house: 'parle-moi de ta maison ; comment ta maison est construite ; ta maison est faite en quoi ; qui a construit ta maison ; jolie maison, comment vous l\'avez bâtie ; quel style a ta maison ; pourquoi vos maisons ressemblent à ça ; vous construisez vos maisons avec quoi ; il fait chaud chez toi en hiver ; comment vous construisez vos maisons ici ; votre toit est fait en quoi',
+    ask_material: 'à quoi sert le bois ; c\'est mieux le bois ou la pierre ; quel matériau pour un toit ; avec quoi on construit le mieux ; la terre crue, c\'est bien ; quel matériau dure le plus longtemps ; quel est le meilleur matériau pour les murs ; pourquoi vous construisez en (bois|pierre|brique) ; le verre garde la chaleur',
+    ask_how_build: 'comment on construit une maison ; comment je construis une maison ; par quoi on commence quand on construit ; apprends-moi à construire ; comment on fait un toit ; comment on fait des fondations ; comment naît une maison ; de quoi j\'ai besoin pour une maison',
+    want_buy_house: 'je voudrais acheter une maison ; je peux acheter une maison ici ; il y a des maisons à vendre ; combien coûte une maison ; je veux habiter ici ; je cherche un chez-moi ; où je peux construire ma maison ; il reste un terrain libre ; montre-moi les maisons à vendre ; je veux une maison ; je cherche une maison ; une maison à vendre ici',
+    ask_architecture: 'quels styles d\'architecture tu connais ; parle-moi d\'architecture ; c\'est quoi les colombages ; c\'est quoi le bauhaus ; comment construisent les autres peuples ; quelles maisons tu trouves les plus belles ; comment on construit dans la neige ; comment on construit dans le désert ; comment construisent les gens au (japon|maroc|canada) ; quels sont les plus beaux bâtiments du monde',
   },
   lex: {
     ask_animals: 'les animaux ; animaux ; le cerf ; les renards ; les lapins ; les oiseaux ; les moutons ; le chat ; le chien',
@@ -77,6 +82,10 @@ module.exports = {
     joke: 'une blague ; quelque chose de drôle',
     ask_world: 'ce monde ; ton monde ; les pays ; les peuples',
     ask_origin: 'ton pays ; ton peuple ; tes racines',
+    ask_material: 'bois ; pierre ; brique ; briques ; terre crue ; chaume ; ardoise ; tuiles ; verre ; béton ; acier ; bambou ; marbre ; cuivre ; matériaux',
+    ask_architecture: 'architecture ; styles ; colombages ; bauhaus ; art nouveau ; gothique ; cathédrales ; igloos ; maisons sur pilotis',
+    want_buy_house: 'achat d\'une maison ; une maison à moi ; terrains ; maisons à vendre',
+    ask_house: 'ta maison ; votre maison ; ton toit ; vos maisons',
   },
   qf: 'parle-moi de {k} ; dis-moi quelque chose sur {k} ; que sais-tu de {k} ; et {k} ; je veux en savoir plus sur {k} ; {k}',
   st: {

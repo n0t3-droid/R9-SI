@@ -63,6 +63,11 @@ module.exports = {
     rude: 'je bent (zo|echt|helemaal|) (dom|stom|lelijk|irritant|saai|nutteloos) ; hou je mond ; kop dicht ; je irriteert me ; ik haat je ; rot op ; je bent een idioot',
     celebrate: 'laten we feesten ; laten we een feest geven ; een lantaarnfeest ; samen vieren ; ik wil een feest voor jullie allemaal ; vanavond is er feest',
     unknown: 'hoeveel is zeven keer acht ; wat is de beste videokaart ; wie wint de wedstrijd vanavond ; vertel over {topic} ; leg {topic} uit ; ik haat (regen|maandagen|huiswerk) ; dit spel is (moeilijk|stom|te makkelijk)',
+    ask_house: 'vertel me over je huis ; hoe is je huis gebouwd ; waar is je huis van gemaakt ; wie heeft je huis gebouwd ; mooi huis, hoe hebben jullie dat gebouwd ; welke stijl heeft je huis ; waarom zien jullie huizen er zo uit ; waarmee bouwen jullie je huizen ; is je huis warm in de winter',
+    ask_material: 'waar is hout goed voor ; wat is beter, hout of steen ; welk materiaal is het best voor een dak ; waarmee bouw je het best ; is leem goed ; welk materiaal gaat het langst mee ; wat is het beste materiaal voor muren ; waarom bouwen jullie met (hout|steen|baksteen) ; houdt glas warm',
+    ask_how_build: 'hoe bouw je een huis ; hoe bouw ik een huis ; wat komt eerst bij het bouwen ; leer me bouwen ; hoe maak je een dak ; hoe maak je een fundering ; hoe ontstaat een huis ; wat heb ik nodig voor een huis',
+    want_buy_house: 'ik wil een huis kopen ; kan ik hier een huis kopen ; zijn er huizen te koop ; wat kost een huis ; ik wil hier wonen ; ik zoek een thuis ; waar kan ik mijn huis bouwen ; is er nog een vrije kavel ; laat me de huizen zien die te koop zijn ; ik wil een huis',
+    ask_architecture: 'welke bouwstijlen ken je ; vertel me over architectuur ; wat is vakwerk ; wat is bauhaus ; hoe bouwen andere volken ; welke huizen vind je het mooist ; hoe bouw je in de sneeuw ; hoe bouw je in de woestijn',
   },
   lex: {
     ask_animals: 'de dieren ; dieren ; het hert ; de vossen ; de konijnen ; de vogels ; de schapen ; de kat ; de hond',
@@ -76,6 +81,10 @@ module.exports = {
     joke: 'een grap ; iets grappigs',
     ask_world: 'deze wereld ; jouw wereld ; de landen ; de volken',
     ask_origin: 'je land ; je volk ; je wortels',
+    ask_material: 'hout ; steen ; baksteen ; bakstenen ; leem ; stro ; riet ; leisteen ; dakpannen ; glas ; beton ; staal ; bamboe ; marmer ; koper ; materialen',
+    ask_architecture: 'architectuur ; bouwstijlen ; vakwerk ; bauhaus ; art nouveau ; gotiek ; kathedralen ; iglo\'s ; paalwoningen',
+    want_buy_house: 'een huis kopen ; een eigen huis ; kavels ; huizen te koop',
+    ask_house: 'je huis ; jullie huis ; je dak ; jullie huizen',
   },
   qf: 'vertel over {k} ; zeg iets over {k} ; wat weet je over {k} ; en {k} ; ik wil meer weten over {k} ; {k}',
   st: {

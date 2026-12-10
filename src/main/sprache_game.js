@@ -99,10 +99,12 @@
     const names = a.vil && a.vil.people ? a.vil.people.map((q) => q.name) : [];
     const u = VR.Sprache.understand(text, { names });
     const L = SG.talkLang = u.lang = SG.langOf(text);
+    if (VR.Bauwissen) u.slots.mat = VR.Bauwissen.matIn(L, text);   // (v0.74: the material a line names)
     SG.u = u;
     let r = null;
     SG.inLang(L, () => { try { r = SG.respond(g, a, u, text, panel); } catch (e) { console.warn('sprache', e); r = { say: one('g.sp.unknown') }; } });
     if (r && r.say) SG.say(g, a, r.say, panel, L);
+    if (r && r.after) SG.inLang(L, r.after);   // (what follows the line: the house market's cards)
     return true;
   };
   SG.respond = function (g, a, u, text, panel) {
@@ -191,6 +193,7 @@
   SG.tick = function (g, dt) {
     const V = g.villages; if (!V) return;
     if (VR.Wunschfest) VR.Wunschfest.tick(g, dt);
+    if (VR.Wohnen) VR.Wohnen.tick(g);   // (v0.74: a bought house that stands — its welcome)
     SG.hook();
     const t = V.time, p = g.player && g.player.pos; if (!p) return;
     SG.acc = (SG.acc || 0) + dt; if (SG.acc < 0.5) return;
@@ -421,6 +424,17 @@
       case 'busy': SG.spaceT = Math.max(SG.spaceT, V.time + 180); if (a.act && a.act.type === 'talk') a.act.len = a.act.t + 2; return { say: S('g.sp.busy') };
       case 'alone': SG.spaceT = Math.max(SG.spaceT, V.time + 300); V.setAct(a, { type: 'away', len: 4 }); return { say: S('g.sp.alone') };
       case 'rude': if (u.rude) return { say: SG.boundary(g, a, 'rude') }; return { say: S('g.sp.rudeSoft') };
+      // v0.74 · what they know of building (src/shared/bauwissen.js) and a house of your own (wohnen.js)
+      case 'ask_house': case 'ask_material': case 'ask_how_build': case 'ask_architecture': {
+        const B = VR.Bauwissen, lang = (VR.I18N && VR.I18N.lang) || 'en'; if (!B) return { say: S('g.sp.unsure') };
+        const key = LD && LD.k && B.PEOPLE[LD.k] ? LD.k : 'herz';
+        if (k === 'ask_house') return { say: B.house(lang, key, PE && key !== 'herz' ? (de ? PE.de : PE.en) : '') };
+        if (k === 'ask_material') return { say: B.material(lang, u.slots.mat || B.PEOPLE[key][Math.random() < 0.5 ? 0 : 1]) };
+        if (k === 'ask_how_build') { SG.story = { a, i: 0, parts: B.steps(lang) }; return { say: SG.story.parts[0] }; }
+        a.archI = ((a.archI === undefined ? Math.floor(Math.random() * B.WORLD.length) : a.archI) + 1) % B.WORLD.length;   // (asked again: another way of building)
+        return { say: B.world(lang, a.archI) };
+      }
+      case 'want_buy_house': return VR.Wohnen ? VR.Wohnen.talk(g, a) : { say: S('g.sp.unsure') };
       case 'yes': return { say: S('g.sp.yes') };
       case 'no': return { say: S('g.sp.no') };
       default: return { say: S(u.p > 0.3 && u.top ? 'g.sp.unsure' : 'g.sp.unknown') };

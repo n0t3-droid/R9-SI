@@ -125,4 +125,6 @@
   });
   // the greeting when the talk window opens (villages.js openTalk, in the talk's language)
   put('ja', { 'talk.first': "あら、お客さん！私は{n}です。{v}へようこそ！", 'talk.firstKid': "こんにちは！{n}だよ！宇宙の探検家なの？！", 'talk.grumpy': "ああ……あなたですか。何の用ですか？", 'talk.sleepy': "うーん……寝ていました。{s}", 'folk.helloBack': ["おかえりなさい、{p}さん！", "{p}さん！また来てくれたんですね！", "また会えましたね、{p}さん！", "大好きな旅人さんが来た！"], 'dl.hiFond': ["{n}さん！会えてうれしい！", "あ、{n}さん、来てくれたんですね！", "{n}さん！ちょうどあなたのことを考えていました。"] });
+  // v0.74 · Wohnen: the house market's lines and its cards (wohnen.js)
+  put('ja', { 'wohnen.offers': ["あなたにぴったりの家が三つありますよ。見てください：", "お手伝いします！この三つの家はいかがですか："], 'wohnen.offersFree': ["ここでは好きなものを建てられます。どれかひとつ選んでください、プレゼントです："], 'wohnen.poor': ["あと{n}{cur}足りません。ここのみんなを手伝っていれば、きっと貯まりますよ。"], 'wohnen.bought': ["あなたの家です！設計図を手に持って、場所を選んでください。置いたらすぐに大工さんが来ます。"], 'wohnen.neighbour': ["ご近所へようこそ、{p}さん！", "ここに住んでくれてうれしいです、{p}さん！"], 'wohnen.discount': "ご近所の助け −{d}%", 'wohnen.plot': "土地 {w} × {d}", 'wohnen.price': "{n} {cur}", 'wohnen.free': "無料", 'wohnen.taler': "ヘリアターラー", 'wohnen.emerald': "エメラルド", 'wohnen.buy': "買う", 'wohnen.boughtTag': "✓ 購入済み" });
 })(VR);

@@ -64,6 +64,11 @@ module.exports = {
     rude: 'jesteś (taki|naprawdę|totalnie|) (głupi|brzydki|nudny|wkurzający|bezużyteczny) ; zamknij się ; stul pysk ; wkurzasz mnie ; nienawidzę cię ; spadaj ; jesteś idiotą',
     celebrate: 'zróbmy imprezę ; świętujmy ; święto lampionów ; świętujmy razem ; chcę święta dla was wszystkich ; dziś wieczorem świętujemy',
     unknown: 'ile to jest siedem razy osiem ; jaka jest najlepsza karta graficzna ; kto wygra dziś mecz ; opowiedz o {topic} ; wyjaśnij {topic} ; nienawidzę (deszczu|poniedziałków|zadań domowych) ; ta gra jest (trudna|głupia|za łatwa)',
+    ask_house: 'opowiedz mi o swoim domu ; jak jest zbudowany twój dom ; z czego jest twój dom ; kto zbudował twój dom ; ładny dom, jak go zbudowaliście ; w jakim stylu jest twój dom ; dlaczego wasze domy tak wyglądają ; z czego budujecie domy ; czy w twoim domu jest ciepło zimą',
+    ask_material: 'do czego nadaje się drewno ; co jest lepsze, drewno czy kamień ; jaki materiał jest najlepszy na dach ; z czego najlepiej budować ; czy glina jest dobra ; który materiał wytrzyma najdłużej ; jaki jest najlepszy materiał na ściany ; dlaczego budujecie z (drewna|kamienia|cegły) ; czy szkło trzyma ciepło',
+    ask_how_build: 'jak się buduje dom ; jak mam zbudować dom ; od czego zacząć budowę ; naucz mnie budować ; jak się robi dach ; jak się robi fundamenty ; jak powstaje dom ; czego potrzebuję do domu',
+    want_buy_house: 'chcę kupić dom ; czy mogę tu kupić dom ; czy są domy na sprzedaż ; ile kosztuje dom ; chcę tu mieszkać ; szukam domu dla siebie ; gdzie mogę zbudować swój dom ; czy jest jeszcze wolna działka ; pokaż mi domy na sprzedaż ; chcę mieć dom',
+    ask_architecture: 'jakie style architektury znasz ; opowiedz mi o architekturze ; co to jest mur pruski ; co to jest bauhaus ; jak budują inne ludy ; które domy uważasz za najpiękniejsze ; jak się buduje w śniegu ; jak się buduje na pustyni',
   },
   lex: {
     ask_animals: 'zwierzęta ; zwierzętach ; jeleń ; lisy ; króliki ; ptaki ; owce ; kot ; pies',
@@ -77,6 +82,10 @@ module.exports = {
     joke: 'dowcip ; coś śmiesznego',
     ask_world: 'ten świat ; twój świat ; krainy ; ludy',
     ask_origin: 'twoja kraina ; twój lud ; twoje korzenie',
+    ask_material: 'drewno ; kamień ; cegła ; cegły ; glina ; słoma ; strzecha ; łupek ; dachówka ; szkło ; beton ; stal ; bambus ; marmur ; miedź ; materiały',
+    ask_architecture: 'architektura ; style ; mur pruski ; bauhaus ; secesja ; gotyk ; katedry ; igloo ; domy na palach',
+    want_buy_house: 'kupno domu ; własny dom ; działki ; domy na sprzedaż',
+    ask_house: 'twój dom ; wasz dom ; twój dach ; wasze domy',
   },
   qf: 'opowiedz mi o {k} ; powiedz coś o {k} ; co wiesz o {k} ; a {k} ; chcę wiedzieć więcej o {k} ; {k}',
   st: {

@@ -5473,5 +5473,25 @@
     "g.set.voiceLang.tip": "The language the microphone listens for. “By itself” takes the language you last talked in, else the game's. The people answer in the language you write or speak – any of the 13.",
     "g.set.voiceLang.auto": "By itself",
     // ---- v0.73 end
+    // ---- v0.74: Wohnen — a house of your own
+    "g.wohnen.offers": ["We have three houses for you – take a look:", "I can help with that! These three houses would suit you:"],
+    "g.wohnen.offersFree": ["Here you build what you like – pick one, it is a gift:"],
+    "g.wohnen.poor": ["You still need {n} {cur} for it. Help the people here – it will come by itself."],
+    "g.wohnen.bought": ["It is yours! Hold the plan in your hand and choose the spot. The builders come as soon as you put it down."],
+    "g.wohnen.neighbour": ["Welcome to the neighbourhood, {p}!", "How lovely that you live here now, {p}!"],
+    "g.wohnen.discount": "neighbours' help −{d} %",
+    "g.wohnen.plot": "plot {w} × {d}",
+    "g.wohnen.price": "{n} {cur}",
+    "g.wohnen.free": "a gift",
+    "g.wohnen.taler": "Heliataler",
+    "g.wohnen.emerald": "emeralds",
+    "g.wohnen.buy": "Buy",
+    "g.wohnen.boughtTag": "✓ Bought",
+    "g.wohnen.how": "🏠 Hold the plan: choose the spot, R turns it, F changes the façade, right click – the builders build.",
+    "g.wohnen.homeHint": "🏠 {name} stands – your home! On the map: \"{wp}\".",
+    "g.wohnen.wp": "My home",
+    "g.wohnen.back": "{name}: the build was taken back – your deed still holds. Hold the plan and pick a new spot.",
+    "g.wohnen.deed": "bought – ready to build",
+    // ---- v0.74 end
 });
 })(typeof VR !== 'undefined' ? VR : (self.VR = self.VR || {}));

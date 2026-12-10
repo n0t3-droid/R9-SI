@@ -63,6 +63,11 @@ module.exports = {
     rude: 'eres (muy|tan|totalmente|) (tonto|estúpido|feo|pesado|aburrido|inútil) ; cállate ; cierra la boca ; me molestas ; te odio ; lárgate ; eres un idiota',
     celebrate: 'hagamos una fiesta ; celebremos ; una fiesta de linternas ; celebremos juntos ; quiero una fiesta para todos ; esta noche hay fiesta',
     unknown: 'cuánto es siete por ocho ; cuál es la mejor tarjeta gráfica ; quién gana el partido esta noche ; háblame de {topic} ; explícame {topic} ; odio (la lluvia|los lunes|los deberes) ; este juego es (difícil|tonto|demasiado fácil)',
+    ask_house: 'háblame de tu casa ; cómo está construida tu casa ; de qué está hecha tu casa ; quién construyó tu casa ; qué casa tan bonita, cómo la hicisteis ; qué estilo tiene tu casa ; por qué vuestras casas son así ; con qué construís vuestras casas ; tu casa es caliente en invierno ; cómo construís aquí vuestras casas ; de qué es vuestro tejado',
+    ask_material: 'para qué sirve la madera ; qué es mejor, madera o piedra ; qué material es mejor para un tejado ; con qué se construye mejor ; el adobe es bueno ; qué material dura más ; cuál es el mejor material para las paredes ; por qué construís con (madera|piedra|ladrillo) ; el vidrio guarda el calor',
+    ask_how_build: 'cómo se construye una casa ; cómo construyo una casa ; qué va primero al construir ; enséñame a construir ; cómo se hace un tejado ; cómo se hacen los cimientos ; cómo nace una casa ; qué necesito para una casa',
+    want_buy_house: 'quiero comprar una casa ; puedo comprar una casa aquí ; hay casas en venta ; cuánto cuesta una casa ; quiero vivir aquí ; busco un hogar ; dónde puedo construir mi casa ; queda algún terreno libre ; enséñame las casas en venta ; quiero una casa ; cuánto vale una casa ; me gustaría comprar casa aquí',
+    ask_architecture: 'qué estilos de arquitectura conoces ; háblame de arquitectura ; qué es el entramado de madera ; qué es la bauhaus ; cómo construyen otros pueblos ; qué casas te parecen las más bonitas ; cómo se construye en la nieve ; cómo se construye en el desierto ; cómo construye la gente en (japón|marruecos|noruega) ; cuáles son los edificios más bonitos del mundo',
   },
   lex: {
     ask_animals: 'los animales ; animales ; el ciervo ; los zorros ; los conejos ; los pájaros ; las ovejas ; el gato ; el perro',
@@ -76,6 +81,10 @@ module.exports = {
     joke: 'un chiste ; algo gracioso',
     ask_world: 'este mundo ; tu mundo ; las tierras ; los pueblos',
     ask_origin: 'tu tierra ; tu pueblo ; tus raíces',
+    ask_material: 'madera ; piedra ; ladrillo ; ladrillos ; adobe ; paja ; pizarra ; tejas ; vidrio ; hormigón ; acero ; bambú ; mármol ; cobre ; materiales',
+    ask_architecture: 'arquitectura ; estilos ; entramado ; bauhaus ; modernismo ; gótico ; catedrales ; iglús ; palafitos',
+    want_buy_house: 'comprar una casa ; una casa propia ; terrenos ; casas en venta',
+    ask_house: 'tu casa ; vuestra casa ; tu tejado ; vuestras casas',
   },
   qf: 'háblame de {k} ; dime algo sobre {k} ; qué sabes de {k} ; y {k} ; quiero saber más sobre {k} ; {k}',
   st: {

@@ -5473,5 +5473,25 @@
     "g.set.voiceLang.tip": "Die Sprache, auf die das Mikrofon hört. „Von selbst“ nimmt die Sprache, in der du zuletzt gesprochen hast, sonst die des Spiels. Die Leute antworten in der Sprache, in der du schreibst oder sprichst – in allen 13.",
     "g.set.voiceLang.auto": "Von selbst",
     // ---- v0.73 end
+    // ---- v0.74: Wohnen — a house of your own
+    "g.wohnen.offers": ["Wir haben drei Häuser für dich – schau sie dir an:", "Da kann ich helfen! Diese drei Häuser würden passen:"],
+    "g.wohnen.offersFree": ["Hier baut man, was man mag – such dir eins aus, es ist ein Geschenk:"],
+    "g.wohnen.poor": ["Dafür fehlen dir noch {n} {cur}. Hilf den Leuten hier – dann kommt es von selbst."],
+    "g.wohnen.bought": ["Es gehört dir! Halte den Bauplan in der Hand und such dir den Platz aus. Die Baumeister kommen, sobald du ihn hinlegst."],
+    "g.wohnen.neighbour": ["Willkommen in der Nachbarschaft, {p}!", "Schön, dass du jetzt hier wohnst, {p}!"],
+    "g.wohnen.discount": "Nachbarschaftshilfe −{d} %",
+    "g.wohnen.plot": "Grundstück {w} × {d}",
+    "g.wohnen.price": "{n} {cur}",
+    "g.wohnen.free": "geschenkt",
+    "g.wohnen.taler": "Heliataler",
+    "g.wohnen.emerald": "Smaragde",
+    "g.wohnen.buy": "Kaufen",
+    "g.wohnen.boughtTag": "✓ Gekauft",
+    "g.wohnen.how": "🏠 Halte den Bauplan: Platz wählen, R dreht, F wechselt die Fassade, Rechtsklick – die Baumeister bauen.",
+    "g.wohnen.homeHint": "🏠 {name} steht – dein Zuhause! Auf der Karte: „{wp}“.",
+    "g.wohnen.wp": "Mein Zuhause",
+    "g.wohnen.back": "{name}: der Bau wurde zurückgenommen – deine Urkunde gilt weiter. Halte den Bauplan in der Hand und such dir einen neuen Platz.",
+    "g.wohnen.deed": "gekauft – bereit zum Bauen",
+    // ---- v0.74 end
 });
 })(typeof VR !== 'undefined' ? VR : (self.VR = self.VR || {}));

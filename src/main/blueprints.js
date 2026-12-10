@@ -130,7 +130,8 @@
       const K = this.key(i), bp = this.cache.get(K.k), own = K.v.custom;
       const facade = own ? '<span style="color:#ffd27a">' + T('g.bp.own') + '</span>' : T('g.bp.facade', { i: K.vi + 1, n: K.n }) + (bp ? ' · ' + bp.skin + (bp.mirror ? T('g.bp.mirrored') : '') : '');
       const at = this.at, where = !bp ? T('g.bp.drawing') : !at ? T('g.bp.lookGround') : at.ok ? T('g.bp.lot', { w: cat.lot[0], d: cat.lot[1], h: bp.top + 1 }) : `<span style="color:#ff8a8a">${at.why}</span>`;
-      return T('g.bp.hud', { name: cat.name, facade, where, only: this.g.player.creative ? '' : T('g.bp.onlyCreative') });
+      const deed = VR.Wohnen && VR.Wohnen.deedOf(this.g, i);
+      return T('g.bp.hud', { name: cat.name, facade, where, only: this.g.player.creative ? '' : deed ? ' · ' + T('g.wohnen.deed') : T('g.bp.onlyCreative') });
     }
     outlines(out) {
       const at = this.at; if (!at) return;
@@ -146,11 +147,13 @@
     build(p, i) {
       const g = this.g, at = this.at;
       if (!at) return;
-      if (!p.creative) { this.hint(T('g.bp.mode'), 2600); return; }
+      const WO = VR.Wohnen, deed = !!(WO && WO.deedOf(g, i));   // (v0.74: a house bought from the people is built in any mode)
+      if (!p.creative && !deed) { this.hint(T('g.bp.mode'), 2600); return; }
       if (!at.ok) { this.hint(at.why, 2200); return; }
       const P = this.plan(), name = P.CATALOGUE[i].name;
       const t0 = performance.now(), n = this.buildAt(at, name + (at.bp.custom ? ' ★' : ''));
       if (!n) { this.hint(T('g.bp.standing'), 1600); return; }
+      if (deed) WO.placed(g, i, at, name + (at.bp.custom ? ' ★' : ''), this.siteStarted);
       g.audio.place(R.byName.stone.defaultState);
       g.particles && g.particles.spark && g.particles.spark(at.ox + 0.5, at.F + 1, at.oz + 0.5, [0.5, 0.9, 1], 30, 4);
       // (a construction site says so itself; at once: how many blocks)
