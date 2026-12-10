@@ -67,6 +67,18 @@
       d.appendChild(seg); d.insertAdjacentHTML('beforeend', tipOf(item));
       return d;
     }
+    // v0.73 · a list to choose from (too many for buttons: the microphone's language) — an option [value, key] or
+    // [value, text, true] (the languages' own names)
+    if (item.t === 'select') {
+      const d = el('div', 'setrow'); d.dataset.key = item.key;
+      d.innerHTML = `<div class="sethead"><label>${label}</label>${badge(item)}</div>`;
+      const sel = el('select', 'setsel'); sel.setAttribute('aria-label', T(item.lab));
+      for (const o of item.opts) { const op = document.createElement('option'); op.value = o[0]; op.textContent = o[2] ? o[1] : T(o[1]); if (o[2]) op.lang = o[0]; sel.appendChild(op); }
+      sel.value = S[item.key] === undefined ? item.def : S[item.key];
+      sel.onchange = () => { S[item.key] = sel.value; after(item.key); game.saveSettings(); };
+      d.appendChild(sel); d.insertAdjacentHTML('beforeend', tipOf(item));
+      return d;
+    }
     if (item.t === 'preset') {
       const d = el('div', 'setrow'); d.dataset.key = 'preset';
       d.innerHTML = `<div class="sethead"><label>${esc(T(item.lab))}</label></div>`;

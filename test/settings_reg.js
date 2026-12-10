@@ -27,7 +27,7 @@ check(S.GROUPS.every(g => hasBoth(g.lab) && g.de && g.en && S.SECTIONS[g.id]), '
 check(S.GROUPS[0].de === 'Bild' && S.GROUPS[1].de === 'Klang' && S.GROUPS[2].de === 'Spiel', 'the German group names are Bild, Klang, Spiel');
 
 console.log('b · entries');
-const TYPES = ['slider', 'switch', 'choice', 'preset', 'action', 'info'];
+const TYPES = ['slider', 'switch', 'choice', 'select', 'preset', 'action', 'info'];
 const groupIds = S.GROUPS.map(g => g.id);
 check(S.ITEMS.every(x => groupIds.includes(x.g)), 'every entry belongs to a known group');
 check(S.ITEMS.every(x => S.SECTIONS[x.g].includes(x.sec)), 'every entry sits in a known section of its group');

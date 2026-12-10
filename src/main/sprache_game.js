@@ -21,11 +21,20 @@
     try {
       VR.Settings.add({ key: 'voiceOut', g: 'snd', sec: 'vol', t: 'switch', lab: 'g.set.voiceOut', tip: 'g.set.voiceOut.tip', def: true });
       VR.Settings.add({ key: 'voiceIn', g: 'play', sec: 'play', t: 'switch', lab: 'g.set.voiceIn', tip: 'g.set.voiceIn.tip', def: false });
+      // v0.73: the language the microphone listens for (the browser must be told): by itself = the language of the talk
+      // so far, else the game's; or one of the 13 (their own names)
+      const LS = VR.I18N && VR.I18N.langs ? VR.I18N.langs : [];
+      VR.Settings.add({ key: 'voiceLang', g: 'play', sec: 'play', t: 'select', lab: 'g.set.voiceLang', tip: 'g.set.voiceLang.tip', def: '', opts: [['', 'g.set.voiceLang.auto']].concat(LS.map((l) => [l[0], l[1], true])) });
     } catch (e) { /* the panel's */ }
   }
   SG.spaceT = -1e9; SG.last = null; SG.lastT = -1e9;
   const pickOf = (L) => (L.length ? L[Math.floor(Math.random() * L.length)] : '');
-  const fill = (s, v) => { for (const q in v || {}) s = s.split('{' + q + '}').join(v[q] === undefined || v[q] === null ? '' : String(v[q])); return s; };
+  // {q} → the value; {q:Haus|Häuser} → the form for the number q (i18n.js plural, in the language of the moment)
+  const fill = (s, v) => String(s).replace(/\{(\w+)(?::([^{}]*))?\}/g, (m, q, f) => {
+    if (!v || !(q in v)) return m;
+    const x = v[q] === undefined || v[q] === null ? '' : v[q];
+    return f !== undefined ? (VR.I18N && VR.I18N.plural ? VR.I18N.plural(x, f) : f.split('|').pop()) : String(x);
+  });
   const one = (k, v) => fill(pickOf(TL(k)) || T(k, null, ''), v);
   const pname = (g) => { const n = g.settings && g.settings.playerName; return n && String(n).trim() ? String(n).trim().slice(0, 24) : T('g.talk.traveler'); };
   const now = (g) => (g.villages ? g.villages.time : 0);
@@ -35,6 +44,31 @@
   const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
   // the player asked for space (busy, alone): no one starts a talk with them until then (the greetings only wave)
   SG.quiet = (g) => !!(g && g.villages && SG.spaceT > g.villages.time);
+
+  // ---------------------------------------------------------------- the talk's language (v0.73)
+  // What you write or say is recognised (sprache.js lang: the script, else the language head, leaning to the language of
+  // the talk so far) and they answer in it: their words from the people's tables (sprache_la … lf.js) laid over the
+  // game's own for the moment of the answer — the rest of the game stays in the language you chose.
+  SG.talkLang = null;
+  SG.hasLang = (L) => L === 'de' || L === 'en' || !!(L && VR.SpracheLang && VR.SpracheLang[L]);
+  SG.myLang = () => { const I = VR.I18N, L = SG.talkLang || (I && I.lang); return SG.hasLang(L) ? L : 'en'; };
+  SG.langOf = function (text) {
+    const S = VR.Sprache, prior = SG.myLang();
+    const L = S && S.lang ? S.lang(text, prior) : prior;
+    return SG.hasLang(L) ? L : prior;
+  };
+  // fn() with the game's words in language L (de and en are the game's own tables; another language's table holds the
+  // people's words, everything else falls back to English as it always does)
+  SG.inLang = function (L, fn) {
+    const I = VR.I18N;
+    if (!I || !L || !SG.hasLang(L)) return fn();
+    const own = L !== 'de' && L !== 'en', tab = own ? VR.SpracheLang[L] : null;
+    if (L === I.lang && !own) return fn();
+    const lang0 = I.lang, had = Object.prototype.hasOwnProperty.call(I.dict, L), d0 = I.dict[L];
+    if (own) I.dict[L] = d0 ? Object.assign({}, d0, tab) : tab;
+    I.lang = L;
+    try { return fn(); } finally { I.lang = lang0; if (own) { if (had) I.dict[L] = d0; else delete I.dict[L]; } }
+  };
 
   // ---------------------------------------------------------------- who is spoken to
   SG.target = function (g, text) {
@@ -64,10 +98,11 @@
     if (panel) SG.log(g, T('g.chat.you'), text, true);
     const names = a.vil && a.vil.people ? a.vil.people.map((q) => q.name) : [];
     const u = VR.Sprache.understand(text, { names });
+    const L = SG.talkLang = u.lang = SG.langOf(text);
     SG.u = u;
     let r = null;
-    try { r = SG.respond(g, a, u, text, panel); } catch (e) { console.warn('sprache', e); r = { say: one('g.sp.unknown') }; }
-    if (r && r.say) SG.say(g, a, r.say, panel);
+    SG.inLang(L, () => { try { r = SG.respond(g, a, u, text, panel); } catch (e) { console.warn('sprache', e); r = { say: one('g.sp.unknown') }; } });
+    if (r && r.say) SG.say(g, a, r.say, panel, L);
     return true;
   };
   SG.respond = function (g, a, u, text, panel) {
@@ -91,27 +126,23 @@
     return SG.reply(V, a, u);
   };
   // they say it: the speech bubble (longer for a longer line) and the voice — in the world nothing more, the view stays
-  // free (the chat line shows only what you said); in the talk window also its log
-  SG.say = function (g, a, text, panel) {
+  // free (the chat line shows only what you said); in the talk window also its conversation (villages.js talkText)
+  SG.say = function (g, a, text, panel, L) {
     a.say(text, Math.min(10, 2.4 + text.length / 15));
-    if (panel) { SG.log(g, a.p.name, text, false); if (g.villages && g.villages.talkText) g.villages.talkText(text); }
-    SG.speak(g, a, text);
+    if (panel && g.villages && g.villages.talkText) g.villages.talkText(text);
+    SG.speak(g, a, text, L);
   };
-  // the long talk's log in the talk window (the last 40 lines)
-  SG.log = function (g, who, text, mine) {
-    if (typeof document === 'undefined') return;
-    const el = document.getElementById('tk_log'); if (!el) return;
-    const d = document.createElement('div'); d.className = mine ? 'me' : 'them';
-    const b = document.createElement('b'); b.textContent = who + ': '; d.appendChild(b); d.appendChild(document.createTextNode(text));
-    el.appendChild(d); while (el.children.length > 40) el.firstChild.remove();
-    el.style.display = 'block'; el.scrollTop = el.scrollHeight;
-  };
-  // the voice: the browser's speech on your computer; the pitch by age and person, the voice by person, the game's language
-  SG.voiceLang = () => { const I = VR.I18N; return I && I.locale ? I.locale() : (I && I.lang === 'de' ? 'de-DE' : 'en-GB'); };
-  SG.speak = function (g, a, text) {
+  // your line in the talk window's conversation (villages.js chatAdd)
+  SG.log = function (g, who, text, mine) { const V = g && g.villages; if (V && V.chatAdd) V.chatAdd(!!mine, text); };
+  // the voice: the browser's speech on your computer; the pitch by age and person, the voice by person, the language of
+  // the line (the talk's, else the game's)
+  SG.voiceLang = (L) => { const I = VR.I18N, c = L || SG.myLang(); return I && I.info ? I.info(c)[2] : (c === 'de' ? 'de-DE' : 'en-GB'); };
+  // the microphone's language: the one chosen in ⚙ Spiel, else the talk's so far, else the game's
+  SG.micLang = (g) => SG.voiceLang(g && g.settings && g.settings.voiceLang && SG.hasLang(g.settings.voiceLang) ? g.settings.voiceLang : null);
+  SG.speak = function (g, a, text, L) {
     try {
       if (!g.settings || g.settings.voiceOut === false || typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return;
-      const lang = SG.voiceLang(), pre = lang.slice(0, 2).toLowerCase();
+      const lang = SG.voiceLang(L), pre = lang.slice(0, 2).toLowerCase();
       const u = new SpeechSynthesisUtterance(String(text).replace(/[*_~]/g, ''));
       u.lang = lang;
       const vs = speechSynthesis.getVoices().filter((v) => v.lang && v.lang.toLowerCase().indexOf(pre) === 0);
@@ -132,7 +163,7 @@
     try {
       if (SG.rec) { try { SG.rec.stop(); } catch (e) { /* */ } SG.rec = null; return false; }
       const R = SG.micAPI(), rec = new R();
-      rec.lang = SG.voiceLang(); rec.interimResults = false; rec.maxAlternatives = 1;
+      rec.lang = SG.micLang(g); rec.interimResults = false; rec.maxAlternatives = 1;
       rec.onresult = (e) => { const t = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : ''; if (t) onText(t); };
       rec.onerror = () => { SG.rec = null; if (onEnd) onEnd(); };
       rec.onend = () => { SG.rec = null; if (onEnd) onEnd(); };
@@ -153,7 +184,7 @@
     a.showing = null;
     if (V.talking === a && V.closeTalk) { V.talking = null; if (g.ui && g.ui.resume) g.ui.resume(); }
     V.setAct(a, { type: 'away', len: 6 });
-    return one(why === 'hit' ? 'g.sp.hit' : 'g.sp.rude');
+    return SG.inLang(SG.myLang(), () => one(why === 'hit' ? 'g.sp.hit' : 'g.sp.rude'));
   };
   // every frame (villages.js update): an unanswered question is dropped without a word, the person asks why you came
   // (once a game day, when you stand with them), the festival for you
@@ -180,7 +211,7 @@
       M.whyDay = day;
       a.asked = 'why'; a.askedT = t;
       a.lookAt = [p[0], p[1] + 1.5, p[2]]; a.waveT = 1.2;
-      SG.say(g, a, one('g.sp.askWhy', { p: pname(g) }), false);
+      { const L = SG.myLang(); SG.say(g, a, SG.inLang(L, () => one('g.sp.askWhy', { p: pname(g) })), false, L); }
       if (g.ui && g.ui.chatLine && !SG.hinted) { SG.hinted = true; g.ui.chatLine(T('g.sp.hint'), '#9fb4c8'); }
       SG.last = a; SG.lastT = t;
       break;
@@ -220,7 +251,8 @@
   SG.reply = function (V, a, u) {
     const g = V.g, d = a.dr, P = a.vil ? a.vil.plan : null, k = u.intent, pn = pname(g), W = VR.Waerme;
     const LD = P && P.land, PE = LD && VR.Names && VR.Names.PEOPLES ? VR.Names.PEOPLES[LD.k] : null, de = VR.I18N && VR.I18N.lang === 'de';
-    const base = { n: a.p.name, p: pn, v: a.vil ? a.vil.name : '', l: LD && LD.name ? LD.name : '', pp: PE ? (de ? PE.de : PE.en) : '' };
+    const shown = (x) => (VR.Names && VR.Names.shown ? VR.Names.shown(x) : x);   // (a village's name as the game shows it in this language)
+    const base = { n: a.p.name, p: pn, v: a.vil ? shown(a.vil.name) : '', l: LD && LD.name ? shown(LD.name) : '', pp: PE ? (de ? PE.de : PE.en) : '' };
     const S = (key, extra) => one(key, Object.assign({}, base, extra || {}));
     const wb0 = W ? W.wb(d) : 0, warm = (why) => { if (W) W.gain(g, a, wb0, why); };
     const bestPlace = () => (d && d.P && d.P.length ? d.P.slice().sort((x, y) => y[3] - x[3])[0] : null);
@@ -299,8 +331,9 @@
         return { say: S('g.sp.where', { dir: V.compass(at[0] - p0[0], at[1] - p0[2]), d: Math.round(Math.hypot(at[0] - p0[0], at[1] - p0[2])) }) };
       }
       case 'ask_history': {
-        const CG = VR.ChronikGame, C = VR.Chronik, view = g._chr && g._chr.view;
-        if (CG && CG.newsFor && C && C.text && view) { try { const e = CG.newsFor(g, a.vil, () => false); if (e) return { say: S('g.sp.history', { ev: C.text(e, view) }) }; } catch (e) { /* no news */ } }
+        const CG = VR.ChronikGame, C = VR.Chronik, view = g._chr && g._chr.view, I = VR.I18N;
+        // (the chronicle writes German and English: in another language they tell what they built)
+        if (CG && CG.newsFor && C && C.text && view && I && (I.lang === 'de' || I.lang === 'en')) { try { const e = CG.newsFor(g, a.vil, () => false); if (e) return { say: S('g.sp.history', { ev: C.text(e, view) }) }; } catch (e) { /* no news */ } }
         const built = a.vil && a.vil.st && a.vil.st.built ? a.vil.st.built.length : 0;
         return { say: built ? S('g.sp.historyBuilt', { k: built }) : S('g.sp.historyQuiet') };
       }
@@ -414,8 +447,9 @@
     if (a.role === 'builder' && st.proj && P.lots[st.proj.lot]) { const lot = P.lots[st.proj.lot], pct = Math.round(100 * st.proj.i / Math.max(1, lot.ops.length)); return one('g.sp.workNow.builder', { pct }); }
     if (a.role === 'builder' && st.repairs && st.repairs.length) return one('g.sp.workNow.repair', { k: st.repairs.length });
     if (a.role === 'farmer' && P.farms && P.farms.length) return one('g.sp.workNow.farmer', { k: st.stats ? st.stats.harvest | 0 : 0 });
-    const L = TL('g.sp.workNow.' + a.role);
-    return L.length ? one('g.sp.workNow.' + a.role) : one('g.sp.workNow.any', { job: VR.Folk && VR.Folk.roleTitle ? VR.Folk.roleTitle(a.role) : a.role });
+    // (a builder without a house to build, a farmer without fields: their lines need the numbers — the plain one then)
+    const L = a.role === 'builder' || a.role === 'farmer' ? [] : TL('g.sp.workNow.' + a.role), job0 = VR.Folk && VR.Folk.roleTitle ? VR.Folk.roleTitle(a.role) : a.role;
+    return L.length ? one('g.sp.workNow.' + a.role) : one('g.sp.workNow.any', { job: VR.I18N && VR.I18N.lang === 'de' ? job0 : String(job0).toLowerCase() });
   };
   // "show me": they go to their work and do it while you watch, telling you about it a line at a time (villages.js keeps
   // them at it while the showing lasts — act 'work' with a.showing)
@@ -429,23 +463,25 @@
   // the showing's next line, every 8 s while you watch (within 20 blocks); then a last word
   SG.showStep = function (V, a, dt) {
     const s = a.showing; if (!s) return;
-    const g = V.g, near = d2(a, g.player.pos) < 20 * 20;
-    if (V.time > s.until || !near) { a.showing = null; if (near) SG.say(g, a, one('g.sp.showEnd', { p: pname(g) }), V.talking === a); return; }
+    const g = V.g, near = d2(a, g.player.pos) < 20 * 20, L = SG.myLang();
+    if (V.time > s.until || !near) { a.showing = null; if (near) SG.say(g, a, SG.inLang(L, () => one('g.sp.showEnd', { p: pname(g) })), V.talking === a, L); return; }
     s.next -= dt;
     if (s.next > 0 || a.bubble) return;
     s.next = 8;
-    const line = s.i === 1 ? SG.workNow(V, a) : s.lines[s.i % Math.max(1, s.lines.length)];
+    const line = s.i === 1 ? SG.inLang(L, () => SG.workNow(V, a)) : s.lines[s.i % Math.max(1, s.lines.length)];
     s.i++;
-    if (line) SG.say(g, a, line, V.talking === a);
+    if (line) SG.say(g, a, line, V.talking === a, L);
     if (s.i > Math.max(3, s.lines.length + 1)) s.until = Math.min(s.until, V.time + 6);
   };
-  // the festival asked for in words (or the talk window's button): wunschfest.js, paid in warmth
+  // the festival asked for in words (or the talk window's button): wunschfest.js, paid in warmth — in the talk's language
   SG.fest = function (g, a) {
-    const WF = VR.Wunschfest; if (!WF) return one('g.sp.unsure');
-    const r = WF.start(g, a.vil);
-    if (r === 'poor') return one('g.wfest.need', { c: WF.COST, n: VR.Waerme ? VR.Waerme.have(g) : 0 });
-    if (r === 'busy' || r === 'none') return one(r === 'busy' ? 'g.wfest.busy' : 'g.wfest.noPlaza');
-    a.expr = 'joy'; a.exprT = 2.5;
-    return one('g.wfest.' + r, { p: pname(g) });
+    return SG.inLang(SG.myLang(), () => {
+      const WF = VR.Wunschfest; if (!WF) return one('g.sp.unsure');
+      const r = WF.start(g, a.vil);
+      if (r === 'poor') return one('g.wfest.need', { c: WF.COST, n: VR.Waerme ? VR.Waerme.have(g) : 0 });
+      if (r === 'busy' || r === 'none') return one(r === 'busy' ? 'g.wfest.busy' : 'g.wfest.noPlaza');
+      a.expr = 'joy'; a.exprT = 2.5;
+      return one('g.wfest.' + r, { p: pname(g) });
+    });
   };
 })(VR);

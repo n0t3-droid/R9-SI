@@ -831,7 +831,40 @@ Ein geteiltes Spiel sendet solche Zeilen nicht.</p>
 <p>Ein Hungriger satt (\(f\): 0,2 → 0,75, \(m\): 0,5 → 0,65): \(\Delta\operatorname{wb}=0{,}6\cdot0{,}15+0{,}1\cdot0{,}55=0{,}145\),
 also 9. Ein freundliches Wort, das nichts ändert, gibt nichts; von einem Menschen höchstens 30 am Tag; eine erfüllte Bitte 12
 dazu. Das Erste, was Wärme kauft (40): ein Fest für dich — das Dorf feiert sein Laternenfest eigens für dich, sagt, für wen es
-ist, und wer dich mag, kommt mit einem warmen Wort vorbei.</p>
+ist, und wer dich mag, kommt mit einem warmen Wort vorbei. (Seit v0.73 versteht dasselbe Netz dreizehn Sprachen — 16.18.)</p>
+
+<h3>16.18 Dreizehn Sprachen — und ein Gespräch wie ein Chat</h3>
+<p class="src">src/main/sprache_la.js … sprache_lf.js · lab/sprache/lang/*.js · src/shared/sprache.js (lang) · src/main/i18n.js (plural) · src/main/sprache_game.js (inLang) · src/main/villages.js (chatAdd) · test/sprache.js (k–n)</p>
+<p>Dasselbe Netz (16.17) versteht jetzt Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch,
+Polnisch, Türkisch, Russisch, Arabisch, Chinesisch und Japanisch — gelernt aus eigenen Sätzen in jeder Sprache (182 000
+Beispiele). In den Schriften ohne Leerzeichen zählen die einzelnen Zeichen (Gewicht 1) und die Zeichenpaare (1,5); vorher wird
+vereinheitlicht: NFC, die arabischen Vokalzeichen fort, أ إ آ → ا. Mehr Sprachen brauchen mehr Fächer: \(D=8192\),
+\(h\in\mathbb R^{48}\), im Spiel 657 KB.</p>
+<p><b>Welche Sprache?</b> Die Schrift entscheidet sofort: Arabisch, Kyrillisch (Russisch), Kana (Japanisch), nur Han
+(Chinesisch — außer das Gespräch war schon japanisch). Für die lateinischen Schriften entscheidet ein zweiter kleiner Kopf auf
+denselben Merkmalen, eine Softmax-Regression:</p>
+\[ z_c=b_c+s_c\sum_k w_{c,i_k}\,x_k+P\,[\,c=c_{\text{vorher}}\,],\qquad \hat c=\arg\max_c z_c,\qquad P=1{,}5 \]
+<p>Der Zuschlag \(P\) für die Sprache des Gesprächs bisher hält kurze Zeilen („ok“, „ja“) in ihr. Gemessen: zurückgehaltene
+Zeilen 95,7 % richtig, Zeilen aus 1–3 Wörtern 90 %; 132 frische Alltagssätze in den elf neuen Sprachen (keiner steht im
+Korpus — gegen jede Vorlage geprüft): 100 %.</p>
+<p><b>Wie gut verstanden?</b> Ehrlich, auf nie gesehenen Vorlagen: 64 % insgesamt (de 79, en 79, es 78, pt 71, fr 66, it 63,
+nl 61, ru 55, ja 55, ar 53, tr 51, zh 49, pl 48 %) — die neuen Sprachen haben weniger Vorlagen und mehr Wortformen. Auf den
+frischen Alltagssätzen: 88 % (die schwächste Sprache 67 %). Ist das Netz unsicher, fragt die Person freundlich nach.</p>
+<p><b>Antworten in deiner Sprache.</b> Jede Antwort entsteht in der erkannten Sprache \(L\): Für den Augenblick der Antwort
+liegt die Tabelle der Menschen über der des Spiels,</p>
+\[ t_L(k)=\begin{cases}T_L(k)&k\in T_L\\[2pt] T_{\text{en}}(k)&\text{sonst,}\end{cases} \]
+<p>danach ist alles wie vorher (der Test prüft auch das). Die Stimme spricht \(L\) (fr-FR, ja-JP …), das Mikrofon hört auf
+\(L\) — oder auf die Sprache, die du in ⚙ Spiel gewählt hast. Die übrige Oberfläche bleibt in der Sprache des Spiels.</p>
+<p><b>Zahlen und Wörter.</b> „1 Jahr, 2 Jahre“ heißt im Russischen „1 год, 2 года, 5 лет, 21 год“. Die Tabellen schreiben
+<code>{n:год|года|лет}</code>; welches Wort, sagen die Pluralklassen der Sprache (CLDR, im Browser <code>Intl.PluralRules</code>):
+zwei Formen (eins · andere), drei (eins · wenige · viele: Russisch, Polnisch), sechs (null · eins · zwei · wenige · viele ·
+andere: Arabisch).</p>
+<p><b>Niemand ist hier Mann oder Frau.</b> Die Menschen tragen kein solches Zeichen, du auch nicht. Darum sagt niemand „ich
+bin müde“ mit einer Endung, die es verriete (fatigué/fatiguée, устал/устала, zmęczony/zmęczona), sondern „Je n'ai plus de
+forces“, „Сил совсем нет“, „Brak mi sił“, „لا طاقة لي“.</p>
+<p><b>Das Gespräch.</b> V öffnet ein Gespräch wie einen Chat: groß, ganz auf die Worte gerichtet — ihre links, deine rechts
+(Arabisch von rechts nach links), deine Zeile unten. Was sonst da ist — wer sie sind, Handeln, Schenken, deine Wärme — liegt
+hinter ⋯.</p>
 
 <h2 id="schluss">17 · Offen und frei</h2>
 <p>R9-SI ist ein unabhängiges, nicht-kommerzielles Hobbyprojekt. Der vollständige Quelltext liegt auf GitHub; das Spiel ist

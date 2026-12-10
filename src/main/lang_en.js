@@ -5465,5 +5465,13 @@
     "g.sp.unknown": ["I don't quite understand … Could you say it another way?", "Hm? I don't know about that. Ask me about the village, the water, the animals – or how I am."],
     "g.sp.unsure": ["I'm not sure what you mean. Could you say it differently?"],
     // ---- v0.72 end
+    // ---- v0.73: the talk in all 13 languages, the big chat
+    "g.talk.more": "More: who they are, trade, give, your warmth",
+    "g.talk.send": "Send",
+    "g.talk.aboutEnd": ".",
+    "g.set.voiceLang": "Microphone language",
+    "g.set.voiceLang.tip": "The language the microphone listens for. “By itself” takes the language you last talked in, else the game's. The people answer in the language you write or speak – any of the 13.",
+    "g.set.voiceLang.auto": "By itself",
+    // ---- v0.73 end
 });
 })(typeof VR !== 'undefined' ? VR : (self.VR = self.VR || {}));

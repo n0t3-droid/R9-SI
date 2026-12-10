@@ -19,8 +19,22 @@
   I.add = function (lang, table) { if (VR.Names && VR.Names.fixTable) VR.Names.fixTable(lang, table); Object.assign(I.dict[lang] || (I.dict[lang] = {}), table); };
   // n-names: a fallback text written at the call gets VR.Names' renames too (an old word in a new line still shows new)
   const fx = (s) => (VR.Names && VR.Names.fixText && typeof s === 'string' ? VR.Names.fixText(I.lang === 'de' ? 'de' : 'en', s) : s);
+  // v0.73 · a word that follows a number: {n:Haus|Häuser} — the forms in the order of the language's plural classes
+  // (Intl.PluralRules): two forms one · other (German, English, French …), three one · few · many (Russian, Polish),
+  // six zero · one · two · few · many · other (Arabic)
+  const PR = {}, CATS = { 2: ['one', 'other'], 3: ['one', 'few', 'many'], 4: ['one', 'few', 'many', 'other'], 6: ['zero', 'one', 'two', 'few', 'many', 'other'] };
+  I.plural = function (n, forms, lang) {
+    const f = String(forms).split('|'); if (f.length < 2) return f[0];
+    const L = lang || I.lang || 'en', x = Number(n);
+    let c = 'other';
+    try { c = (PR[L] || (PR[L] = new Intl.PluralRules(L))).select(x); } catch (e) { c = x === 1 ? 'one' : 'other'; }
+    const cats = CATS[f.length] || CATS[2];
+    let i = cats.indexOf(c);
+    if (i < 0) i = f.length === 3 && c === 'other' ? 2 : f.length === 2 ? 1 : f.length - 1;
+    return f[Math.min(i, f.length - 1)];
+  };
   // (f-polish6: a name passed in — a village's, a place's — gets the renames too, so a line and the minimap agree)
-  const fill = (s, v) => (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (v[k] !== undefined ? fx(v[k]) : m)) : String(s));
+  const fill = (s, v) => (v ? String(s).replace(/\{(\w+)(?::([^{}]*))?\}/g, (m, k, f) => (v[k] === undefined ? m : f !== undefined ? I.plural(v[k], f) : fx(v[k]))) : String(s));
   I.t = function (key, vars, fallback) {
     let s;
     const d = I.dict[I.lang]; if (d) s = d[key];

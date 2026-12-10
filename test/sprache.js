@@ -5,7 +5,7 @@
 //  c · kindness: hate and aimed insults are caught (and called 'rude' whatever the network says), kind and harmless
 //      lines are not ("kopf hoch", "ich bin so dumm heute", "this game is stupid")
 //  d · the slots: the place, the food, a name of the village (a letter off allowed)
-//  e · fast and small: one sentence under half a millisecond on average, the model under 300 KB
+//  e · fast and small: one sentence under half a millisecond on average, the model under 800 KB (13 languages)
 //  f · every meaning gets an answer in German and in English: a line without a gap ({…}) or a raw key
 //  g · warmth is the good done: a hungry one fed ≈ 9, nothing when nothing changes, at most 30 a day from one person,
 //      a new day starts again, a guest keeps none, the festival's 40 are spent once
@@ -13,6 +13,15 @@
 //      people who like you come by with a warm word, each once
 //  i · busy and alone give space (no one starts a talk), rudeness keeps them away until a sorry
 //  j · every line the talks use is there in German and in English
+// v0.73 · the people in all 13 languages (src/main/sprache_la … lf.js, sprache_game.js inLang):
+//  k · fresh everyday sentences in the 11 other languages (none of them in the corpus — checked against every template):
+//      80 % or more understood in all, 60 % or more in each; the language of each line found (95 % or more)
+//  l · every meaning answered in all 13 languages without a gap or a raw key; every table has every line the French one
+//      has (the same kind: a list or a word); the game's own language and tables are back as they were afterwards
+//  m · a talk: what you write is answered in its language (French, Japanese, back to English), a short line keeps the
+//      language of the talk, the voice speaks it (fr-FR, ja-JP), the microphone listens for it unless one is chosen
+//  n · a word after a number takes its form (Russian 1 · 2 · 5 · 21, Polish, Arabic's six, German) — in the game's
+//      tables too ({n:Haus|Häuser})
 //   node test/sprache.js
 'use strict';
 global.self = global;
@@ -20,7 +29,7 @@ const VR = require('./load_shared.js');
 global.VR = VR;
 for (const f of ['i18n', 'lang_en', 'lang_de']) require('../src/main/' + f + '.js');
 require('../src/shared/sprache.js'); require('../src/shared/sprache_model.js');
-for (const f of ['waerme', 'wunschfest', 'sprache_game']) require('../src/main/' + f + '.js');
+for (const f of ['waerme', 'wunschfest', 'sprache_la', 'sprache_lb', 'sprache_lc', 'sprache_ld', 'sprache_le', 'sprache_lf', 'sprache_game']) require('../src/main/' + f + '.js');
 const fs = require('fs');
 const S = VR.Sprache, SG = VR.SpracheGame, W = VR.Waerme, WF = VR.Wunschfest, I = VR.I18N;
 let fails = 0;
@@ -76,7 +85,7 @@ check(sl1.place === 'lake' && sl2.food === 'bread' && sl3.name === 'Mira', 'd ·
   const t0 = process.hrtime.bigint(); const lines = NEW.concat(NEW_EN).map((x) => x[0]);
   for (let k = 0; k < 2000; k++) S.understand(lines[k % lines.length]);
   const ms = Number(process.hrtime.bigint() - t0) / 1e6 / 2000, kb = fs.statSync(__dirname + '/../src/shared/sprache_model.js').size / 1024;
-  check(ms < 0.5 && kb < 300, 'e · fast and small', ms.toFixed(3) + ' ms a sentence, model ' + kb.toFixed(0) + ' KB');
+  check(ms < 0.5 && kb < 800, 'e · fast and small', ms.toFixed(3) + ' ms a sentence, model ' + kb.toFixed(0) + ' KB');
 }
 
 // ---- a village of three to talk with (the village manager's few functions the talks call)
@@ -172,6 +181,98 @@ const mkG = () => {
   const miss = [];
   for (const k of keys) for (const lang of ['de', 'en']) if (I.dict[lang][k] === undefined) miss.push(lang + ':' + k);
   check(!miss.length, 'j · every line of the talks in German and English', miss.length ? miss.slice(0, 6).join(', ') : keys.size + ' keys');
+}
+// ---- k · fresh sentences in the other 11 languages
+{
+  const FRESH = {
+    fr: [['coucou, tu vas bien ?', 'how_are_you'], ['c\'est quoi ton prénom ?', 'ask_name'], ['tu bosses dans quoi ?', 'ask_job'], ['il y a un lac par ici ?', 'ask_river'], ['tu veux venir marcher avec moi ?', 'invite_walk'], ['je me sens tellement seul aujourd\'hui', 'feel_sad'], ['raconte-moi une histoire, s\'il te plaît', 'story'], ['tu as une bonne blague pour moi ?', 'joke'], ['je te remercie de tout cœur', 'thanks'], ['bonne nuit, à bientôt', 'bye'], ['tu es vraiment trop mignon', 'compliment'], ['quel temps fait-il dehors ?', 'ask_weather']],
+    es: [['buenas, ¿cómo estás?', 'how_are_you'], ['¿y tú quién eres?', 'ask_name'], ['¿cuál es tu oficio?', 'ask_job'], ['¿hay algún lago cerca?', 'ask_river'], ['¿te apetece pasear conmigo?', 'invite_walk'], ['me siento muy solo hoy', 'feel_sad'], ['cuéntame un cuento', 'story'], ['¿te sabes algún chiste?', 'joke'], ['gracias de verdad', 'thanks'], ['nos vemos pronto, chao', 'bye'], ['eres un encanto', 'compliment'], ['¿qué tiempo hace hoy?', 'ask_weather']],
+    it: [['ehi, tutto bene?', 'how_are_you'], ['tu chi sei?', 'ask_name'], ['e tu di che ti occupi?', 'ask_job'], ['c\'è un lago qui vicino?', 'ask_river'], ['ti va di passeggiare con me?', 'invite_walk'], ['mi sento molto solo oggi', 'feel_sad'], ['mi racconti una fiaba?', 'story'], ['conosci qualche barzelletta?', 'joke'], ['grazie di cuore', 'thanks'], ['ci vediamo presto, ciao ciao', 'bye'], ['sei proprio un tesoro', 'compliment'], ['che tempo fa oggi?', 'ask_weather']],
+    pt: [['oi, como estás?', 'how_are_you'], ['e tu, quem és?', 'ask_name'], ['trabalhas em quê?', 'ask_job'], ['há algum lago aqui perto?', 'ask_river'], ['apetece-te passear comigo?', 'invite_walk'], ['sinto-me muito sozinho hoje', 'feel_sad'], ['conheces alguma história bonita?', 'story'], ['sabes alguma piada?', 'joke'], ['muito obrigada mesmo', 'thanks'], ['até logo, adeus', 'bye'], ['és um amor', 'compliment'], ['como está o tempo hoje?', 'ask_weather']],
+    nl: [['hallo, alles goed met je?', 'how_are_you'], ['wie ben jij eigenlijk?', 'ask_name'], ['wat voor werk doe je?', 'ask_job'], ['is er hier ergens een meer?', 'ask_river'], ['heb je zin om met mij te wandelen?', 'invite_walk'], ['ik voel me zo eenzaam vandaag', 'feel_sad'], ['vertel me een verhaal', 'story'], ['ken jij een mop?', 'joke'], ['dank je wel, echt', 'thanks'], ['tot ziens, tot snel', 'bye'], ['je bent een schat', 'compliment'], ['wat voor weer is het vandaag?', 'ask_weather']],
+    pl: [['hej, co słychać?', 'how_are_you'], ['a ty kim jesteś?', 'ask_name'], ['co robisz zawodowo?', 'ask_job'], ['czy jest tu gdzieś jezioro?', 'ask_river'], ['masz ochotę na spacer ze mną?', 'invite_walk'], ['czuję się dziś bardzo samotny', 'feel_sad'], ['opowiedz mi bajkę', 'story'], ['opowiesz mi dowcip?', 'joke'], ['dzięki wielkie', 'thanks'], ['do zobaczenia wkrótce', 'bye'], ['ale z ciebie skarb', 'compliment'], ['jaka jest dziś pogoda?', 'ask_weather']],
+    tr: [['selam, naber?', 'how_are_you'], ['kim olduğunu sorabilir miyim?', 'ask_name'], ['hangi işte çalışıyorsun?', 'ask_job'], ['buralarda göl var mı?', 'ask_river'], ['benimle yürüyüş yapmak ister misin?', 'invite_walk'], ['bugün kendimi çok yalnız hissediyorum', 'feel_sad'], ['bir hikâye anlatır mısın?', 'story'], ['bir fıkra biliyor musun?', 'joke'], ['çok sağ ol', 'thanks'], ['hoşça kal, görüşürüz', 'bye'], ['sen bir tanesin', 'compliment'], ['bugün hava nasıl?', 'ask_weather']],
+    ru: [['привет, как ты?', 'how_are_you'], ['а ты кто?', 'ask_name'], ['а ты где трудишься?', 'ask_job'], ['тут есть озеро?', 'ask_river'], ['хочешь прогуляться со мной?', 'invite_walk'], ['мне сегодня так одиноко', 'feel_sad'], ['расскажи мне сказку', 'story'], ['знаешь какой-нибудь анекдот?', 'joke'], ['спасибо тебе большое', 'thanks'], ['пока, до скорого', 'bye'], ['ты просто чудо', 'compliment'], ['какая сегодня погода?', 'ask_weather']],
+    ar: [['أهلا، كيفك؟', 'how_are_you'], ['ممكن أعرف اسمك؟', 'ask_name'], ['ما هو عملك؟', 'ask_job'], ['أين أجد بحيرة هنا؟', 'ask_river'], ['هل تريد أن تتمشى معي؟', 'invite_walk'], ['أشعر بالوحدة اليوم', 'feel_sad'], ['هل عندك حكاية لي؟', 'story'], ['قل لي شيئا مضحكا', 'joke'], ['شكرا لك كثيرا', 'thanks'], ['إلى اللقاء، نراك قريبا', 'bye'], ['أنت رائع حقا', 'compliment'], ['كيف الطقس اليوم؟', 'ask_weather']],
+    zh: [['嗨，你还好吗？', 'how_are_you'], ['你是谁呀？', 'ask_name'], ['你是做什么工作的？', 'ask_job'], ['这附近有湖吗？', 'ask_river'], ['要不要和我一起散散步？', 'invite_walk'], ['我今天觉得好孤单', 'feel_sad'], ['给我讲个故事吧', 'story'], ['你会讲笑话吗？', 'joke'], ['太感谢你了', 'thanks'], ['拜拜，回头见', 'bye'], ['你人真好', 'compliment'], ['今天天气怎么样？', 'ask_weather']],
+    ja: [['やあ、調子はどう？', 'how_are_you'], ['どなたですか？', 'ask_name'], ['お仕事は何ですか？', 'ask_job'], ['この辺に湖はある？', 'ask_river'], ['ちょっと歩きに行こうよ', 'invite_walk'], ['今日はすごくさびしい', 'feel_sad'], ['お話を聞かせて', 'story'], ['笑える話して', 'joke'], ['ありがとう、助かったよ', 'thanks'], ['またね、バイバイ', 'bye'], ['あなたって素敵だね', 'compliment'], ['今日の天気はどう？', 'ask_weather']],
+  };
+  const C = require('../lab/sprache/corpus.js');
+  const esc = (x) => x.replace(/[.*+?^$[\]\\]/g, '\\$&');
+  let all = 0, okAll = 0, langOk = 0, worst = 1, worstL = '';
+  const inCorpus = [], miss = [];
+  for (const L in FRESH) {
+    // (a template as a pattern: its choices as alternatives, its slots as the words they hold — a sentence that matches
+    // one is not fresh)
+    const LS = require('../lab/sprache/lang/' + L + '.js').slots || {};
+    const sl = (k) => (LS[k] || C.SLOT[k] || []).map((w) => esc(S.norm(w))).filter(Boolean).join('|') || '.+?';
+    const rx = (tpl) => { const parts = []; let x = tpl.replace(/\{(\w+)\}/g, (m, k) => { parts.push(sl(k)); return ' SLOT' + (parts.length - 1) + 'X '; }); x = x.replace(/[()|]/g, (c) => ({ '(': ' LPX ', ')': ' RPX ', '|': ' BARX ' })[c]); x = esc(S.norm(x)); x = x.replace(/ ?slot(\d+)x ?/g, (m, i) => ' ?(?:' + parts[+i] + ') ?').replace(/ ?lpx ?/g, ' ?(?:').replace(/ ?rpx ?/g, ') ?').replace(/ ?barx ?/g, '|'); return new RegExp('^' + x.trim() + '$'); };
+    const tpls = []; for (const id in C.ML[L] || {}) for (const t of C.ML[L][id]) { try { tpls.push(rx(t)); } catch (e) { /* */ } }
+    let ok = 0;
+    for (const [t, want] of FRESH[L]) {
+      if (tpls.some((r) => r.test(S.norm(t)))) inCorpus.push(L + ': ' + t);
+      if (S.understand(t).intent === want) ok++; else miss.push(L + ': ' + t + ' → ' + S.understand(t).intent);
+      if (S.lang(t, 'en') === L) langOk++;
+    }
+    all += FRESH[L].length; okAll += ok;
+    if (ok / FRESH[L].length < worst) { worst = ok / FRESH[L].length; worstL = L; }
+  }
+  check(!inCorpus.length && okAll / all >= 0.8 && worst >= 0.6 && langOk / all >= 0.95, 'k · fresh sentences in 11 languages understood, their language found', (100 * okAll / all).toFixed(0) + ' % understood (weakest ' + worstL + ' ' + (100 * worst).toFixed(0) + ' %), language ' + (100 * langOk / all).toFixed(0) + ' %' + (inCorpus.length ? ' · IN THE CORPUS: ' + inCorpus.join(' | ') : '') + (miss.length ? ' · missed: ' + miss.slice(0, 4).join(' | ') : ''));
+}
+
+// ---- l · every meaning answered in all 13 languages
+{
+  const bad = [], LANGS = I.langs.map((l) => l[0]), A = VR.SpracheLang, ref = Object.keys(A.fr), gaps = [];
+  for (const c of LANGS) if (c !== 'de' && c !== 'en') { const T = A[c] || {}; for (const k of ref) if (!(k in T) || Array.isArray(T[k]) !== Array.isArray(A.fr[k])) gaps.push(c + ':' + k); }
+  const lang0 = I.lang, dicts0 = Object.keys(I.dict).sort().join();
+  let differ = 0, total = 0;
+  for (const L of LANGS) {
+    for (const k of S.MODEL.intents) {
+      const { V, vil } = mkG(), a = vil.agents[0];
+      const u = { intent: k, p: 0.9, top: k, second: null, slots: { place: 'lake' }, rude: k === 'rude' ? 1 : 0 };
+      let r = null; try { r = SG.inLang(L, () => SG.reply(V, a, u)); } catch (e) { bad.push(L + ' ' + k + ' threw ' + e.message); continue; }
+      const s = r && r.say;
+      if (!s || typeof s !== 'string' || /[{}]/.test(s) || /\bg\.[a-z]+\./.test(s)) bad.push(L + ' ' + k + ': ' + s);
+      if (L !== 'en') { total++; const { V: V2, vil: v2 } = mkG(); let e = null; try { e = SG.inLang('en', () => SG.reply(V2, v2.agents[0], u)); } catch (x) { /* */ } if (!e || e.say !== s) differ++; }
+    }
+  }
+  // (what each worker does, in words — a builder without a house to build, a farmer without fields included)
+  for (const L of LANGS) for (const role of ['farmer', 'baker', 'smith', 'scholar', 'healer', 'mayor', 'builder', 'ranger', 'pilot', 'operator', 'cashier', 'clerk', 'gardener', 'crafter', 'teacher', 'worker', 'office', 'barista', 'trader']) {
+    const { V, vil } = mkG(), a = vil.agents[0]; a.role = role;
+    const w = SG.inLang(L, () => SG.workNow(V, a)), sh = SG.inLang(L, () => SG.show(V, a)), ln = a.showing ? a.showing.lines.join(' ') : '';
+    if (!w || /[{}]/.test(w + (sh && sh.say) + ln) || /\bg\.[a-z]+\./.test(w + ln)) bad.push(L + ' work ' + role + ': ' + w);
+  }
+  const restored = I.lang === lang0 && Object.keys(I.dict).sort().join() === dicts0;
+  check(!bad.length && !gaps.length && restored && differ / total > 0.9, 'l · every meaning answered in 13 languages, every table complete, the game\'s tables untouched', bad.length ? bad.slice(0, 4).join(' | ') : gaps.length ? 'missing: ' + gaps.slice(0, 6).join(', ') : S.MODEL.intents.length + ' meanings × 13 · ' + ref.length + ' lines a table · ' + (100 * differ / total).toFixed(0) + ' % in their own words');
+}
+
+// ---- m · a talk in French, then Japanese, then English
+{
+  const spoken = [];
+  global.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  global.speechSynthesis = { getVoices: () => [], cancel() {}, speak(u) { spoken.push(u.lang); } };
+  const { g, V, vil } = mkG(), a = vil.agents[0];
+  g.villages.lookTarget = a;
+  SG.talkLang = null; I.lang = 'de';
+  const say = (t) => { a.bubble = null; a.said = ''; SG.hear(g, t, 'chat'); return { L: SG.talkLang, s: a.said }; };
+  const fill = (x) => x.split('{p}').join('Tester');
+  const r1 = say('merci beaucoup, vraiment'), r2 = say('ok'), r3 = say('ありがとう'), r4 = say('thank you so much');
+  const inList = (L, k, s) => SG.inLang(L, () => I.list(k)).map(fill).includes(s);
+  g.settings.voiceLang = ''; SG.talkLang = 'ja'; const mic1 = SG.micLang(g); g.settings.voiceLang = 'pl'; const mic2 = SG.micLang(g); g.settings.voiceLang = '';
+  delete global.speechSynthesis; delete global.SpeechSynthesisUtterance;
+  check(r1.L === 'fr' && inList('fr', 'g.sp.thanks', r1.s) && r2.L === 'fr' && r3.L === 'ja' && inList('ja', 'g.sp.thanks', r3.s) && r4.L === 'en' && inList('en', 'g.sp.thanks', r4.s) && spoken.join() === 'fr-FR,fr-FR,ja-JP,en-GB' && mic1 === 'ja-JP' && mic2 === 'pl-PL' && I.lang === 'de',
+    'm · a talk is answered in its language, the voice speaks it, the microphone listens for it', [r1, r2, r3, r4].map((r) => r.L + ': ' + r.s).join(' | ') + ' · voices ' + spoken.join(',') + ' · mic ' + mic1 + '/' + mic2);
+  SG.talkLang = null;
+}
+
+// ---- n · words after numbers
+{
+  const P = (n, f, L) => I.plural(n, f, L);
+  const ru = [1, 2, 5, 21, 22, 11].map((n) => P(n, 'год|года|лет', 'ru')).join(' '), pl = [1, 3, 5, 22, 12].map((n) => P(n, 'rok|lata|lat', 'pl')).join(' ');
+  const ar = [0, 1, 2, 3, 11, 100].map((n) => P(n, 'z|o|t|f|m|x', 'ar')).join(''), de = [1, 2].map((n) => P(n, 'Haus|Häuser', 'de')).join(' ');
+  I.dict.en['g.test.plural'] = '{n} {n:house|houses}'; const lang0 = I.lang; I.lang = 'en'; const t1 = I.t('g.test.plural', { n: 1 }), t2 = I.t('g.test.plural', { n: 4 }); I.lang = lang0; delete I.dict.en['g.test.plural'];
+  const ruLine = SG.inLang('ru', () => { const { V, vil } = mkG(), a = vil.agents[0]; a.p.years = 22; return SG.reply(V, a, { intent: 'ask_age', p: 0.9, slots: {} }).say; });
+  check(ru === 'год года лет год года лет' && pl === 'rok lata lat lata lat' && ar === 'zotfmx' && de === 'Haus Häuser' && t1 === '1 house' && t2 === '4 houses' && ruLine === 'Мне 22 года.', 'n · a word after a number takes its form', ru + ' · ' + pl + ' · ' + ar + ' · ' + de + ' · ' + t1 + ', ' + t2 + ' · ' + ruLine);
 }
 console.log(fails ? fails + ' FAILED' : 'all passed');
 process.exit(fails ? 1 : 0);

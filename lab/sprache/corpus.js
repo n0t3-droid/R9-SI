@@ -338,22 +338,59 @@ for (const id in ST) {
   for (let L = 0; L < 2; L++) for (const f of F[L]) for (const k of ST[id][L]) (L ? e[2] : e[1]).push(f.replace('{k}', k));
 }
 const INTENTS = I.map((x) => x[0]);
+// ---- v0.73: the game's other languages (lab/sprache/lang/<code>.js — the same meanings, written in each language): their
+// templates (' ; ' between them), the topic words with their question frames, the statements with their frames, their own
+// slot words and fillers. ML[lang][intent] = the templates of that language.
+const LANGS = ['de', 'en'];
+const ML = { de: {}, en: {} }, LSLOT = { de: {}, en: {} }, FILL = {
+  de: ['hey', 'sag mal', 'du', 'bitte', 'mal', 'doch', 'eigentlich', 'ähm', 'hallo', 'hi'], en: ['hey', 'so', 'tell me', 'please', 'um', 'well', 'just', 'hello', 'hi'],
+};
+for (const [id, de, en] of I) { ML.de[id] = de; ML.en[id] = en; }
+{
+  const fs = require('fs'), path = require('path'), dir = path.join(__dirname, 'lang');
+  const split = (x) => (Array.isArray(x) ? x : String(x || '').split(' ; ')).map((t) => t.trim()).filter(Boolean);
+  const order = ['fr', 'es', 'it', 'pt', 'nl', 'pl', 'tr', 'ru', 'ar', 'zh', 'ja'];
+  for (const code of order) {
+    const f = path.join(dir, code + '.js'); if (!fs.existsSync(f)) continue;
+    const L = require(f), T = ML[code] = {};
+    LANGS.push(code); LSLOT[code] = L.slots || {}; FILL[code] = (L.fill || []).concat(split(L.intents && L.intents.greet).filter((t) => !/[{(]/.test(t)).slice(0, 3));
+    for (const id of INTENTS) T[id] = split(L.intents && L.intents[id]);
+    const qf = split(L.qf);
+    for (const id in L.lex || {}) { if (!T[id]) continue; for (const fr of qf) for (const k of split(L.lex[id])) T[id].push(fr.replace('{k}', k)); }
+    const sf = L.sf || {};
+    for (const id in L.st || {}) {
+      if (!T[id]) continue;
+      const F = split(id === 'compliment' ? sf.comp : id === 'rude' ? sf.insult : /^feel_/.test(id) ? sf.feel : sf.why);
+      for (const fr of F) for (const k of split(L.st[id])) T[id].push(fr.replace('{k}', k));
+    }
+    // (the keyboard mash is no language: every language has the made-up words as 'unknown' too)
+    T.unknown = T.unknown.concat(['{gib}', '{gib} {gib}', '{gib} {gib} {gib}']);
+  }
+}
 // ---- expansion
 function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function expand(tpl, r) {
+function expand(tpl, r, lang) {
   let s = tpl;
   // (a|b|) — innermost first
   for (let k = 0; k < 20 && /\([^()]*\)/.test(s); k++) s = s.replace(/\(([^()]*)\)/, (m, inner) => { const p = inner.split('|'); return p[Math.floor(r() * p.length)]; });
-  s = s.replace(/\{(\w+)\}/g, (m, k) => { const L = SLOT[k]; return L ? L[Math.floor(r() * L.length)] : ''; });
+  s = s.replace(/\{(\w+)\}/g, (m, k) => { const L = (lang && LSLOT[lang] && LSLOT[lang][k]) || SLOT[k]; return L ? L[Math.floor(r() * L.length)] : ''; });
   return s.replace(/\s+/g, ' ').trim();
 }
-// noise: a typo, a dropped word, a filler, a name, punctuation — the ways people really type
-const FILL_DE = ['hey', 'sag mal', 'du', 'bitte', 'mal', 'doch', 'eigentlich', 'ähm'], FILL_EN = ['hey', 'so', 'tell me', 'please', 'um', 'well', 'just'];
-function noisy(s, r, de) {
+// noise: a typo, a dropped word, a filler, a name, punctuation — the ways people really type (a script without spaces:
+// no word dropped, no filler — a sign doubled or dropped instead)
+const CJK = /[぀-ヿ㐀-鿿]/;
+function noisy(s, r, lang) {
+  if (CJK.test(s)) {
+    const A = Array.from(s), x = r();
+    if (x < 0.15 && A.length > 3) A.splice(1 + Math.floor(r() * (A.length - 2)), 1);
+    else if (x < 0.3) { const E = lang === 'ja' ? ['ね', 'よ', 'か', '？', '！'] : ['吗', '呢', '啊', '？', '！']; A.push(E[Math.floor(r() * E.length)]); }
+    else if (x < 0.4) A.unshift(SLOT.name[Math.floor(r() * SLOT.name.length)] + (r() < 0.5 ? '，' : ' '));
+    return A.join('');
+  }
   let w = s.split(' ');
   const x = r();
   if (x < 0.15 && w.length > 2) w.splice(Math.floor(r() * w.length), 1);
-  else if (x < 0.32) { const F = de ? FILL_DE : FILL_EN; if (r() < 0.5) w.unshift(F[Math.floor(r() * F.length)]); else w.push(F[Math.floor(r() * F.length)]); }
+  else if (x < 0.32) { const F = FILL[lang] && FILL[lang].length ? FILL[lang] : FILL.en; if (r() < 0.5) w.unshift(F[Math.floor(r() * F.length)]); else w.push(F[Math.floor(r() * F.length)]); }
   else if (x < 0.42) { if (r() < 0.5) w.unshift(SLOT.name[Math.floor(r() * SLOT.name.length)]); else w.push(SLOT.name[Math.floor(r() * SLOT.name.length)]); }
   s = w.join(' ');
   if (r() < 0.2 && s.length > 4) { const i = 1 + Math.floor(r() * (s.length - 2)); const op = r(); s = op < 0.4 ? s.slice(0, i) + s.slice(i + 1) : op < 0.7 ? s.slice(0, i) + s[i + 1] + s[i] + s.slice(i + 2) : s.slice(0, i) + s[i] + s.slice(i); }
@@ -363,21 +400,24 @@ function noisy(s, r, de) {
 }
 function examples(o) {
   o = o || {};
-  const split = o.split || 'train', per = o.per || 40, r = rng(o.seed || 1234);
+  const split = o.split || 'train', per = o.per || 40, r = rng(o.seed || 1234), langs = o.langs || LANGS;
   const out = [];
-  for (const [id, de, en] of I) {
-    for (const [L, isDe] of [[de, true], [en, false]]) {
-      L.forEach((tpl, ti) => {
-        // (held back by a hash of the template, not its place in the list: a list of frames × words must not hold every
-        // frame of one word back — the word would then be unknown, and the test would measure the word, not the phrasing)
-        let hh = 0x811c9dc5; for (let q = 0; q < tpl.length; q++) { hh ^= tpl.charCodeAt(q); hh = Math.imul(hh, 0x01000193); }
+  for (const id of INTENTS) {
+    for (const lang of langs) {
+      const L = ML[lang] && ML[lang][id]; if (!L || !L.length) continue;
+      L.forEach((tpl) => {
+        // (held back by a hash of the template and its language, not its place in the list: a list of frames × words must
+        // not hold every frame of one word back — the word would then be unknown, and the test would measure the word,
+        // not the phrasing)
+        const key = (lang === 'de' || lang === 'en' ? '' : lang + ':') + tpl;
+        let hh = 0x811c9dc5; for (let q = 0; q < key.length; q++) { hh ^= key.charCodeAt(q); hh = Math.imul(hh, 0x01000193); }
         const held = ((hh >>> 0) % 5) === 4;
         if ((split === 'test') !== held) return;
         const n = Math.max(3, Math.round(per * (split === 'test' ? 0.5 : 1) / Math.max(1, L.length / 8)));
-        for (let k = 0; k < n; k++) { const s = expand(tpl, r); out.push({ text: split === 'test' && k === 0 ? s : noisy(s, r, isDe), intent: id, de: isDe }); }
+        for (let k = 0; k < n; k++) { const s = expand(tpl, r, lang); out.push({ text: split === 'test' && k === 0 ? s : noisy(s, r, lang), intent: id, lang, de: lang === 'de' }); }
       });
     }
   }
   return out;
 }
-module.exports = { INTENTS, SLOT, examples, TEMPLATES: I };
+module.exports = { INTENTS, SLOT, examples, TEMPLATES: I, LANGS, ML };

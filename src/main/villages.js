@@ -170,14 +170,21 @@
       if (!$('#talk')) {
         const s = document.createElement('div');
         s.id = 'talk'; s.className = 'screen';
-        s.innerHTML = `<div class="panel box talkbox"><div class="row gap" style="align-items:center"><canvas id="tk_face" width="96" height="96"></canvas><div class="col" style="gap:2px;flex:1"><div id="tk_name"></div><div id="tk_role" class="note"></div><div id="tk_rep"></div></div></div><div id="tk_text" class="tktext"></div><div id="tk_opts" class="tkopts"></div><div id="tk_log" class="tklog" style="display:none"></div><div class="tkchat"><input type="text" id="tk_in" maxlength="200" autocomplete="off"><button id="tk_mic" class="btn small" type="button" style="display:none">🎤</button></div><div id="tk_warm" class="note tkwarm"></div></div>`;
+        // v0.73 · the talk is a chat that fills the screen (the player's wish: big, all on the conversation, nothing else in
+        // the way): the person's face and name at the top, the conversation in the middle, your line at the bottom. What
+        // else there is — who they are, the hearts, the buttons (trade, give, fly …), your warmth — waits behind ⋯
+        s.innerHTML = `<div class="panel box talkbox"><div class="tkhead"><canvas id="tk_face" width="96" height="96"></canvas><div class="tkwho"><div id="tk_name"></div><div id="tk_sub" class="note"></div></div><button id="tk_more" class="btn small tkmore" type="button" aria-expanded="false" aria-controls="tk_extra">⋯</button><button id="tk_close" class="btn small tkclose" type="button">✕</button></div><div id="tk_extra" class="tkextra" hidden><div id="tk_role" class="note"></div><div id="tk_rep"></div><div id="tk_opts" class="tkopts"></div><div id="tk_warm" class="note tkwarm"></div></div><div id="tk_text" class="tktext" hidden></div><div id="tk_log" class="tklog" role="log" aria-live="polite"></div><div class="tkchat"><input type="text" id="tk_in" maxlength="300" autocomplete="off" enterkeyhint="send"><button id="tk_mic" class="btn small" type="button" style="display:none">🎤</button><button id="tk_send" class="btn small tksend" type="button">➤</button></div></div>`;
         ui.appendChild(s);
-        // v0.72 · the long talk: a line to write (and the microphone, when switched on) under the person's words
-        const ti = s.querySelector('#tk_in'), tm = s.querySelector('#tk_mic');
+        // the long talk: your line (and the microphone, when switched on) — Enter or ➤ sends it
+        const ti = s.querySelector('#tk_in'), tm = s.querySelector('#tk_mic'), send = () => { const v = ti.value.trim(); ti.value = ''; if (v && this.talking && VR.SpracheGame) VR.SpracheGame.hear(this.g, v, 'panel'); ti.focus({ preventScroll: true }); };
         if (ti) {
-          ti.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { const v = ti.value.trim(); ti.value = ''; if (v && this.talking && VR.SpracheGame) VR.SpracheGame.hear(this.g, v, 'panel'); } else if (e.key === 'Escape') { ti.blur(); this.closeTalk(); } });
+          ti.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') send(); else if (e.key === 'Escape') { ti.blur(); this.closeTalk(); } });
           ti.addEventListener('keyup', (e) => e.stopPropagation());
         }
+        const sb = s.querySelector('#tk_send'); if (sb) sb.addEventListener('click', send);
+        const cb = s.querySelector('#tk_close'); if (cb) cb.addEventListener('click', () => this.closeTalk());
+        const mb = s.querySelector('#tk_more'), ex = s.querySelector('#tk_extra');
+        if (mb && ex) mb.addEventListener('click', () => { ex.hidden = !ex.hidden; mb.setAttribute('aria-expanded', String(!ex.hidden)); mb.classList.toggle('on', !ex.hidden); });
         if (tm) tm.addEventListener('click', () => { const SG = VR.SpracheGame; if (!SG) return; tm.classList.add('on'); if (!SG.listen(this.g, (t) => { if (this.talking) SG.hear(this.g, t, 'panel'); }, () => tm.classList.remove('on'))) tm.classList.remove('on'); });
       }
     }
@@ -1502,6 +1509,11 @@
       const first = !met.includes(a.p.id);
       if (first) { met.push(a.p.id); st.rep = (st.rep || 0) + 1; if (g.codex && g.codex.event) g.codex.event('villager'); }
       ui.show('talk');
+      // v0.73 · the chat starts fresh: an empty conversation, what else there is folded away behind ⋯, your line ready
+      { const lg = $('#tk_log'); if (lg) lg.innerHTML = ''; const ex = $('#tk_extra'), mb = $('#tk_more'); if (ex) ex.hidden = true; if (mb) { mb.setAttribute('aria-expanded', 'false'); mb.classList.remove('on'); mb.title = T('g.talk.more'); mb.setAttribute('aria-label', T('g.talk.more')); }
+        const cb = $('#tk_close'); if (cb) { cb.title = T('g.btn.close'); cb.setAttribute('aria-label', T('g.btn.close')); } const sb = $('#tk_send'); if (sb) { sb.title = T('g.talk.send'); sb.setAttribute('aria-label', T('g.talk.send')); }
+        const ti = $('#tk_in'); if (ti) { ti.value = ''; ti.placeholder = T('g.sp.inPh', { n: a.p.name }); } const tm = $('#tk_mic'); if (tm) { tm.style.display = VR.SpracheGame && VR.SpracheGame.micOK(g) ? '' : 'none'; tm.title = T('g.sp.mic'); }
+        const sub = $('#tk_sub'); if (sub) sub.textContent = Folk.roleTitle(a.role) + ' · ' + (VR.Names && VR.Names.shown ? VR.Names.shown(vil.name) : vil.name); }
       this.drawFace($('#tk_face'), a.p.look);
       const fam = vil.fams[a.p.fam];
       $('#tk_name').innerHTML = `<b>${esc(a.name)}</b>${a.p.years ? ` <span class="note">· ${esc(T('g.talk.years', { n: a.p.years }))}</span>` : ''}`;
@@ -1515,6 +1527,9 @@
       // v0.70: what this person lives for (a child: what they want to be one day)
       if (a.dr && a.dr.p && VR.Purpose) $('#tk_role').innerHTML += '<br><span class="note">' + esc(a.kid ? T('g.pp.kidLine', { p: T('g.pp.do.' + VR.Purpose.dream(a.dr)) }) : T('g.pp.line', { p: T('g.pp.' + a.dr.p) })) + '</span>';
       this.renderRep();
+      // (v0.73: the greeting in the language of your talks with them — sprache_game.js; the rest of the window is the game's)
+      const SGL = VR.SpracheGame, inL = (fn) => (SGL && SGL.inLang ? SGL.inLang(SGL.myLang(), fn) : fn());
+      inL(() => {
       const pname = g.playerName || T('g.talk.traveler');
       const tod = g.env.timeOfDay;
       let hello;
@@ -1533,12 +1548,23 @@
         VR.Drives.near(d, ['you'], 5);
       }
       this.talkText(hello);
+      });
       this.talkOptions(a);
       this.chirp(a);
-      // v0.72: the long talk — the log starts empty, the line names the person, the microphone when it is on, your warmth
-      { const lg = $('#tk_log'); if (lg) { lg.innerHTML = ''; lg.style.display = 'none'; } const ti = $('#tk_in'); if (ti) { ti.value = ''; ti.placeholder = T('g.sp.inPh', { n: a.p.name }); } const tm = $('#tk_mic'); if (tm) { tm.style.display = VR.SpracheGame && VR.SpracheGame.micOK(g) ? '' : 'none'; tm.title = T('g.sp.mic'); } this.renderWarm(); }
+      this.renderWarm();
+      // (your line takes the keys at once — a moment later, so the key that opened the talk is not written into it)
+      setTimeout(() => { const ti = $('#tk_in'); if (ti && this.talking === a && ui.screen === 'talk') { try { ti.focus({ preventScroll: true }); } catch (e) { /* */ } } }, 80);
     }
     renderWarm() { const el = $('#tk_warm'); if (el) el.textContent = VR.Waerme ? T('g.warm.have', { n: VR.Waerme.have(this.g) }) : ''; }
+    // v0.73 · a line in the talk's conversation: theirs on the left, yours on the right (its own direction: Arabic reads
+    // right to left), the last 80 kept, the newest in view
+    chatAdd(mine, s) {
+      if (typeof document === 'undefined' || !s) return;
+      const lg = $('#tk_log'); if (!lg) return;
+      const d = document.createElement('div'); d.className = 'msg ' + (mine ? 'me' : 'them'); d.dir = 'auto'; d.textContent = s;
+      lg.appendChild(d); while (lg.children.length > 80) lg.firstChild.remove();
+      lg.scrollTop = lg.scrollHeight;
+    }
     relation(me, other) {
       if (me.age === 'child' && other.age === 'adult') return 'parent';
       if (me.age === 'child' && other.age === 'child') return 'sibling';
@@ -1557,7 +1583,8 @@
       $('#tk_rep').innerHTML = `<span style="color:#ff6a8a">${'♥'.repeat(hearts)}</span><span style="color:#44303a">${'♥'.repeat(10 - hearts)}</span> <span class="note">${esc(T('g.talk.rep'))}</span>`;
       this.renderWarm();
     }
-    talkText(s) { const el = $('#tk_text'); el.textContent = s; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    // their words in the talk: a line in the conversation (v0.73; #tk_text keeps the newest — quests.js, tales.js read it)
+    talkText(s) { const el = $('#tk_text'); if (el) el.textContent = s; this.chatAdd(false, s); }
     talkOptions(a) {
       const box = $('#tk_opts'); box.innerHTML = '';
       const add = (label, fn) => { const b = document.createElement('button'); b.className = 'btn small'; b.textContent = label; b.onclick = () => { this.chirp(a); fn(); }; box.appendChild(b); };
@@ -1666,7 +1693,7 @@
       const vil = a.vil, g = this.g;
       const pop = vil.people.length;
       let s = T('g.talk.aboutHome', { v: vil.name, pop, fams: vil.fams.length, years: vil.st.founded });
-      s += vil.st.built && vil.st.built.length ? (vil.st.built.length > 1 ? T('g.talk.aboutBuiltN', { n: vil.st.built.length }) : T('g.talk.aboutBuilt1')) : '.';
+      s += vil.st.built && vil.st.built.length ? (vil.st.built.length > 1 ? T('g.talk.aboutBuiltN', { n: vil.st.built.length }) : T('g.talk.aboutBuilt1')) : T('g.talk.aboutEnd', null, '.');   // (v0.73: 。 in Chinese and Japanese)
       // point the traveler somewhere interesting (outpost / another village) and mark it
       const p = g.player.pos;
       const other = this.sites.filter(s2 => s2.id !== vil.id).sort((x, y) => ((x.x - p[0]) ** 2 + (x.z - p[2]) ** 2) - ((y.x - p[0]) ** 2 + (y.z - p[2]) ** 2))[0];
@@ -1986,7 +2013,7 @@
         if (cx < -1.2 || cx > 1.2 || cy < -1.2 || cy > 1.2) { el.style.display = 'none'; continue; }
         const sx = (cx * 0.5 + 0.5) * W, sy = (1 - (cy * 0.5 + 0.5)) * Hh;
         const dem = !!it[3], ico = dem || !!(a.bubble && a.bubble.icon);   // (u-folk2: ♪ ♥ ! ☆ — a small round bubble, no name; f-quiet2: dem — a third speaker's 💬)
-        const html = ico ? `<i>${dem ? '💬' : esc(a.bubble.text)}</i>` : (it[2] || a.bubble ? `<b>${esc(a.p.name)}</b>` : '') + (a.bubble ? `<span>${esc(a.bubble.text)}</span>` : `<span class="role">${esc(Folk.ROLES[a.role] ? Folk.ROLES[a.role].title : '')}</span>`);
+        const html = ico ? `<i>${dem ? '💬' : esc(a.bubble.text)}</i>` : (it[2] || a.bubble ? `<b>${esc(a.p.name)}</b>` : '') + (a.bubble ? `<span dir="auto">${esc(a.bubble.text)}</span>` : `<span class="role">${esc(Folk.ROLES[a.role] ? Folk.ROLES[a.role].title : '')}</span>`);
         if (el._ico !== ico) { el._ico = ico; el.classList.toggle('ico', ico); }
         if (el._html !== html) { el.innerHTML = html; el._html = html; }
         el.style.display = 'block';

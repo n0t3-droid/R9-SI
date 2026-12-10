@@ -5465,5 +5465,13 @@
     "g.sp.unknown": ["Das verstehe ich nicht ganz … Sagst du es anders?", "Hm? Davon weiß ich nichts. Frag mich nach dem Dorf, dem Wasser, den Tieren – oder wie es mir geht."],
     "g.sp.unsure": ["Ich bin nicht sicher, was du meinst. Sagst du's nochmal anders?"],
     // ---- v0.72 end
+    // ---- v0.73: the talk in all 13 languages, the big chat
+    "g.talk.more": "Mehr: wer sie sind, Handeln, Schenken, deine Wärme",
+    "g.talk.send": "Senden",
+    "g.talk.aboutEnd": ".",
+    "g.set.voiceLang": "Sprache des Mikrofons",
+    "g.set.voiceLang.tip": "Die Sprache, auf die das Mikrofon hört. „Von selbst“ nimmt die Sprache, in der du zuletzt gesprochen hast, sonst die des Spiels. Die Leute antworten in der Sprache, in der du schreibst oder sprichst – in allen 13.",
+    "g.set.voiceLang.auto": "Von selbst",
+    // ---- v0.73 end
 });
 })(typeof VR !== 'undefined' ? VR : (self.VR = self.VR || {}));

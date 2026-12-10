@@ -133,8 +133,9 @@ check(/VR\.Legal\.shareHint\(\)/.test(crf), 'the Crafter: a line under 📦 Mitn
 
 console.log('9 · the house catalogue: no company or product name, the same indices and ids');
 // the audit (§0 finding 3, table #9): the house companies and their products as names; the lower-case ids
-// ('signus', 'blacklabel', 'belportale', 'sanssoucis', 'toscana') stay — designs, plans and favourites keep them
-const NAMES = [/Kern-?[Hh]aus/, /Stilhaus/i, /\bOKAL\b/i, /Signus/, /\bKarat\b/, /Bel ?Portale|BEL PORTALE/, /Sanssouci|SANSSOUCI/, /Villa am See/i, /Palais Royal/i, /Primavera/i, /Black ?Label|BLACK LABEL/, /Toscana|TOSCANA/];
+// ('signus', 'blacklabel', 'belportale', 'sanssoucis', 'toscana') stay — designs, plans and favourites keep them. (v0.73: the
+// house's name is written as a name — „primavera“, the spring of Spanish, Italian and Portuguese, is a season in the people's words)
+const NAMES = [/Kern-?[Hh]aus/, /Stilhaus/i, /\bOKAL\b/i, /Signus/, /\bKarat\b/, /Bel ?Portale|BEL PORTALE/, /Sanssouci|SANSSOUCI/, /Villa am See/i, /Palais Royal/i, /Primavera|PRIMAVERA/, /Black ?Label|BLACK LABEL/, /Toscana|TOSCANA/];
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const files = walk(path.join(ROOT, 'src')).filter(f => /\.(js|css|md|html|json|txt)$/.test(f)).concat([path.join(ROOT, 'README.md')]);
 const hits = [];

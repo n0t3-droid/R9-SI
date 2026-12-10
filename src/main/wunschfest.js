@@ -13,7 +13,11 @@
   const T = (k, v, fb) => (VR.I18N ? VR.I18N.t(k, v, fb) : (fb !== undefined ? fb : k)), TL = (k) => (VR.I18N && VR.I18N.list ? VR.I18N.list(k) : []);
   const F = VR.Wunschfest = {};
   F.COST = 40; F.LATE = 14000; F.GAP = 7;
-  const pick = (k, v) => { const A = TL(k); let s = A.length ? A[Math.floor(Math.random() * A.length)] : ''; for (const q in v || {}) s = s.split('{' + q + '}').join(v[q]); return s; };
+  // (v0.73: in the language of your talks with them — sprache_game.js)
+  const pick = (k, v) => {
+    const f = () => { const A = TL(k); let s = A.length ? A[Math.floor(Math.random() * A.length)] : ''; for (const q in v || {}) s = s.split('{' + q + '}').join(v[q]); return s; };
+    const SG = VR.SpracheGame; return SG && SG.inLang ? SG.inLang(SG.myLang(), f) : f();
+  };
   const pname = (g) => { const n = g.settings && g.settings.playerName; return n && String(n).trim() ? String(n).trim().slice(0, 24) : T('g.talk.traveler'); };
   // the wished day is a festival day (festival.js)
   const Vs = VR.Villages;
@@ -43,7 +47,7 @@
       const pn = st.festFor || pname(g);
       if (st.festSaid !== day) {
         const who = vil.agents.find((a) => a.elder && a.pose !== 'sleep') || vil.agents.find((a) => a.role === 'mayor') || vil.agents.find((a) => !a.kid && a.pose !== 'sleep');
-        if (who) { st.festSaid = day; who.say(pick('g.wfest.dedicate', { p: pn }), 6); if (g.ui && g.ui.chatLine) g.ui.chatLine('🏮 ' + who.p.name + ': ' + pick('g.wfest.dedicate', { p: pn }), '#ffd38a'); }
+        if (who) { st.festSaid = day; const line = pick('g.wfest.dedicate', { p: pn }); who.say(line, 6); if (g.ui && g.ui.chatLine) g.ui.chatLine('🏮 ' + who.p.name + ': ' + line, '#ffd38a'); }
         F.t = 0; continue;
       }
       F.t = (F.t || 0) + dt; if (F.t < F.GAP) continue; F.t = 0;
