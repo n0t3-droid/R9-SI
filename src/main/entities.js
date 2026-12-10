@@ -351,6 +351,7 @@
       }
       let ships = this.game.starships ? this.game.starships.ships : [];
       if (this.game.trams && this.game.trams.cars.length) ships = ships.concat(this.game.trams.cars);
+      if (this.game.autos && this.game.autos.cars.length) ships = ships.concat(this.game.autos.cars);   // (v0.75: your cars)
       for (const v of this.vehicles.length ? (ships.length ? this.vehicles.concat(ships) : this.vehicles) : ships) {
         if (!v.hitbox || v.state === 'flying' || v.hidden) continue;
         const b = v.hitbox();

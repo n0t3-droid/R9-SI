@@ -5492,6 +5492,18 @@
     "g.wohnen.wp": "Mein Zuhause",
     "g.wohnen.back": "{name}: der Bau wurde zurückgenommen – deine Urkunde gilt weiter. Halte den Bauplan in der Hand und such dir einen neuen Platz.",
     "g.wohnen.deed": "gekauft – bereit zum Bauen",
+    // v0.75 · Straßen & Autos (autos.js)
+    "g.car.hint": "🚗 W Gas · S Bremse, dann rückwärts · A/D lenken · Leertaste Handbremse · V aussteigen",
+    "g.car.hud": "🚗 Tempo <b>{v}</b> km/h",
+    "g.wohnen.carOffers": ["Ich habe drei Autos für dich – schau:", "Da hätte ich etwas! Diese drei würden passen:"],
+    "g.wohnen.carOffersFree": ["Hier fährt man, was man mag – such dir eins aus, es ist ein Geschenk:"],
+    "g.wohnen.carBought": ["Es gehört dir! Es steht schon vor dir – Rechtsklick zum Einsteigen, V zum Aussteigen. Gute Fahrt!"],
+    "g.wohnen.carMeta": "{n} Plätze · bis {v} km/h",
+    "g.wohnen.car.kompakt": "Kompakt",
+    "g.wohnen.car.kombi": "Kombi",
+    "g.wohnen.car.gelaende": "Geländewagen",
+    "g.wohnen.carHere": "🚗 Dein Auto steht vor dir. Rechtsklick: einsteigen · W/S/A/D fahren · V aussteigen",
+    "g.it.car": "Auto",
     // ---- v0.74 end
 });
 })(typeof VR !== 'undefined' ? VR : (self.VR = self.VR || {}));

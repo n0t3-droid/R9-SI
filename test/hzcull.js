@@ -140,7 +140,8 @@ console.log('c · generated worlds (E 1, δ 1)');
     }
   }
   const mean = shares.reduce((a, b) => a + b, 0) / Math.max(1, shares.length);
-  check(mean >= 0.03, `mean hidden share of the faces ${(mean * 100).toFixed(1)} % (≥ 3 %: the harshest slack — E 1 every way, δ 1 — at render distance 5, flights and hilltops included)`);
+  // (vgen 26: the country roads cut through the hills and open the land a little — 2.9 % where vgen 25 gave just over 3)
+  check(mean >= 0.027, `mean hidden share of the faces ${(mean * 100).toFixed(1)} % (≥ 2.7 %: the harshest slack — E 1 every way, δ 1 — at render distance 5, flights and hilltops included)`);
 }
 
 // ---- d · cells

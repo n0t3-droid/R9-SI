@@ -69,6 +69,7 @@ module.exports = {
     ask_how_build: 'como se constrói uma casa ; como construo uma casa ; o que vem primeiro quando se constrói ; ensina-me a construir ; como se faz um telhado ; como se fazem as fundações ; como nasce uma casa ; do que preciso para uma casa',
     want_buy_house: 'quero comprar uma casa ; posso comprar uma casa aqui ; há casas à venda ; quanto custa uma casa ; quero viver aqui ; procuro um lar ; onde posso construir a minha casa ; ainda há um terreno livre ; mostra-me as casas à venda ; quero uma casa',
     ask_architecture: 'que estilos de arquitetura conheces ; fala-me de arquitetura ; o que é o enxaimel ; o que é a bauhaus ; como constroem os outros povos ; que casas achas mais bonitas ; como se constrói na neve ; como se constrói no deserto',
+    want_buy_car: 'quero comprar um carro ; posso comprar um carro aqui ; onde arranjo um carro ; vendes carros ; há carros à venda ; quanto custa um carro ; preciso de um carro ; quero um carro ; procuro um carro ; mostra-me os carros ; gostava de ter o meu próprio carro ; tens um carro para mim ; quero conduzir, tens um carro',
   },
   lex: {
     ask_animals: 'os animais ; animais ; o veado ; as raposas ; os coelhos ; os pássaros ; as ovelhas ; o gato ; o cão',
@@ -86,6 +87,7 @@ module.exports = {
     ask_architecture: 'arquitetura ; estilos ; enxaimel ; bauhaus ; arte nova ; gótico ; catedrais ; iglus ; palafitas',
     want_buy_house: 'comprar uma casa ; uma casa minha ; terrenos ; casas à venda',
     ask_house: 'a tua casa ; a vossa casa ; o teu telhado ; as vossas casas',
+    want_buy_car: 'um carro ; carros ; comprar um carro ; um automóvel ; um veículo ; um carro meu',
   },
   qf: 'fala-me de {k} ; diz-me algo sobre {k} ; o que sabes sobre {k} ; e {k} ; quero saber mais sobre {k} ; {k}',
   st: {

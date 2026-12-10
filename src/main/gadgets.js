@@ -219,6 +219,14 @@
           g.audio.play('pop');
           return true;
         }
+        if (def.vehicle === 'car') {   // (v0.75: a car where you look, facing your way — autos.js)
+          if (!t || !g.autos) return false;
+          const x = t.x + VR.DX[t.face] + 0.5, y = t.y + VR.DY[t.face], z = t.z + VR.DZ[t.face] + 0.5;
+          g.autos.spawn(x, y + 0.05, z, p.yaw);
+          if (!p.creative) p.inv.consumeHeld(1);
+          g.audio.play('pop');
+          return true;
+        }
         if (def.vehicle === 'shuttle') {
           if (p.creative) { g.ui.openShipyard(); return true; }
           if (!g.starships) return false;
@@ -619,6 +627,10 @@
         p.teleport(spot[0], spot[1], spot[2]);
       } else if (r.type === 'tram') {
         const spot = this.freeSpot(g.trams ? g.trams.exitSpot(r) : [[p.pos[0], p.pos[1] + 1, p.pos[2]]]);
+        p.teleport(spot[0], spot[1], spot[2]);
+      } else if (r.type === 'car') {
+        const spot = this.freeSpot(g.autos ? g.autos.exitSpot(r) : [[p.pos[0], p.pos[1] + 1, p.pos[2]]]);
+        if (g.autos) g.autos.release(r);
         p.teleport(spot[0], spot[1], spot[2]);
       } else if (r.type === 'seat') {
         const spot = this.freeSpot([[r.x + 0.5, r.base + 0.4, r.z + 0.5], [r.x + 0.5, r.base + 1, r.z + 0.5], [r.x + 1.5, r.base, r.z + 0.5], [r.x - 0.5, r.base, r.z + 0.5], [r.x + 0.5, r.base, r.z + 1.5], [r.x + 0.5, r.base, r.z - 0.5]]);
@@ -1211,6 +1223,7 @@
       if (r && r.type === 'bike') return T('g.bike.hud', { v: Math.round(Math.abs(r.bike.spd || 0)) });
       if (r && r.type === 'seat') return null;
       if (r && r.type === 'tram') return g.trams ? g.trams.hud(r) : null;
+      if (r && r.type === 'car') return g.autos ? g.autos.hud(r) : null;
       const h = p.inv.held, d = h ? VR.itemDef(h.id) : null;
       if (d && d.use === 'wand') {
         const B = this.wandBox(), blk = this.wandBlock();
@@ -1249,6 +1262,7 @@
       if (r.type === 'starship') return g.starships && g.starships.pilot ? g.starships.camera(cam) : null;
       if (r.type === 'cabin') return g.starships && g.starships.cabin ? g.starships.cabin.camera(cam) : null;
       if (r.type === 'tram') return g.trams ? g.trams.camera(cam, r) : null;
+      if (r.type === 'car') return g.autos ? g.autos.camera(cam, r) : null;
       if (r.type === 'seat') { if (g.camMode !== 0) return null; return Object.assign(cam, { x: r.x + 0.5, y: r.base + 1.45, z: r.z + 0.5, roll: 0, fixed: true }); }
       if (r.type === 'bike') {
         const b = r.bike;
@@ -1294,6 +1308,7 @@
       else if (r.type === 'ship') this.driveShip(dt, input, blocked);
       else if (r.type === 'seat') this.driveSeat(dt, input, blocked);
       else if (r.type === 'tram') { if (g.trams) g.trams.driveRide(dt, input, blocked, r); else this.dismount(); }
+      else if (r.type === 'car') { if (g.autos) g.autos.driveRide(dt, input, blocked, r); else this.dismount(); }
       p.target = null;
     }
 
@@ -1323,6 +1338,7 @@
         this.drawRider(r, prog, [rr.x + 0.5, rr.base + 0.38 - 0.75, rr.z + 0.5], cam, -f * QT, ents.lightAt(rr.x, rr.base + 1, rr.z), 0);
       }
       if (g.trams) g.trams.draw(r, E, cam, prog);
+      if (g.autos) g.autos.draw(r, E, cam, prog);   // (v0.75: your cars and the traffic)
       // turret heads
       if (this.turrets.size) {
         const tm = VR.getVoxModel(gl, 'turret_head');

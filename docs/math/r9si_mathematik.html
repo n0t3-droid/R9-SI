@@ -897,7 +897,52 @@ abgebrochen oder mit Z zurückgenommen, gilt die Urkunde weiter — und der Plan
 man ein Haus baut, Architektur, ein Haus kaufen —, jetzt 60 insgesamt. Auf nie gesehenen Vorlagen: 66,5 % (de 80, en 79,
 es 85, pt 75, fr 68, nl 66, it 61, ru 60, tr 59, pl 56, zh 53, ar 53, ja 49 %); die lateinischen Sprachen erkennt es zu
 95,5 %. Welcher Baustoff gemeint ist, findet ein Wortabgleich in der Sprache der Zeile (und auf Deutsch und Englisch, die
-Leute mischen), das längste Wort gewinnt („Dachziegel“ vor „Ziegel“).</p>
+Leute mischen), das längste Wort gewinnt („Dachziegel“ vor „Ziegel“). (Seit v0.75 auch ein Auto — 16.20.)</p>
+
+<h3>16.20 Landstraßen und Autos</h3>
+<p class="src">src/shared/gen_roads.js (vgen 26) · src/shared/gen_village.js (die Tore) · src/shared/gen_rails.js (Brücken über Straßen) · src/main/autos.js · src/main/wohnen.js (carTalk) · test/roads.js (a–g) · test/wohnen.js (h)</p>
+<p><b>Welche Orte verbunden werden.</b> Jedes Dorf mit seinem östlichen und seinem südlichen Nachbarn: dem Ort in der
+nächsten Zelle (640 Blöcke), schräg nur, wenn die nächste Zelle leer ist, zwei Zellen weiter, wenn beide leer sind — höchstens
+1350 Blöcke. So entsteht ein Netz über das Land, und die Straßen kreuzen sich kaum.</p>
+<p><b>Die Tore.</b> Eine Straße verlässt ein Dorf in Richtung des Nachbarn. Führt dieser Weg ins Wasser oder über Stufen, die
+keine Straße steigen kann (eine Probe alle 6 Blöcke, vom Platz bis 34 Blöcke vor den Rand: Wasser, Ufer oder mehr als 3 Blöcke
+Sprung), dreht sich das Tor in Schritten von 15° bis 60° zum trockensten Weg; mindestens 23° weg vom Bahnhof der Himmelsbahn,
+zwei Tore mindestens 30° auseinander. Eine moderne Stadt hat ihre geraden Achsenstraßen nach Osten, Süden und Westen (im Norden
+steht das Rathaus). Das Dorf legt zu jedem Tor eine gerade Straße bis an den Rand.</p>
+<p><b>Der Weg.</b> A* auf einem Gitter von 16 Blöcken über dem echten Gelände. Ein Schritt der Länge \(d\) mit dem Gefälle
+\(g=|\Delta h|/d\) kostet</p>
+\[ c=d\Big(1+0{,}8\,\big(\tfrac{g}{0{,}06}\big)^2\Big)+d\cdot\begin{cases}6&\text{Fluss, flaches Ufer}\\26&\text{See (3–8 tief)}\\60&\text{offenes Meer}\end{cases}+2{,}5\,d\ \text{(näher als 10 an der Himmelsbahn)}, \]
+<p>andere Orte, die Zitadelle und die Außenposten sind gesperrt, die eigenen beiden Orte auch (der Weg beginnt und endet 18 Blöcke
+vor ihrem Rand). Die Schätzung \(1{,}4\cdot\) Luftlinie findet den Weg schnell (gemessen: 0,4–0,8 s je Straße samt den Plänen
+der beiden Dörfer). Dann wird gerade gezogen (Douglas–Peucker, 5 Blöcke), viermal die Ecken geschnitten (Chaikin: aus
+\(P_k,P_{k+1}\) werden \(\tfrac34P_k+\tfrac14P_{k+1}\) und \(\tfrac14P_k+\tfrac34P_{k+1}\)) und jeden Block ein Punkt
+gesetzt.</p>
+<p><b>Die Höhe.</b> Der Boden unter der Linie (alle 3 Blöcke gemessen, dazwischen gemittelt) wird geglättet. Beide Enden
+liegen fest: auf der Höhe, auf der die Dorfstraße endet. Zwischen ihnen erlaubt die Steigung \(G=0{,}11\) nur eine Hülle,</p>
+\[ L_i=\max(e_0-G\,i,\ e_1-G\,(n-1-i)),\qquad U_i=\min(e_0+G\,i,\ e_1+G\,(n-1-i)),\qquad L_i\le H_i\le U_i, \]
+<p>über Wasser mindestens zwei Blöcke darüber. Zwei Durchläufe, vorwärts und rückwärts, halten jeden Schritt in
+\(|H_{i+1}-H_i|\le G\). In Nahtlos sind die Stufen des Asphalts Rampen (er ist weicher Boden), für die Augen wie für die Räder.</p>
+<p><b>Der Querschnitt.</b> Jede Spalte bekommt ihren genauen Abstand \(w\) von der Mittellinie (vorzeichenbehaftet) und das
+Band \(k=\lfloor w+\tfrac12\rfloor\): \(k=0\) die Mittellinie, gestrichelt (3 Blöcke Farbe, 3 Blöcke frei entlang der
+Bogenlänge \(s\)), \(|k|\le3\) die Fahrstreifen, \(|k|=4\) die weiße Randlinie, bis \(|w|<5{,}5\) Kies. Dahinter fällt oder
+steigt das Land unter 45° zur Straße (Einschnitt oder Damm, von Weiche Natur geformt). Liegt die Straße mehr als 7 Blöcke über
+dem Boden oder über Wasser, wird sie Brücke: ein Deck aus Stein, Brüstungen, alle 16 Blöcke ein Pfeiler. Eine Straße, die zu
+mehr als \(\max(240, 30\,\%)\) Brücke wäre, wird nicht gebaut. Steht in einer Spalte etwas Gebautes in der Höhe, die ein Auto
+braucht, bleibt sie, wie sie ist; Bäume über der Straße fallen. Wo die Himmelsbahn eine Straße kreuzt, steht kein Pfeiler auf
+ihr, und eine niedrige Bahn wird zur Brücke darüber.</p>
+<p><b>Dein Auto.</b> Vier Räder fühlen den Boden; der Wagen sitzt auf ihrem Mittel und neigt sich mit ihnen:
+\(\vartheta=\arctan\frac{\bar h_{\text{vorn}}-\bar h_{\text{hinten}}}{3{,}2}\). Gas 7,5 m/s², Bremse 17 m/s², bis 30 m/s
+(108 km/h) auf Asphalt, 15 auf weichem Boden, 9 auf Sand und Schnee. Die Lenkung wird mit dem Tempo sanfter:</p>
+\[ \dot\psi=1{,}9\cdot\text{lenk}\cdot\min\!\big(1,\tfrac{v}{4}\big)\Big/\big(1+\tfrac{v}{20}\big). \]
+<p><b>Der Verkehr.</b> Jede Straße hat in jeder Richtung ein Auto je 260 Blöcke (1 bis 6), auf dem rechten Fahrstreifen. Jede
+Kurve erlaubt das Tempo, bei dem die Querbeschleunigung \(a=3{,}2\ \text{m/s}^2\) bleibt, \(v=\min\big(22,\sqrt{a\,R}\big)\)
+(\(R\) aus der Drehung über 12 Blöcke), vorher wird schon gebremst. Daraus ein Fahrplan \(t(s)=\sum\Delta s/\bar v\); ein Auto
+fährt nach der Uhr der Welt, \(\tau=(\text{Uhr}+\text{Versatz})\bmod(T+8\,\text{s})\), damit es da ist, wo es sein soll, wenn du
+ankommst. Steht etwas in seiner Spur (du, dein Auto), hält es; danach holt es mit 1,25-fachem Tempo auf.</p>
+<p><b>Ein Auto kaufen.</b> Wie ein Haus (16.19): drei Karten — Kompakt (180), Kombi (240), Geländewagen (320 Heliataler), jedes
+in der Farbe des Tages, die Nachbarschaft hilft bis 30 %, in Smaragden \(\lceil P/8\rceil\). Gekauft steht es vor dir. Das Netz
+(16.17) kennt jetzt 61 Bedeutungen; auf nie gesehenen Vorlagen 67,1 % (de 80, en 81, es 81, pt 73, fr 69, it 67, nl 64,
+tr 61, ru 60, ar 56, pl 54, ja 53, zh 51 %).</p>
 
 <h2 id="schluss">17 · Offen und frei</h2>
 <p>R9-SI ist ein unabhängiges, nicht-kommerzielles Hobbyprojekt. Der vollständige Quelltext liegt auf GitHub; das Spiel ist

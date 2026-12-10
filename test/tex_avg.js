@@ -4,7 +4,7 @@
 // require('./tex_avg.js') → { avg: Float32Array, texInfo: {albedo: [Uint8Array], size: 1, layers, avgColor} }
 // (needs load_shared.js first). About three seconds: every recipe is drawn once.
 const ROOT = require('path').join(__dirname, '..');
-for (const m of ['tex_core', 'tex_recipes1', 'tex_recipes2', 'tex_recipes3', 'tex_recipes4', 'tex_recipes5', 'tex_recipes6', 'tex_items', 'tex_groceries', 'tex_vox']) require(ROOT + '/src/main/' + m + '.js');
+for (const m of ['tex_core', 'tex_recipes1', 'tex_recipes2', 'tex_recipes3', 'tex_recipes4', 'tex_recipes5', 'tex_recipes6', 'tex_items', 'tex_groceries', 'tex_vox', 'tex_roads']) require(ROOT + '/src/main/' + m + '.js');
 const R = VR.R, REC = VR.TEXREC, PRE = VR.TEXPRE, L = R.texNames.length;
 const avg = new Float32Array(L * 4), alb = new Uint8Array(L * 4);
 R.texNames.forEach((n, l) => {

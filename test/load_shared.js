@@ -11,6 +11,7 @@ files.splice(files.indexOf('blocks4'), 0, 'exo_blocks'); files.push('exoworld');
 files.splice(files.indexOf('blocks4'), 0, 'lifeblocks');   // a-life: the ferry dock and the grow lamp (the last blocks, after u-stars2's exo blocks)
 files.splice(files.indexOf('blocks4'), 0, 'stn_blocks'); files.splice(files.indexOf('forge_park') + 1, 0, 'forge_station', 'gen_stn');   // u-stations: the station blocks (the last), the Forge's station kind, the stn.* dims
 files.splice(files.indexOf('blocks4'), 0, 'flora_blocks');   // v-flora: the blossom leaves, tall meadow flowers, glowbell, clover (the last blocks)
+files.splice(files.indexOf('blocks4'), 0, 'road_blocks'); files.splice(files.indexOf('gen_heart') + 1, 0, 'gen_roads');   // v0.75: the road paint (the last block), VR.RoadGen (the country roads, vgen 26)
 files.splice(files.indexOf('gen_common') + 1, 0, 'flora');   // v-flora: VR.Flora (the L-system plants, before gen_land)
 files.splice(files.indexOf('gen_land') + 1, 0, 'gen_flora');   // v-flora: the land between in bloom (vgen 17)
 files.splice(files.indexOf('gen_flora') + 1, 0, 'gen_rivers');   // vgen 24: rivers that run downhill (VR.Rivers: the outermost climate layer)

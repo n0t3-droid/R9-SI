@@ -69,7 +69,7 @@
   // way. A home city's plan is built after the temple it stands on.
   // init and custom replace the generators: a job still waiting then is answered {type:'cancelled'} (its owner asks
   // again if it still wants it).
-  const PLAN_SLICE_MS = 20, PLAN_JOBS = { gen: 1, relight: 1, lod: 1, spawn: 1, villageplan: 1, form: 1, vistas: 1 };   // (form: F-Far's ring 1, far.js; vistas: t-first's spawn, first.js)
+  const PLAN_SLICE_MS = 20, PLAN_JOBS = { gen: 1, relight: 1, lod: 1, spawn: 1, villageplan: 1, form: 1, vistas: 1, roads: 1 };   // (form: F-Far's ring 1, far.js; vistas: t-first's spawn, first.js)
   let epoch = 0;
   const post = (msg, tr) => { if (VR.VillageGen && VR.VillageGen.probe && VR.VillageGen.probe.miss) return; self.postMessage(msg, tr); };
   // the needs of a job, in the order they are met: {temple: true}, or {site, lod} for a town's plan
@@ -335,6 +335,12 @@
         // ✨ the wonder sites around a point (wonders.js): the cells it has time for, nearest first (m.budget ms)
         const g = getGen(m.dim);
         post(VR.Wonders ? VR.Wonders.job(g, m) : { type: 'wonders', id: m.id, list: [] });
+      } else if (m.type === 'roads') {
+        // v0.75: the country roads near a point (gen_roads.js) — the traffic (autos.js) and the map draw them
+        const g = getGen(m.dim), RD = VR.RoadGen;
+        let lines = [];
+        if (RD && g.climateAt && g.singleBiome < 0 && RD.on(g)) lines = RD.near(g, m.x, m.z, m.r).map(RD.describe);   // (a plan not made yet parks the job: PLAN_JOBS)
+        post({ type: 'roads', id: m.id, lines }, lines.map((l) => l.pts.buffer));
       } else if (m.type === 'railways') {
         const g = getGen(m.dim), RG = VR.RailGen;
         const lines = RG && g.climateAt && g.singleBiome < 0 ? RG.near(g, m.x, m.z, m.r) : [];

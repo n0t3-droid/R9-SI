@@ -12,6 +12,7 @@
 //   placed(g, i, at, name, site)   the deed used, the home kept; the welcome when its site is done
 //   undone(g, site) · refund(g, home)  a build stopped or taken back: the deed (and the plan) come back
 //   talk(g, a)            the answer to "I want to buy a house" (sprache_game.js): the line and the cards
+//   carOffers · buyCar · carTalk   v0.75: a car the same way — three cards, bought it stands in front of you (autos.js)
 // ============================================================================
 (function (VR) {
   'use strict';
@@ -171,6 +172,72 @@
     d.appendChild(btn);
     return d;
   };
+  // ---------------------------------------------------------------- a car of your own (v0.75, autos.js)
+  // Ask for a car like for a house: three cars as cards — a Kompakt, a Kombi, a Geländewagen, each in the paint of the day
+  // — priced like a house (the neighbours help up to 30 %), paid the same way. Bought, it stands in front of you.
+  W.CARS = [{ style: 'kompakt', base: 180, seats: 4, top: 100 }, { style: 'kombi', base: 240, seats: 5, top: 108 }, { style: 'gelaende', base: 320, seats: 5, top: 108 }];
+  const PAINTS = ['red', 'blue', 'white', 'silver', 'black', 'green', 'yellow', 'orange'];
+  W.carOffers = function (g, vil) {
+    const day = g.env ? g.env.day | 0 : 0, seed = vil && vil.plan ? vil.plan.seed | 0 : 7, P = VR.CAR_PAINTS || PAINTS;
+    const disc = Math.max(0, Math.min(W.DISC_MAX, Math.round(1.5 * ((vil && vil.st && vil.st.rep) || 0))));
+    return W.CARS.map((c, k) => ({ car: true, style: c.style, seats: c.seats, top: c.top, paint: P[hash(seed + k * 17 + 5, day) % P.length], base: c.base, disc, price: Math.round(c.base * (1 - disc / 100)) }));
+  };
+  // where a bought car appears: on the ground in front of you (else beside you, else behind), facing your way
+  W.placeCar = function (g, o) {
+    const A = g.autos, p = g.player, AU = VR.Autos;
+    if (!A || !p || !AU) return null;
+    const kind = AU.kindOf(o.style, o.paint), w = g.world;
+    const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw);
+    for (const [f, r] of [[4.5, 0], [4.5, 2.6], [4.5, -2.6], [0, 3.6], [0, -3.6], [-4.5, 0], [7, 0]]) {
+      const x = p.pos[0] + fx * f + rx * r, z = p.pos[2] + fz * f + rz * r, q = AU.ground(w, x, p.pos[1] + 1.2, z, {});
+      if (q.h === null || q.water || Math.abs(q.h - p.pos[1]) > 2.5) continue;
+      const c = A.spawn(x, q.h + 0.02, z, p.yaw, kind);
+      if (A.probe(c, x, z, p.yaw, q.h).room) return c;
+      A.cars.splice(A.cars.indexOf(c), 1);
+    }
+    return A.spawn(p.pos[0] + fx * 4.5, p.pos[1], p.pos[2] + fz * 4.5, p.yaw, kind);   // (somewhere near, at least)
+  };
+  W.buyCar = function (g, vil, o) {
+    const n = amount(g, o.price);
+    if (W.have(g) < n) return { ok: false, why: 'poor', n: n - W.have(g) };
+    if (!pay(g, n)) return { ok: false, why: 'poor', n };
+    (meta(g).cars || (meta(g).cars = [])).push({ style: o.style, paint: o.paint, price: n, cur: W.currency(g), vil: vil ? vil.id : null, day: g.env ? g.env.day | 0 : 0 });
+    const car = W.placeCar(g, o);
+    if (g.audio && g.audio.play) g.audio.play('levelup');
+    if (g.ui && g.ui.hint) g.ui.hint(T('g.wohnen.carHere'), 6500);
+    return { ok: true, n, car };
+  };
+  W.carCard = function (g, a, o) {
+    if (typeof document === 'undefined') return null;
+    const d = document.createElement('div'); d.className = 'msg them card'; d.dir = 'auto';
+    const b = document.createElement('b'); b.textContent = '🚗 ' + T('g.wohnen.car.' + o.style); d.appendChild(b);
+    const sw = document.createElement('span'); sw.className = 'cpaint'; const hx = (VR.CAR_PAINT_HEX || {})[o.paint];
+    if (hx !== undefined) sw.style.background = '#' + hx.toString(16).padStart(6, '0'); b.appendChild(sw);   // (the paint beside the name)
+    const m = document.createElement('div'); m.className = 'cmeta';
+    m.textContent = T('g.wohnen.carMeta', { n: o.seats, v: o.top }) + ' · ' + W.price(g, o) + (o.disc > 0 && W.currency(g) !== 'free' ? ' · ' + T('g.wohnen.discount', { d: o.disc }) : '');
+    d.appendChild(m);
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn small cbuy'; btn.textContent = T('g.wohnen.buy');
+    btn.onclick = () => {
+      if (btn.disabled) return;
+      const r = W.buyCar(g, a.vil, o), V = g.villages, S = SGL(), L = S ? S.myLang() : null;
+      const line = inL(() => (r.ok ? pick('g.wohnen.carBought') : pick('g.wohnen.poor', { n: r.n.toLocaleString(), cur: T(W.currency(g) === 'taler' ? 'g.wohnen.taler' : 'g.wohnen.emerald') })));
+      if (r.ok) { btn.disabled = true; btn.textContent = inL(() => T('g.wohnen.boughtTag')); d.classList.add('sold'); }
+      if (S) S.say(g, a, line, true, L); else if (V && V.talkText) V.talkText(line);
+    };
+    d.appendChild(btn);
+    return d;
+  };
+  // "I want to buy a car": the line and three cards, as for a house
+  W.carTalk = function (g, a) {
+    const V = g.villages, offers = W.carOffers(g, a.vil);
+    const line = pick(W.currency(g) === 'free' ? 'g.wohnen.carOffersFree' : 'g.wohnen.carOffers');
+    const cards = offers.map((o) => W.carCard(g, a, o)).filter(Boolean);
+    const post = () => { if (V && V.chatCard) for (const c of cards) V.chatCard(c); };
+    if (V && V.talking === a) return { say: line, after: post };
+    if (V && V.openTalk && typeof document !== 'undefined') { V.openTalk(a); V.talkText(line); post(); }
+    return { say: line };
+  };
+
   // "I want to buy a house": in the talk window the line and three cards; in the world the talk window opens for it
   W.talk = function (g, a) {
     const V = g.villages, offers = W.offers(g, a.vil);

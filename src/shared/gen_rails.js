@@ -138,6 +138,7 @@
     const lamp0 = st(T ? 'vx_lamppost_tech' : 'vx_lamppost', { head: 0 }), lamp1 = st(T ? 'vx_lamppost_tech' : 'vx_lamppost', { head: 1 });
     const rail = (shape) => st('rail', { shape });
     const P = Ln.pts, Y = Ln.Y, n = P.length;
+    const RDon = !!(VR.RoadGen && VR.RoadGen.on(g));
     for (let i = 0; i < n; i++) {
       const [x, z, dir] = P[i], y = Y[i];
       const along = dir === 1 ? 1 : 0;           // 0: runs along x, 1: along z (curve counts as both)
@@ -178,15 +179,18 @@
       const h = y - 1 - g0;
       if (h > 3) {
         const u = i % PILLAR;
-        if (u === 0) {
+        // (vgen 26: a pillar never stands on a country road — gen_roads.js; the deck spans on over it)
+        if (u === 0 && RDon && VR.RoadGen.onRoad(g, x, z, 3)) { for (let w = -2; w <= 2; w++) { const cx = x + px * w, cz = z + pz * w; fill(cx, cz, y - 2, y - 2, deckEdge); } }
+        else if (u === 0) {
           for (let w = -2; w <= 2; w++) for (let t = -1; t <= 0; t++) { const cx = x + px * w + (along ? 0 : t), cz = z + pz * w + (along ? t : 0); fill(cx, cz, Math.min(g0, g.surfaceY(cx, cz)) - 1, y - 2, Math.abs(w) === 2 ? pillarB : pillar); }
         } else {
           // round arch: the spandrel hangs deeper near the pillars
           const f = (u - PILLAR / 2) / (PILLAR / 2), depth = 1 + Math.round((1 - Math.sqrt(Math.max(0, 1 - f * f))) * Math.min(h - 2, 5));
-          for (let w = -2; w <= 2; w++) { const cx = x + px * w, cz = z + pz * w; fill(cx, cz, y - 1 - depth, y - 2, deckEdge); }
+          for (let w = -2; w <= 2; w++) { const cx = x + px * w, cz = z + pz * w; fill(cx, cz, (RDon && VR.RoadGen.onRoad(g, cx, cz, 1) ? y - 2 : y - 1 - depth), y - 2, deckEdge); }   // (over a road the arch is flat)
         }
       } else if (h > 0) {
-        for (let w = -2; w <= 2; w++) { const cx = x + px * w, cz = z + pz * w; fill(cx, cz, g0, y - 2, deckEdge); }
+        // (vgen 26: a low stretch is a solid bank — but over a country road it is a bridge, its deck alone)
+        for (let w = -2; w <= 2; w++) { const cx = x + px * w, cz = z + pz * w; if (RDon && VR.RoadGen.onRoad(g, cx, cz, 1)) continue; fill(cx, cz, g0, y - 2, deckEdge); }
       }
       // lamps along the parapet
       if (i % 20 === 10 && i > 6 && i < n - 6 && dir !== 2) { const lx = x + px * 2, lz = z + pz * 2; put(lx, y, lz, lamp0); put(lx, y + 1, lz, lamp1); }

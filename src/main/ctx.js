@@ -252,7 +252,7 @@
       if (gad.drone && !r) V.kind = 'drone';
       else if (r.type === 'starship') { V.kind = 'ship'; V.state = g.flight ? g.flight.state : 'landed'; }
       else if (r.type === 'ship') { V.kind = 'blockship'; const S = gad.ship, fl = S && S.flight; V.state = fl ? fl.state : (S && S.state === 'flying' ? 'flying' : 'landed'); }
-      else V.kind = r.type === 'bike' ? 'bike' : r.type === 'seat' ? 'seat' : r.type === 'tram' ? 'tram' : r.type === 'cabin' ? 'cabin' : 'seat';
+      else V.kind = r.type === 'bike' || r.type === 'car' ? 'bike' : r.type === 'seat' ? 'seat' : r.type === 'tram' ? 'tram' : r.type === 'cabin' ? 'cabin' : 'seat';
       c.vehicle = V; return c;
     }
     // 3 · a story beat

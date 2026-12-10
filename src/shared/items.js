@@ -72,6 +72,7 @@
   item('builder_wand', { cat: 'tech', stack: 1, use: 'wand', name: 'Builder Wand' });
   item('jetpack', { cat: 'tech', stack: 1, slot: 1, armor: 2, jetpack: true, name: 'Jetpack' });
   item('hoverbike', { cat: 'tech', stack: 1, use: 'vehicle', vehicle: 'hoverbike', name: 'Hoverbike' });
+  item('car', { cat: 'tech', stack: 1, use: 'vehicle', vehicle: 'car', name: 'Car' });   // v0.75: a car for the country roads (autos.js)
   item('shuttle_beacon', { cat: 'tech', stack: 1, use: 'vehicle', vehicle: 'shuttle', name: 'Shuttle Beacon' });
   item('photo_drone', { cat: 'tech', stack: 1, use: 'photo', name: 'Photo Drone' });
   item('waypoint_marker', { cat: 'tech', stack: 16, use: 'waypoint', name: 'Waypoint Marker' });

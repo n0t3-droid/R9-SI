@@ -548,6 +548,62 @@
   }
   M.tram_car = () => tramCar({ body: 0xECEFF3, skirt: 0xC4CAD2, trim: 0xFF6A1A, glow: 0x3AF0FF, frame: 0x2A2E36, roof: 0xDDE2E8, roof2: 0xB8BEC6, screen: 0x1C2C3C, lamp: 0xFFF4D8, floor: 0x5A6068, seat: 0x2F6FB0, light: 0xE8FFFF });
   M.tram_car_classic = () => tramCar({ body: 0xF0E6CC, skirt: 0x7E2630, trim: 0xD8B048, glow: 0xFFC860, frame: 0x3A2A22, roof: 0x5A5E66, roof2: 0x44484E, screen: 0x24303A, lamp: 0xFFE8B0, floor: 0x6A5040, seat: 0x8A2A34, light: 0xFFE2A8 });
+  // v0.75 · cars (autos.js): 1 voxel = 1/8 block, 2 wide, 4.25 long, 1.6 tall, the nose at the front (−z). Three bodies —
+  // kompakt (a little hatchback), kombi (an estate, the roof running long), gelaende (a tall off-roader with a box on
+  // the back) — in eight paints; the wheels are their own parts (they roll, autos.js turns them)
+  const CAR_PAINT = { red: 0xC8312C, blue: 0x2F5DA8, white: 0xEDEDE8, silver: 0xA8ADB4, black: 0x2A2C30, green: 0x3E7A4A, yellow: 0xE8C23A, orange: 0xE8792A };
+  VR.CAR_STYLES = ['kompakt', 'kombi', 'gelaende']; VR.CAR_PAINTS = Object.keys(CAR_PAINT); VR.CAR_PAINT_HEX = CAR_PAINT;
+  function carModel(style, paint) {
+    const SX = 16, SZ = 34, SY = style === 'gelaende' ? 15 : 13, P = CAR_PAINT[paint] || CAR_PAINT.red;
+    const glass = 0x223246, trim = 0x2A2D33, chrome = 0xC6CBD2, lamp = 0xFFF2D0, tail = 0xE8262A, tyre = 0x1B1C1F, rim = 0xB8BEC6;
+    const sh = (c, x, y, z) => mulc(c, 0.95 + (VR.M.hash3(x, y, z, 77) / 4294967296) * 0.08);
+    const G = style === 'gelaende';
+    const sill = G ? 3 : 2, belt = G ? 7 : 6;                 // the body from the sill up to the belt line
+    const cab0 = G ? 8 : 9, cab1 = style === 'kombi' ? 31 : G ? 22 : 27, roofY = SY - 2;
+    const wheelZ = [7, 26];
+    const arch = (x, y, z) => wheelZ.some((wz) => Math.abs(z - wz) <= 3 && y <= sill + 3 && (x <= 2 || x >= SX - 3));
+    const body = part(SX, SY, SZ, [SX / 2, 0, SZ / 2], (g) => {
+      // the lower body, wheel arches cut out, the bumpers dark
+      for (let y = sill; y <= belt; y++) for (let z = 0; z < SZ; z++) for (let x = 1; x < SX - 1; x++) {
+        if (arch(x, y, z)) continue;
+        const nose = z < 2 && y > belt - 1, end = z > SZ - 3 && y > belt - 1;
+        if ((nose || end) && (x < 2 || x > SX - 3)) continue;
+        let c = P;
+        if (y === sill && (z < 2 || z > SZ - 3)) c = trim;
+        g.set(x, y, z, sh(c, x, y, z));
+      }
+      // the cabin: windows round it, the pillars and the roof in the paint, the windscreen leaning back
+      for (let y = belt + 1; y <= roofY; y++) for (let z = cab0; z <= cab1; z++) for (let x = 2; x < SX - 2; x++) {
+        const lean = Math.max(0, (y - belt - 1)) * (G ? 0.6 : 1.1), back = style === 'kompakt' ? Math.max(0, (y - belt - 1)) * 0.9 : 0;
+        if (z < cab0 + lean || z > cab1 - back) continue;
+        const side = x === 2 || x === SX - 3, front = z < cab0 + lean + 1, rear = z > cab1 - back - 1;
+        if (!side && !front && !rear && y < roofY) continue;   // (hollow: the seats show through the glass)
+        let c = y === roofY ? P : glass;
+        // the pillars: at the corners of the windscreen and the rear window, one between the doors
+        const corner = x <= 3 || x >= SX - 4, mid = Math.abs(z - Math.round((cab0 + cab1) / 2)) < 1;
+        if (y < roofY && (((front || rear) && corner) || (side && (front || rear || mid)))) c = P;
+        g.set(x, y, z, c === glass ? c : sh(c, x, y, z));
+      }
+      // seats inside, a steering wheel on the left
+      for (const [z0, z1] of [[cab0 + 5, cab0 + 7], [cab0 + 12, cab0 + 14]]) for (const [x0, x1] of [[3, 6], [9, 12]]) g.box(x0, belt, z0, x1, belt + 2, z1, 0x3A3530);
+      g.box(4, belt + 2, cab0 + 3, 5, belt + 3, cab0 + 3, trim);
+      // lamps: headlights white (they glow), the grille, tail lights red, a number plate
+      g.box(2, belt - 2, 0, 4, belt - 1, 0, lamp, { emis: 1 }); g.box(SX - 5, belt - 2, 0, SX - 3, belt - 1, 0, lamp, { emis: 1 });
+      g.box(6, belt - 3, 0, SX - 7, belt - 2, 0, trim);
+      g.box(1, belt - 1, SZ - 1, 3, belt, SZ - 1, tail, { emis: 1 }); g.box(SX - 4, belt - 1, SZ - 1, SX - 2, belt, SZ - 1, tail, { emis: 1 });
+      g.box(6, sill + 1, SZ - 1, SX - 7, sill + 2, SZ - 1, 0xF2F2EA);
+      g.box(1, belt, 9, 1, belt, 9, chrome); g.box(SX - 2, belt, 9, SX - 2, belt, 9, chrome);   // (the mirrors)
+      if (G) { g.box(2, roofY + 1, cab0 + 2, SX - 3, roofY + 1, cab0 + 2, trim); g.box(2, roofY + 1, cab1 - 2, SX - 3, roofY + 1, cab1 - 2, trim); g.box(4, belt + 1, cab1 + 2, SX - 5, belt + 3, SZ - 3, mulc(P, 0.8)); }   // (roof bars, the box on the back)
+    });
+    const wheel = () => part(3, 6, 6, [1.5, 3, 3], (g) => { g.box(0, 0, 0, 2, 5, 5, tyre); g.box(0, 2, 2, 0, 3, 3, rim); g.box(2, 2, 2, 2, 3, 3, rim); g.box(0, 1, 1, 0, 4, 4, (x, y, z) => (y === 1 || y === 4 || z === 1 || z === 4) ? tyre : rim); g.box(2, 1, 1, 2, 4, 4, (x, y, z) => (y === 1 || y === 4 || z === 1 || z === 4) ? tyre : rim); });
+    const wy = 3, wx = SX / 2 - 1.5;
+    return {
+      unit: 8, h: SY / 8, w: 1.0, parts: { body, wheel_fl: wheel(), wheel_fr: wheel(), wheel_rl: wheel(), wheel_rr: wheel() },
+      layout: { body: [0, 0, 0], wheel_fl: [-wx, wy, wheelZ[0] - SZ / 2], wheel_fr: [wx, wy, wheelZ[0] - SZ / 2], wheel_rl: [-wx, wy, wheelZ[1] - SZ / 2], wheel_rr: [wx, wy, wheelZ[1] - SZ / 2] },
+      gait: 'none',
+    };
+  }
+  for (const st of VR.CAR_STYLES) for (const pa of VR.CAR_PAINTS) M['car_' + st + '_' + pa] = () => carModel(st, pa);
   // Turret head (on turret blocks)
   M.turret_head = () => ({
     h: 0.6, w: 0.4, parts: {

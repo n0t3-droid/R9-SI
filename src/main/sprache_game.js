@@ -435,6 +435,7 @@
         return { say: B.world(lang, a.archI) };
       }
       case 'want_buy_house': return VR.Wohnen ? VR.Wohnen.talk(g, a) : { say: S('g.sp.unsure') };
+      case 'want_buy_car': return VR.Wohnen ? VR.Wohnen.carTalk(g, a) : { say: S('g.sp.unsure') };   // (v0.75: the dealer's cards)
       case 'yes': return { say: S('g.sp.yes') };
       case 'no': return { say: S('g.sp.no') };
       default: return { say: S(u.p > 0.3 && u.top ? 'g.sp.unsure' : 'g.sp.unknown') };

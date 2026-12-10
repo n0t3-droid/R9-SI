@@ -69,6 +69,7 @@ module.exports = {
     ask_how_build: 'jak się buduje dom ; jak mam zbudować dom ; od czego zacząć budowę ; naucz mnie budować ; jak się robi dach ; jak się robi fundamenty ; jak powstaje dom ; czego potrzebuję do domu',
     want_buy_house: 'chcę kupić dom ; czy mogę tu kupić dom ; czy są domy na sprzedaż ; ile kosztuje dom ; chcę tu mieszkać ; szukam domu dla siebie ; gdzie mogę zbudować swój dom ; czy jest jeszcze wolna działka ; pokaż mi domy na sprzedaż ; chcę mieć dom',
     ask_architecture: 'jakie style architektury znasz ; opowiedz mi o architekturze ; co to jest mur pruski ; co to jest bauhaus ; jak budują inne ludy ; które domy uważasz za najpiękniejsze ; jak się buduje w śniegu ; jak się buduje na pustyni',
+    want_buy_car: 'chcę kupić samochód ; czy mogę tu kupić samochód ; gdzie dostanę samochód ; sprzedajesz samochody ; są tu samochody na sprzedaż ; ile kosztuje samochód ; potrzebuję samochodu ; chcę samochód ; szukam samochodu ; pokaż mi samochody ; chciałbym mieć własny samochód ; chciałabym mieć własny samochód ; masz dla mnie samochód ; chcę jeździć, masz samochód',
   },
   lex: {
     ask_animals: 'zwierzęta ; zwierzętach ; jeleń ; lisy ; króliki ; ptaki ; owce ; kot ; pies',
@@ -86,6 +87,7 @@ module.exports = {
     ask_architecture: 'architektura ; style ; mur pruski ; bauhaus ; secesja ; gotyk ; katedry ; igloo ; domy na palach',
     want_buy_house: 'kupno domu ; własny dom ; działki ; domy na sprzedaż',
     ask_house: 'twój dom ; wasz dom ; twój dach ; wasze domy',
+    want_buy_car: 'samochód ; samochody ; kupno samochodu ; auto ; pojazd ; własny samochód',
   },
   qf: 'opowiedz mi o {k} ; powiedz coś o {k} ; co wiesz o {k} ; a {k} ; chcę wiedzieć więcej o {k} ; {k}',
   st: {

@@ -68,6 +68,7 @@ module.exports = {
     ask_how_build: 'hoe bouw je een huis ; hoe bouw ik een huis ; wat komt eerst bij het bouwen ; leer me bouwen ; hoe maak je een dak ; hoe maak je een fundering ; hoe ontstaat een huis ; wat heb ik nodig voor een huis',
     want_buy_house: 'ik wil een huis kopen ; kan ik hier een huis kopen ; zijn er huizen te koop ; wat kost een huis ; ik wil hier wonen ; ik zoek een thuis ; waar kan ik mijn huis bouwen ; is er nog een vrije kavel ; laat me de huizen zien die te koop zijn ; ik wil een huis',
     ask_architecture: 'welke bouwstijlen ken je ; vertel me over architectuur ; wat is vakwerk ; wat is bauhaus ; hoe bouwen andere volken ; welke huizen vind je het mooist ; hoe bouw je in de sneeuw ; hoe bouw je in de woestijn',
+    want_buy_car: 'ik wil een auto kopen ; kan ik hier een auto kopen ; waar kan ik een auto krijgen ; verkoop je auto\'s ; zijn er auto\'s te koop ; hoeveel kost een auto ; ik heb een auto nodig ; ik wil een auto ; ik zoek een auto ; laat me de auto\'s zien ; ik wil graag een eigen auto ; heb je een auto voor mij ; ik wil rijden, heb je een auto',
   },
   lex: {
     ask_animals: 'de dieren ; dieren ; het hert ; de vossen ; de konijnen ; de vogels ; de schapen ; de kat ; de hond',
@@ -85,6 +86,7 @@ module.exports = {
     ask_architecture: 'architectuur ; bouwstijlen ; vakwerk ; bauhaus ; art nouveau ; gotiek ; kathedralen ; iglo\'s ; paalwoningen',
     want_buy_house: 'een huis kopen ; een eigen huis ; kavels ; huizen te koop',
     ask_house: 'je huis ; jullie huis ; je dak ; jullie huizen',
+    want_buy_car: 'een auto ; auto\'s ; een auto kopen ; een wagen ; een voertuig ; een eigen auto',
   },
   qf: 'vertel over {k} ; zeg iets over {k} ; wat weet je over {k} ; en {k} ; ik wil meer weten over {k} ; {k}',
   st: {

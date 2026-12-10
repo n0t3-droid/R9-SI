@@ -300,3 +300,6 @@ html.einfach #mirrorchip { font-size: 15px; padding: 7px 13px; bottom: 52px; }  
 .tklog .card .cmeta { font-size: 15px; opacity: 0.85; }
 .tklog .card .cbuy { align-self: flex-start; background: var(--gold); color: #1a1408; }
 .tklog .card.sold { opacity: 0.8; } .tklog .card.sold .cbuy { background: rgba(80, 160, 90, 0.9); color: #fff; }
+
+/* v0.75 · a car card's paint (wohnen.js carCard) */
+#ui #talk .tklog .card .cpaint { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-left: 8px; vertical-align: -2px; box-shadow: 0 0 0 1px rgba(0,0,0,0.25) inset; }

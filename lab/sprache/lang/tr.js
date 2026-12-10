@@ -69,6 +69,7 @@ module.exports = {
     ask_how_build: 'ev nasıl yapılır ; nasıl ev yaparım ; inşaatta önce ne gelir ; bana inşa etmeyi öğret ; çatı nasıl yapılır ; temel nasıl atılır ; bir ev nasıl ortaya çıkar ; bir ev için neye ihtiyacım var',
     want_buy_house: 'bir ev satın almak istiyorum ; burada ev alabilir miyim ; satılık ev var mı ; bir ev kaça ; burada yaşamak istiyorum ; kendime bir yuva arıyorum ; evimi nereye yapabilirim ; boş bir arsa var mı ; satılık evleri göster ; bir ev istiyorum',
     ask_architecture: 'hangi mimari tarzları biliyorsun ; bana mimariden bahset ; yarı ahşap ev nedir ; bauhaus nedir ; başka halklar nasıl inşa eder ; en güzel evler sence hangileri ; karda nasıl ev yapılır ; çölde nasıl ev yapılır',
+    want_buy_car: 'araba almak istiyorum ; burada araba alabilir miyim ; nereden araba bulurum ; araba satıyor musun ; satılık araba var mı ; bir araba ne kadar ; bir arabaya ihtiyacım var ; araba istiyorum ; araba arıyorum ; bana arabaları göster ; kendi arabam olsun istiyorum ; bana göre bir araban var mı ; araba sürmek istiyorum, araban var mı',
   },
   lex: {
     ask_animals: 'hayvanlar ; hayvanları ; geyik ; tilkiler ; tavşanlar ; kuşlar ; koyunlar ; kedi ; köpek',
@@ -86,6 +87,7 @@ module.exports = {
     ask_architecture: 'mimari ; mimari tarzlar ; yarı ahşap ; bauhaus ; art nouveau ; gotik ; katedraller ; iglolar ; kazık evler',
     want_buy_house: 'ev almak ; kendi evim ; arsalar ; satılık evler',
     ask_house: 'evin ; eviniz ; çatın ; evleriniz',
+    want_buy_car: 'araba ; arabalar ; araba almak ; otomobil ; taşıt ; kendi arabam',
   },
   qf: 'bana {k} anlat ; {k} hakkında bir şey söyle ; {k} hakkında ne biliyorsun ; ya {k} ; {k} hakkında daha çok bilmek istiyorum ; {k}',
   st: {

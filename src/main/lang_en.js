@@ -5492,6 +5492,18 @@
     "g.wohnen.wp": "My home",
     "g.wohnen.back": "{name}: the build was taken back – your deed still holds. Hold the plan and pick a new spot.",
     "g.wohnen.deed": "bought – ready to build",
+    // v0.75 · roads & cars (autos.js)
+    "g.car.hint": "🚗 W gas · S brake, then reverse · A/D steer · Space handbrake · V get out",
+    "g.car.hud": "🚗 Speed <b>{v}</b> km/h",
+    "g.wohnen.carOffers": ["I have three cars for you – have a look:", "I might have something! These three would suit you:"],
+    "g.wohnen.carOffersFree": ["Here everyone drives what they like – pick one, it is a gift:"],
+    "g.wohnen.carBought": ["It is yours! It is already standing in front of you – right-click to get in, V to get out. Safe travels!"],
+    "g.wohnen.carMeta": "{n} seats · up to {v} km/h",
+    "g.wohnen.car.kompakt": "Compact",
+    "g.wohnen.car.kombi": "Estate",
+    "g.wohnen.car.gelaende": "Off-roader",
+    "g.wohnen.carHere": "🚗 Your car stands in front of you. Right-click: get in · W/S/A/D drive · V get out",
+    "g.it.car": "Car",
     // ---- v0.74 end
 });
 })(typeof VR !== 'undefined' ? VR : (self.VR = self.VR || {}));

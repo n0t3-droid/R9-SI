@@ -9,6 +9,9 @@
 //  e · buying: paid once, a deed and the plan in your hands; too little is refused and costs nothing; the plan put down
 //      uses the deed and keeps the home, its welcome when the site stands (the neighbours closer, one says so)
 //  f · the talks answer the five meanings in all 13 languages, without a gap or a raw key
+//  g · a build stopped or taken back: the deed comes back, no home kept, nobody welcomes you
+//  h · v0.75 · a car of your own: the language AI knows "I want to buy a car" in all 13 languages; three cars
+//      (Kompakt · Kombi · Geländewagen) priced like a house, the same all day; bought, it stands in front of you
 //   node test/wohnen.js
 'use strict';
 global.self = global;
@@ -133,6 +136,32 @@ const mkG = (opts) => {
   s3.at = 50; s3.phase = 'gone'; WO.tick(g);
   const done3 = !!g.wp && (g.meta.homes || []).length === 1;
   check(back1 && welcomed && back2 && done3, 'g · stopped or taken back: the deed back, no home, no welcome; done-then-gone still welcomed', 'cancel ' + back1 + ' · welcome ' + welcomed + ' · undo ' + back2 + ' · gone ' + done3);
+}
+
+// ---- h · a car of your own (v0.75)
+{
+  const SAY = [['ich möchte ein auto kaufen', 'de'], ['wo kann ich hier einen wagen kaufen', 'de'], ['i would love to buy a car', 'en'], ['do you sell cars here', 'en'], ['je voudrais acheter une voiture', 'fr'], ['¿dónde puedo comprar un coche?', 'es'],
+    ['vorrei comprare una macchina', 'it'], ['quero comprar um carro', 'pt'], ['ik wil een auto kopen', 'nl'], ['chcę kupić samochód', 'pl'], ['bir araba almak istiyorum', 'tr'], ['я хочу купить машину', 'ru'],
+    ['أريد أن أشتري سيارة', 'ar'], ['我想买一辆车', 'zh'], ['車を買いたい', 'ja']];
+  const miss = SAY.filter(([t]) => S.understand(t).intent !== 'want_buy_car').map(([t]) => t + ' → ' + S.understand(t).intent);
+  const { g, vil } = mkG({ emeralds: 100 });
+  vil.st.rep = 10;
+  const o1 = WO.carOffers ? WO.carOffers(g, vil) : [], o2 = WO.carOffers ? WO.carOffers(g, vil) : [];
+  const shape = o1.length === 3 && o1.map((o) => o.style).join() === 'kompakt,kombi,gelaende' && JSON.stringify(o1) === JSON.stringify(o2) && o1[0].disc === 15 && o1[0].price === 153;
+  // buying: the car appears where you stand, facing your way; too little is refused and costs nothing
+  const spawned = [];
+  g.autos = { cars: spawned, spawn(x, y, z, yaw, kind) { const c = { pos: [x, y, z], yaw, kind }; spawned.push(c); return c; }, probe: () => ({ room: true }) };
+  VR.Autos = VR.Autos || { kindOf: (st, pa) => 'car_' + st + '_' + pa, ground: () => ({ h: 64, water: false }) };
+  g.player.yaw = 0;
+  const poor = mkG({ emeralds: 1 }), rp = WO.buyCar ? WO.buyCar(poor.g, poor.vil, o1[2]) : { ok: true };
+  const r = WO.buyCar ? WO.buyCar(g, vil, o1[1]) : { ok: false }, c = spawned[0];
+  const placed = r.ok && c && c.kind === 'car_kombi_' + o1[1].paint && Math.abs(c.pos[2] - (g.player.pos[2] - 4.5)) < 0.01 && g.player.inv.count('emerald') === 100 - Math.ceil(o1[1].price / WO.EMERALD) && (g.meta.cars || []).length === 1;
+  // the dealer answers in all 13 languages
+  const bad = [];
+  for (const L of LANGS) { const G2 = mkG({}); let rr = null; try { rr = SG.inLang(L, () => SG.reply(G2.V, G2.vil.agents[0], { intent: 'want_buy_car', p: 0.9, slots: {} })); } catch (e) { bad.push(L + ' threw ' + e.message); continue; } if (!rr || !rr.say || /[{}]|undefined/.test(rr.say) || /\bg\.[a-z]+\./.test(rr.say)) bad.push(L + ': ' + (rr && rr.say)); }
+  for (const L of LANGS) for (const k of ['g.wohnen.carMeta', 'g.wohnen.car.kompakt', 'g.wohnen.car.kombi', 'g.wohnen.car.gelaende', 'g.wohnen.carBought']) { const t = SG.inLang(L, () => I.t(k, { n: 5, v: 108 })); if (!t || t === k || /[{}]/.test(t)) bad.push(L + ' ' + k + ': ' + t); }
+  check(!miss.length && shape && !rp.ok && poor.g.player.inv.count('emerald') === 1 && placed && !bad.length, 'h · a car of your own: understood in 13 languages, three cars like a house, bought it stands in front of you',
+    (miss.length ? 'not understood: ' + miss.slice(0, 3).join(' | ') + ' · ' : '') + o1.map((o) => o.style + ' ' + o.price + ' (' + o.paint + ')').join(' · ') + ' · ' + (r.ok ? 'paid ' + r.n + ' emeralds' : 'not bought') + (bad.length ? ' · ' + bad.slice(0, 3).join(' | ') : ''));
 }
 
 // ---- f · the talks answer the five meanings in 13 languages

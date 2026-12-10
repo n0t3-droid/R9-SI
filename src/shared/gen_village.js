@@ -737,15 +737,27 @@
       return gy <= SEA + 1 ? SEA + 1 : gy;
     };
     const street = (job) => { if (DEFER) streetJobs.push(job); else job(); };
-    for (let r = 0; r < nR; r++) {
+    // vgen 26 (v0.75, gen_roads.js): the first streets leave toward the country roads' gates, straight out to the edge,
+    // and no other street runs out beside one (a modern town's gates are its axis streets already)
+    const GATES = !AXIS && VR.RoadGen && VR.RoadGen.on(g) ? VR.RoadGen.gates(g, site).map((q) => q.ang) : null;
+    const GAX = AXIS && VR.RoadGen && VR.RoadGen.on(g) ? VR.RoadGen.gates(g, site).map((q) => q.ang) : null;
+    const nR2 = GATES ? Math.max(nR, GATES.length) : nR;
+    // (a gate's street gives way less: a little more cut and fill and a bigger step of the ground before it ends, so it
+    // reaches the edge where the country road takes over)
+    const angNear = (a, b, e) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < e;
+    for (let r = 0; r < nR2; r++) {
       yield;
       let ang = a0 + r * Math.PI * 2 / nR + (HOME && r === 0 ? 0 : (rng.next() - 0.5) * 0.5);
       if (AXIS) ang = a0 + r * Math.PI * 2 / nR;   // (the draw above is kept: the plan's other draws stay in step)
-      const L = HOME ? (r === 0 ? 140 : 70 + rng.int(24)) : S.modern ? RAD - 6 : V2 ? Math.round((54 + rng.int(20)) * (AIRY ? 1.3 : 1)) : 30 + rng.int(20);
+      let L = HOME ? (r === 0 ? 140 : 70 + rng.int(24)) : S.modern ? RAD - 6 : V2 ? Math.round((54 + rng.int(20)) * (AIRY ? 1.3 : 1)) : 30 + rng.int(20);
+      const gate = (GATES && r < GATES.length) || (GAX && GAX.some((q) => angNear(q, ang, 0.05)));
+      if (GATES && r < GATES.length) { ang = GATES[r]; L = RAD - 3; }
       const pts = [];
       let x = cx + Math.cos(ang) * (PR + 1), z = cz + Math.sin(ang) * (PR + 1), wetRun = 0;
       let curve = HOME && r === 0 ? 0 : (rng.next() - 0.5) * (HOME ? 0.05 : 0.03);
       if (AXIS) { curve = 0; if (mansionLot && Math.sin(ang) < -0.7) continue; }   // (straight; none toward the hall)
+      if (gate) curve = 0;
+      else if (GATES && GATES.some((q) => angNear(q, ang, 0.5))) continue;
       for (let t = 0; t < L; t++) {
         ang += curve;
         x += Math.cos(ang); z += Math.sin(ang);
@@ -756,12 +768,12 @@
           if (ground(ix, iz) <= SEA + 1 || wetR(ix, iz)) {
             if (!wetRun) {   // (the first step into water: is there land within 16 steps along the way?)
               let land = false, xx = x, zz = z, aa = ang;
-              for (let q = 1; q <= 16 && !land; q++) { aa += curve; xx += Math.cos(aa); zz += Math.sin(aa); const jx = Math.round(xx), jz = Math.round(zz), oq = oi(jx, jz); if (oq < 0 || Math.hypot(jx - cx, jz - cz) > RAD - 4 || occ[oq] === 7) break; if (ground(jx, jz) > SEA + 1 && !wetR(jx, jz)) land = true; }
+              for (let q = 1; q <= (gate ? 40 : 16) && !land; q++) { aa += curve; xx += Math.cos(aa); zz += Math.sin(aa); const jx = Math.round(xx), jz = Math.round(zz), oq = oi(jx, jz); if (oq < 0 || Math.hypot(jx - cx, jz - cz) > RAD - 4 || occ[oq] === 7) break; if (ground(jx, jz) > SEA + 1 && !wetR(jx, jz)) land = true; }
               if (!land) break;
             }
             wetRun++;
           } else wetRun = 0;
-          if (pts.length && Math.abs(eg(ix, iz) - eg(pts[pts.length - 1][0], pts[pts.length - 1][1])) > 3) break;
+          if (pts.length && Math.abs(eg(ix, iz) - eg(pts[pts.length - 1][0], pts[pts.length - 1][1])) > (gate ? 5 : 3)) break;
         }
         pts.push([ix, iz, ang, x, z]);   // (v0.56.5: the float centre too — the finishing pass draws the band by distance to it)
       }
@@ -773,7 +785,7 @@
       if (T23) {
         for (let k = 1; k < sm.length; k++) sm[k] = Math.max(sm[k - 1] - 1, Math.min(sm[k - 1] + 1, sm[k]));
         let end = sm.length;
-        for (let k = 6; k < sm.length; k++) { const dv = sm[k] - hs[k]; if (dv > 3 || dv < -2) { end = k; break; } }
+        for (let k = 6; k < sm.length; k++) { const dv = sm[k] - hs[k]; if (gate ? (dv > 5 || dv < -4) : (dv > 3 || dv < -2)) { end = k; break; } }
         if (end < pts.length) { pts.length = end; hs.length = end; sm.length = end; }
       }
       const road = { pts: [], ang: pts.length ? pts[0][2] : ang };
