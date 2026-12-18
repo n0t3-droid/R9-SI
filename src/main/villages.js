@@ -974,7 +974,9 @@
               // (v0.64: a tired walker sits down on the ground for a while before going on — drives.js)
               const tired = a.dr && a.dr.e < 0.3 && !a.kid;
               if (tired && a.pose === 'stand') a.pose = 'sitground';
-              if (act.rest > (tired ? 9 + (H2(9) % 60) / 10 : 2 + (H2(9) % 20) / 10)) {
+              // Sample only at a new stop. Updates never interrupt an existing rest.
+              if (act.rest === dt) act.restScale = globalThis.NineAI?.value ?? 1;
+              if (act.rest > (act.restScale || 1) * (tired ? 9 + (H2(9) % 60) / 10 : 2 + (H2(9) % 20) / 10)) {
                 // (what the place was worth: the mood it brought, water by it, people about it, and how glad the person is there)
                 if (a.dr && act.m0 !== undefined && VR.Drives.place) VR.Drives.place(a.dr, act.spot, (a.dr.m - act.m0) + (act.wet ? 0.02 : 0) + ((a.drNear || []).length >= 2 ? 0.01 : 0) + (a.dr.m - 0.55) * 0.02);
                 act.spot = null; act.rest = 0; act.m0 = undefined; if (a.pose === 'sitground') a.pose = 'stand';

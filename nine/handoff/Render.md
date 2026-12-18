@@ -1,0 +1,5 @@
+# Rendering der 9show-Vorschauen
+
+Änderungen an nine/village.js und nine/viewer.js. Bei document.hidden werden geplante Frames und Zeitgeber abgebrochen. Beim Zurückkehren baut die Dorfansicht ihren Zeitbezug neu auf, damit sie keinen Zeitsprung macht. Die Blender-Vorschau zeichnet nur bei Bedarf. Im Dorf erhalten potato und low ihre bisherigen Obergrenzen von 12 und 20 Animationsbildern pro Sekunde. Zwischen Bildern wartet ein Zeitgeber. Ziehen fasst viele Zeigerereignisse zu einer Aktualisierung je Browserframe zusammen. Das Spiel behält seine eigenen Grafikeinstellungen.
+
+Test mit node nine/render-test.cjs in Chrome mit simuliertem visibilitychange bei 320 × 180. 7 und 12 tatsächlich gezeichnete Dorfansichten in etwa 600 ms. Keine Frame-Callbacks bei ausgeblendetem Dokument, nach Pause oder nach destroy. Der statische WebGL-Viewer hatte im Leerlauf ebenfalls keine Frame-Callbacks. Wiederaufnahme bei allen drei Prüfungen erfolgreich. Der Test misst keine GPU-Energie und erkennt keine bloß durch andere Fenster verdeckten, weiterhin als sichtbar gemeldeten Seiten.

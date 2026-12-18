@@ -1,0 +1,12 @@
+const fs=require('node:fs'),path=require('node:path');
+const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
+const models=require('./trees.cjs')();
+const ids=require('./catalog.json').assets.filter(a=>a.id.startsWith('tree:')).map(a=>a.id);
+require('node:assert/strict').deepEqual(Object.keys(models).sort(),ids.sort());
+const source=read('panel.js').split('// BEGIN GENERATED TREES')[0].trimEnd();
+const island=JSON.parse(read('art/oak.json'));
+if(island.version!==1||!island.meshes?.length)throw Error('Oak.blend');
+const code=source+'\n// BEGIN GENERATED TREES\nfunction nineTreeData(){return '+JSON.stringify(models)+'}\nfunction nineOakData(){return '+JSON.stringify(island)+'}\n';
+const final=code.replace(/\/\/ BEGIN TREE VIEW[\s\S]*?\/\/ END TREE VIEW/,()=> '// BEGIN TREE VIEW\n'+read('tree-view.js')+'\n// END TREE VIEW');
+new (require('node:vm').Script)(final);
+fs.writeFileSync(path.join(__dirname,'panel.js'),final);
