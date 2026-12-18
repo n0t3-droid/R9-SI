@@ -25,3 +25,45 @@ jobs:
           path: |
             dist/index.html
             dist/studio.html
+      - name: Paket für Offline-Spieler bauen
+        shell: bash
+        run: |
+          set -euo pipefail
+          node nine/pack.js --release
+          mkdir offline
+          cp play/R9-SI.html play/R9-SI-Studio.html nine/START.html nine/art/Eicheninsel.jpg LICENSE docs/R9-SI_Mathematik_und_Physik.pdf offline/
+          sed "s/{TAG}/9show-$GITHUB_RUN_NUMBER/g" .github/release/LIESMICH.txt > offline/LIESMICH.txt
+          echo "$GITHUB_SHA" > offline/BUILD.txt
+          (cd offline && zip -q ../R9-SI-Offline.zip ./*)
+          unzip -t R9-SI-Offline.zip
+          sha256sum R9-SI-Offline.zip > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Offline-Paket
+          path: |
+            R9-SI-Offline.zip
+            SHA256SUMS.txt
+  publish:
+    needs: verify
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Offline-Paket
+      - name: Geprüfte Entwicklungsversion veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          tag="9show-build-$GITHUB_RUN_ID"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release download "$tag" --pattern SHA256SUMS.txt --dir existing
+            cmp SHA256SUMS.txt existing/SHA256SUMS.txt
+          else
+            gh release create "$tag" R9-SI-Offline.zip SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --latest=false --title "9show · Entwicklungsbuild $GITHUB_RUN_NUMBER" --notes "ZIP entpacken und START.html öffnen. Build aus Commit $GITHUB_SHA. Der Build und die 12 Kernprüfungen liefen auf GitHub Actions."
+          fi
