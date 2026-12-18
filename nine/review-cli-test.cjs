@@ -9,6 +9,7 @@ try {
  };
  const oak={id:'tree:oak',source:'../../private',name:'fake',note:'$(echo test)\n\x1b[31m'};
  const result=review([oak,{id:'tree:birch',note:''}]);
+ assert.equal(result.items[0].previewUrl,'http://127.0.0.1:9349/studio.html?assets&id=tree%3Aoak');
  assert.equal(result.count,2);assert.equal(result.sources.length,1);
  assert.equal(result.items[0].note,oak.note);assert.notEqual(result.items[0].name,oak.name);
  assert.equal(result.sources[0].source,'src/shared/gen_common.js');
