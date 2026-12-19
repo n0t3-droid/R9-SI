@@ -144,7 +144,7 @@
       E.skyDay = SKY.on ? [0.6 + (SKY.haze[0] - 0.6) * wDay, 1 + (SKY.haze[1] - 1) * wDay, wDay, SKY.fil * (0.3 + 0.7 * wDay)] : [0.6, 1, 0, 0]; E.sunset = sunset.map(v => v * (1 - rain * 0.8));
       const sunI = M.smoothstep(-0.05, 0.3, sy);
       const warm = (1 - M.smoothstep(0.05, 0.6, sy)) * GRADE.sunWarm;
-      E.sunColor = mix3([2.9, 2.72, 2.4], [2.7, 1.3, 0.48], warm).map(v => v * sunI * (1 - rain * 0.7) * W.sun * GRADE.sunK);
+      E.sunColor = mix3([2.9, 2.72, 2.4], [2.7, 1.3, 0.48], warm).map(v => v * sunI * (1 - rain * 0.7) * W.sun * GRADE.sunK * (globalThis.NineUpdates?.light ?? 1));
       E.moonColor = [0.14 * (1 - rain * 0.6), 0.18 * (1 - rain * 0.6), 0.3 * (1 - rain * 0.5)];
       E.ambSky = mix3([0.06, 0.075, 0.15], mix3([0.36, 0.44, 0.66], [0.46, 0.36, 0.52], horizonness * 0.6), day).map(v => v * (1 - rain * 0.35) * (1 - W.dark * 0.3) + rain * 0.08);
       // the haze over the far land: a dark violet veil at dusk and at night (the trailer's far mountains); by day (t-sky)
@@ -165,7 +165,7 @@
       E.windDir = this.wx.windDir || [1, 0]; E.gust = this.wx.gust || 0;   // the wind's heading and its gusts (weather.js): the water's swell, the plants, leaves and the air life follow them
       // t-motion: the clouds drift along the wind's heading, faster in a strong wind (renderer.js: the cumulus, the box clouds,
       // the cirrus far up at a fifth of it, the cloud shadows); without the switch the old drift (+x)
-      if (o.motion) { const cd = this.cloudDrift || (this.cloudDrift = [this.anim * 0.9, 0]), k = 1.3 * (0.6 + 0.4 * (W.wind || 1)) * dt, wd = E.windDir || [1, 0]; cd[0] += wd[0] * k; cd[1] += wd[1] * k; E.cloudDrift = cd; } else E.cloudDrift = null;
+      if (o.motion) { const cd = this.cloudDrift || (this.cloudDrift = [this.anim * 0.9, 0]), k = 1.3 * (globalThis.NineUpdates?.clouds ?? 1) * (0.6 + 0.4 * (W.wind || 1)) * dt, wd = E.windDir || [1, 0]; cd[0] += wd[0] * k; cd[1] += wd[1] * k; E.cloudDrift = cd; } else E.cloudDrift = null;
       E.cloudCover = W.cloud;
       // celestial bodies ride the same sky rotation
       // the planets never set (TRAILER.md §2.1): the ringed giant circles at ~33° elevation, the blue

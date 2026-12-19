@@ -276,3 +276,5 @@ writePage('studio_artifact.html', `<meta charset="utf-8"><title>R9 Model Studio<
 if (exists('dist/studio_index.html')) fs.unlinkSync(path.join(ROOT, 'dist/studio_index.html'));
 const kb = (f) => (fs.statSync(path.join(ROOT, f)).size / 1024).toFixed(0) + ' KB';
 console.log('built dist/index.html', kb('dist/index.html'), '· artifact.html', kb('dist/artifact.html'), '· studio.html', kb('dist/studio.html'), '· studio_artifact.html', kb('dist/studio_artifact.html'), '· index.debug.html', kb('dist/index.debug.html'));
+
+require('./nine/pack.js');
