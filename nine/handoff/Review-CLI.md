@@ -11,3 +11,5 @@ Das Format 9show-review/1 akzeptiert bis 32 MB, bekannte IDs und Notizen bis 800
 Tests mit node nine/review-cli-test.cjs und node nine/cli-test.js bestanden.
 
 Modell öffnen führt aus einer Notiz direkt zur ausgewählten ID im Studio. Die exportierte JSON enthält studioPath relativ zum Offline-Paket. Die CLI berechnet previewUrl aus der geprüften Katalog-ID. Mit node nine/link-test.cjs lässt sich die Navigation im Offline-Studio prüfen.
+
+Die Katalogsuche kombiniert mehrere Wörter über Name, ID, Quelle und Arbeitsnotiz hinweg. Reihenfolge und Großschreibung sind frei. Beispiel: grosse Eiche. Test: node nine/search-test.cjs.

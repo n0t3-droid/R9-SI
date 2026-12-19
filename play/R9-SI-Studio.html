@@ -100528,7 +100528,34 @@ $('#upload').onchange=async e=>{
 };
 
 function rows(){let count=0;list.replaceChildren();const more=()=>{for(const a of filtered.slice(count,count+45)){let b=el('button',label(a));b.classList.toggle('pinned',notes.has(a.id));b.append(el('small',a.id));b.dataset.id=a.id;b.classList.toggle('sel',a.id===selected);b.onclick=()=>show(a.id);list.append(b)}count+=45};more();list.onscroll=()=>{if(count<filtered.length&&list.scrollHeight-list.scrollTop-list.clientHeight<130)more()}}
-function filter(){let q=$('#q').value.trim().toLowerCase(),k=$('#kind').value;filtered=assets.filter(a=>(!onlyNotes||notes.has(a.id))&&(!k||a.kind===k)&&(!q||[a.id,label(a),a.name,a.key,a.nameEn,a.description,a.source,notes.get(a.id)].join(' ').toLowerCase().includes(q)));if(q){const exact=a=>Number(label(a).toLowerCase()===q||a.id.toLowerCase()===q);filtered.sort((a,b)=>exact(b)-exact(a))}$('#count').textContent=filtered.length+' / '+assets.length;rows()}
+// Immutable catalog rows are replaced when the live catalog reloads.
+const searchCache=new WeakMap();
+function searchText(text){
+ return String(text??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+}
+function catalogText(asset){
+ if(!searchCache.has(asset)){
+  const fields=[asset.id,label(asset),asset.name,asset.key,asset.nameEn,asset.description,asset.source];
+  searchCache.set(asset,searchText(fields.join(' ')));
+ }
+ return searchCache.get(asset);
+}
+function filter(){
+ const query=searchText($('#q').value.trim()),kind=$('#kind').value;
+ const words=query.split(/\s+/).filter(Boolean);
+ filtered=assets.filter(asset=>{
+  if((onlyNotes&&!notes.has(asset.id))||(kind&&asset.kind!==kind))return false;
+  if(!words.length)return true;
+  const catalog=catalogText(asset),note=searchText(notes.get(asset.id));
+  return words.every(word=>catalog.includes(word)||note.includes(word));
+ });
+ if(query){
+  const exact=asset=>Number(searchText(label(asset))===query||searchText(asset.id)===query);
+  filtered.sort((a,b)=>exact(b)-exact(a));
+ }
+ $('#count').textContent=filtered.length+' / '+assets.length;
+ rows();
+}
 async function load(){try{const [c,b]=await Promise.all([file('catalog'),file('brain')]);assets=c.assets;brain=b;let k=$('#kind').value||savedKind;savedKind='';const kinds=[...new Set(assets.map(a=>a.kind))].sort();choices('#kind',['',...kinds],[t('Alle Klassen','All classes'),...kinds]);if(kinds.includes(k))$('#kind').value=k;filter();if(d.open)show(selected)}catch{$('#count').textContent=t('Katalog ausstehend','Catalog pending')}}
 const trees=nineTreeData();
 // BEGIN TREE VIEW
