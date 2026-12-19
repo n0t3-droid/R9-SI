@@ -87,7 +87,17 @@ $('#upload').onchange=async e=>{
  }catch{notice(t('Import abgelehnt. Format und IDs prüfen.','Import rejected. Check format and IDs.'))}
 };
 
-function rows(){let count=0;list.replaceChildren();const more=()=>{for(const a of filtered.slice(count,count+45)){let b=el('button',label(a));b.classList.toggle('pinned',notes.has(a.id));b.append(el('small',a.id));b.dataset.id=a.id;b.classList.toggle('sel',a.id===selected);b.onclick=()=>show(a.id);list.append(b)}count+=45};more();list.onscroll=()=>{if(count<filtered.length&&list.scrollHeight-list.scrollTop-list.clientHeight<130)more()}}
+function rows(){let count=0;list.replaceChildren();list.scrollTop=0;
+ if(!filtered.length){
+  list.onscroll=null;
+  const message=el('p',onlyNotes&&!notes.size?t('Deine Arbeitsliste ist leer.','Your review list is empty.'):t('Keine passenden Modelle gefunden.','No matching models found.'));
+  message.setAttribute('role','status');
+  const reset=el('button',t('Alle Modelle anzeigen','Show all models'));
+  reset.id='resetSearch';
+  reset.onclick=()=>{onlyNotes=false;$('#q').value='';$('#kind').value='';noteControls();filter();$('#q').focus()};
+  list.append(message,reset);return;
+ }
+const more=()=>{for(const a of filtered.slice(count,count+45)){let b=el('button',label(a));b.classList.toggle('pinned',notes.has(a.id));b.append(el('small',a.id));b.dataset.id=a.id;b.classList.toggle('sel',a.id===selected);b.onclick=()=>show(a.id);list.append(b)}count+=45};more();list.onscroll=()=>{if(count<filtered.length&&list.scrollHeight-list.scrollTop-list.clientHeight<130)more()}}
 // Immutable catalog rows are replaced when the live catalog reloads.
 const searchCache=new WeakMap();
 function searchText(text){
