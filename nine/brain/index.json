@@ -1,0 +1,4997 @@
+{
+  "version": "v0.77.0",
+  "bySource": {
+    "src/build/strip.js": [
+      {
+        "id": "floating-point",
+        "name": "Gleitkomma-Genauigkeit",
+        "level": 2
+      },
+      {
+        "id": "game-loop",
+        "name": "Spielschleife & fester Zeitschritt",
+        "level": 2
+      },
+      {
+        "id": "on-device-language",
+        "name": "Lokale Sprachmodelle",
+        "level": 2
+      },
+      {
+        "id": "text-grammars",
+        "name": "Textgrammatiken",
+        "level": 2
+      }
+    ],
+    "src/main/a11y.js": [
+      {
+        "id": "deterministic-sim",
+        "name": "Deterministische Simulation",
+        "level": 3
+      },
+      {
+        "id": "continual-learning",
+        "name": "Lebenslanges Lernen",
+        "level": 2
+      },
+      {
+        "id": "adaptive-music",
+        "name": "Adaptive Musik",
+        "level": 2
+      },
+      {
+        "id": "cinematography",
+        "name": "Kamera & Bildgestaltung",
+        "level": 2
+      },
+      {
+        "id": "colour-science",
+        "name": "Farbwissenschaft",
+        "level": 3
+      },
+      {
+        "id": "motion-sickness",
+        "name": "Bewegungskrankheit",
+        "level": 2
+      },
+      {
+        "id": "accessibility-guidelines",
+        "name": "Barrierefreiheitsrichtlinien",
+        "level": 3
+      },
+      {
+        "id": "photosensitivity",
+        "name": "Fotosensibilität",
+        "level": 2
+      },
+      {
+        "id": "colour-vision",
+        "name": "Farbsehschwäche",
+        "level": 1
+      },
+      {
+        "id": "captions",
+        "name": "Untertitel & Klanghinweise",
+        "level": 3
+      },
+      {
+        "id": "motor-access",
+        "name": "Motorische Zugänglichkeit",
+        "level": 2
+      },
+      {
+        "id": "readability",
+        "name": "Lesbarkeit & Kontrast",
+        "level": 3
+      }
+    ],
+    "src/main/adventure.js": [
+      {
+        "id": "splines-curves",
+        "name": "Splines & Kurven",
+        "level": 2
+      },
+      {
+        "id": "goal-planning",
+        "name": "Zielplanung",
+        "level": 2
+      },
+      {
+        "id": "rl-curiosity",
+        "name": "Verstärkungslernen & Neugier",
+        "level": 3
+      },
+      {
+        "id": "storylets",
+        "name": "Storylets",
+        "level": 3
+      },
+      {
+        "id": "text-grammars",
+        "name": "Textgrammatiken",
+        "level": 2
+      },
+      {
+        "id": "adaptive-music",
+        "name": "Adaptive Musik",
+        "level": 2
+      },
+      {
+        "id": "music-theory",
+        "name": "Musiktheorie",
+        "level": 2
+      },
+      {
+        "id": "flow-difficulty",
+        "name": "Flow & Schwierigkeit",
+        "level": 3
+      },
+      {
+        "id": "progression-balance",
+        "name": "Fortschritt & Balance",
+        "level": 3
+      },
+      {
+        "id": "readability",
+        "name": "Lesbarkeit & Kontrast",
+        "level": 3
+      },
+      {
+        "id": "localisation",
+        "name": "Lokalisierung",
+        "level": 2
+      }
+    ],
+    "src/main/airlife.js": [
+      {
+        "id": "vegetation-rendering",
+        "name": "Vegetationsdarstellung",
+        "level": 3
+      }
+    ],
+    "src/main/album.js": [
+      {
+        "id": "text-grammars",
+        "name": "Textgrammatiken",
+        "level": 2
+      },
+      {
+        "id": "captions",
+        "name": "Untertitel & Klanghinweise",
+        "level": 3
+      }
+    ],
+    "src/main/ambience.js": [
+      {
+        "id": "coastal-processes",
+        "name": "Küstenprozesse",
+        "level": 4
+      },
+      {
+        "id": "atmospheric-scattering",
+        "name": "Atmosphärenstreuung",
+        "level": 4
+      },
+      {
+        "id": "audio-dsp",
+        "name": "Audio-Signalverarbeitung",
+        "level": 3
+      },
+      {
+        "id": "soundscape-ecology",
+        "name": "Klangökologie",
+        "level": 3
+      },
+      {
+        "id": "voice-synthesis",
+        "name": "Stimmsynthese",
+        "level": 2
+      }
+    ],
+    "src/main/aqpredict.js": [
+      {
+        "id": "profiling-budgets",
+        "name": "Profiling & Zeitbudgets",
+        "level": 3
+      },
+      {
+        "id": "storylets",
+        "name": "Storylets",
+        "level": 3
+      },
+      {
+        "id": "cozy-design",
+        "name": "Gemütliches Design",
+        "level": 2
+      }
+    ],
+    "src/main/ascent.js": [
+      {
+        "id": "linear-algebra",
+        "name": "Lineare Algebra",
+        "level": 3
+      },
+      {
+        "id": "quaternions",
+        "name": "Quaternionen & Drehungen",
+        "level": 2
+      },
+      {
+        "id": "numerical-integration",
+        "name": "Numerische Integration",
+        "level": 3
+      },
+      {
+        "id": "sampling-aliasing",
+        "name": "Abtastung & blaues Rauschen",
+        "level": 2
+      },
+      {
+        "id": "rigid-body-dynamics",
+        "name": "Starrkörperdynamik",
+        "level": 2
+      },
+      {
+        "id": "heat-fire-phase",
+        "name": "Wärme, Feuer & Phasen",
+        "level": 3
+      },
+      {
+        "id": "orbital-mechanics",
+        "name": "Bahnmechanik",
+        "level": 3
+      },
+      {
+        "id": "nbody-integration",
+        "name": "N-Körper-Simulation",
+        "level": 2
+      },
+      {
+        "id": "galaxy-structure",
+        "name": "Galaxienstruktur",
+        "level": 2
+      },
+      {
+        "id": "planet-rendering",
+        "name": "Planetendarstellung",
+        "level": 2
+      },
+      {
+        "id": "vegetation-rendering",
+        "name": "Vegetationsdarstellung",
+        "level": 3
+      },
+      {
+        "id": "data-oriented-ecs",
+        "name": "Datenorientierung & ECS",
+        "level": 2
+      },
+      {
+        "id": "goal-planning",
+        "name": "Zielplanung",
+        "level": 2
+      },
+      {
+        "id": "music-theory",
+        "name": "Musiktheorie",
+        "level": 2
+      },
+      {
+        "id": "accessibility-guidelines",
+        "name": "Barrierefreiheitsrichtlinien",
+        "level": 3
+      },
+      {
+        "id": "localisation",
+        "name": "Lokalisierung",
+        "level": 2
+      }
+    ],
+    "src/main/atmo_lut.js": [
+      {
+        "id": "atmospheric-scattering",
+        "name": "Atmosphärenstreuung",
+        "level": 4
+      },
+      {
+        "id": "realtime-gi",
+        "name": "Echtzeit-Globalbeleuchtung",
+        "level": 2
+      },
+      {
+        "id": "sound-propagation",
+        "name": "Schallausbreitung",
+        "level": 2
+      },
+      {
+        "id": "colour-science",
+        "name": "Farbwissenschaft",
+        "level": 3
+      }
+    ],
+    "src/main/audio.js": [
+      {
+        "id": "rigid-body-dynamics",
+        "name": "Starrkörperdynamik",
+        "level": 2
+      },
+      {
+        "id": "voxel-light",
+        "name": "Voxel-Licht",
+        "level": 2
+      },
+      {
+        "id": "low-end-scaling",
+        "name": "Skalierung für schwache Rechner",
+        "level": 3
+      },
+      {
+        "id": "emotion-models",
+        "name": "Emotionsmodelle",
+        "level": 3
+      },
+      {
+        "id": "drama-management",
+        "name": "Drama-Management & Regie",
+        "level": 3
+      },
+      {
+        "id": "audio-dsp",
+        "name": "Audio-Signalverarbeitung",
+        "level": 3
+      },
+      {
+        "id": "physical-modelling",
+        "name": "Physikalische Klangsynthese",
+        "level": 3
+      },
+      {
+        "id": "room-acoustics",
+        "name": "Raumakustik",
+        "level": 2
+      },
+      {
+        "id": "sound-propagation",
+        "name": "Schallausbreitung",
+        "level": 2
+      },
+      {
+        "id": "spatial-audio",
+        "name": "Räumlicher Klang",
+        "level": 1
+      },
+      {
+        "id": "adaptive-music",
+        "name": "Adaptive Musik",
+        "level": 2
+      },
+      {
+        "id": "generative-composition",
+        "name": "Algorithmische Komposition",
+        "level": 3
+      },
+      {
+        "id": "soundscape-ecology",
+        "name": "Klangökologie",
+        "level": 3
+      },
+      {
+        "id": "voice-synthesis",
+        "name": "Stimmsynthese",
+        "level": 2
+      },
+      {
+        "id": "mda-framework",
+        "name": "MDA-Modell",
+        "level": 2
+      },
+      {
+        "id": "game-feel",
+        "name": "Spielgefühl",
+        "level": 2
+      },
+      {
+        "id": "progression-balance",
+        "name": "Fortschritt & Balance",
+        "level": 3
+      },
+      {
+        "id": "restorative-environments",
+        "name": "Erholsame Umgebungen",
+        "level": 2
+      },
+      {
+        "id": "accessibility-guidelines",
+        "name": "Barrierefreiheitsrichtlinien",
+        "level": 3
+      }
+    ],
+    "src/main/autos.js": [
+      {
+        "id": "prng-hashing",
+        "name": "Pseudozufall & Hashing",
+        "level": 3
+      },
+      {
+        "id": "vehicle-dynamics",
+        "name": "Fahrzeugdynamik",
+        "level": 1
+      },
+      {
+        "id": "road-generation",
+        "name": "Straßengenerierung",
+        "level": 2
+      },
+      {
+        "id": "realtime-gi",
+        "name": "Echtzeit-Globalbeleuchtung",
+        "level": 2
+      },
+      {
+        "id": "simulation-lod",
+        "name": "Simulations-Detailstufen",
+        "level": 2
+      },
+      {
+        "id": "traffic-flow",
+        "name": "Verkehrsfluss",
+        "level": 2
+      },
+      {
+        "id": "music-theory",
+        "name": "Musiktheorie",
+        "level": 2
+      }
+    ],
+    "src/main/bauhand.js": [
+      {
+        "id": "vegetation-succession",
+        "name": "Vegetation & Sukzession",
+        "level": 2
+      },
+      {
+        "id": "mixed-initiative",
+        "name": "Gemischte Initiative",
+        "level": 3
+      },
+      {
+        "id": "voxel-ray-traversal",
+        "name": "Voxel-Strahlverfolgung",
+        "level": 3
+      },
+      {
+        "id": "chunk-streaming",
+        "name": "Chunk-Streaming",
+        "level": 3
+      },
+      {
+        "id": "data-oriented-ecs",
+        "name": "Datenorientierung & ECS",
+        "level": 2
+      },
+      {
+        "id": "urban-morphology",
+        "name": "Stadtmorphologie",
+        "level": 2
+      },
+      {
+        "id": "localisation",
+        "name": "Lokalisierung",
+        "level": 2
+      }
+    ],
+    "src/main/baustelle.js": [
+      {
+        "id": "collision-detection",
+        "name": "Kollisionserkennung",
+        "level": 2
+      },
+      {
+        "id": "character-controller",
+        "name": "Figurensteuerung",
+        "level": 2
+      },
+      {
+        "id": "animal-locomotion",
+        "name": "Tierfortbewegung",
+        "level": 2
+      },
+      {
+        "id": "raster-pipeline",
+        "name": "Rasterpipeline & WebGL2",
+        "level": 3
+      },
+      {
+        "id": "visibility-culling",
+        "name": "Sichtbarkeitsprüfung",
+        "level": 2
+      },
+      {
+        "id": "data-oriented-ecs",
+        "name": "Datenorientierung & ECS",
+        "level": 2
+      },
+      {
+        "id": "tiny-neural-nets",
+        "name": "Kleine neuronale Netze",
+        "level": 3
+      },
+      {
+        "id": "localisation",
+        "name": "Lokalisierung",
+        "level": 2
+      }
+    ],
+    "src/main/bench.js": [
+      {
+        "id": "numerical-integration",
+        "name": "Numerische Integration",
+        "level": 3
+      },
+      {
+        "id": "chunk-streaming",
+        "name": "Chunk-Streaming",
+        "level": 3
+      },
+      {
+        "id": "low-end-scaling",
+        "name": "Skalierung für schwache Rechner",
+        "level": 3
+      },
+      {
+        "id": "cinematography",
+        "name": "Kamera & Bildgestaltung",
+        "level": 2
+      }
+    ],
+    "src/main/blueprints.js": [
+      {
+        "id": "vegetation-succession",
+        "name": "Vegetation & Sukzession",
+        "level": 2
+      },
+      {
+        "id": "road-generation",
+        "name": "Straßengenerierung",
+        "level": 2
+      },
+      {
+        "id": "voxel-ray-traversal",
+        "name": "Voxel-Strahlverfolgung",
+        "level": 3
+      },
+      {
+        "id": "browser-parallelism",
+        "name": "Parallelität im Browser",
+        "level": 2
+      },
+      {
+        "id": "urban-morphology",
+        "name": "Stadtmorphologie",
+        "level": 2
+      },
+      {
+        "id": "art-direction",
+        "name": "Art Direction",
+        "level": 2
+      },
+      {
+        "id": "perceptual-metrics",
+        "name": "Wahrnehmungsmetriken",
+        "level": 2
+      }
+    ],
+    "src/main/bodylife.js": [
+      {
+        "id": "prng-hashing",
+        "name": "Pseudozufall & Hashing",
+        "level": 3
+      },
+      {
+        "id": "information-theory",
+        "name": "Informationstheorie",
+        "level": 3
+      },
+      {
+        "id": "nbody-integration",
+        "name": "N-Körper-Simulation",
+        "level": 2
+      },
+      {
+        "id": "moons-rings-eclipses",
+        "name": "Monde, Ringe & Finsternisse",
+        "level": 3
+      },
+      {
+        "id": "audio-dsp",
+        "name": "Audio-Signalverarbeitung",
+        "level": 3
+      },
+      {
+        "id": "soundscape-ecology",
+        "name": "Klangökologie",
+        "level": 3
+      }
+    ],
+    "src/main/bodylife2.js": [
+      {
+        "id": "prng-hashing",
+        "name": "Pseudozufall & Hashing",
+        "level": 3
+      },
+      {
+        "id": "nbody-integration",
+        "name": "N-Körper-Simulation",
+        "level": 2
+      }
+    ],
+    "src/main/bodysky.js": [
+      {
+        "id": "atmospheric-scattering",
+        "name": "Atmosphärenstreuung",
+        "level": 4
+      },
+      {
+        "id": "galaxy-structure",
+        "name": "Galaxienstruktur",
+        "level": 2
+      },
+      {
+        "id": "moons-rings-eclipses",
+        "name": "Monde, Ringe & Finsternisse",
+        "level": 3
+      },
+      {
+        "id": "realtime-gi",
+        "name": "Echtzeit-Globalbeleuchtung",
+        "level": 2
+      },
+      {
+        "id": "colour-science",
+        "name": "Farbwissenschaft",
+        "level": 3
+      }
+    ],
+    "src/main/buildfx.js": [
+      {
+        "id": "voxel-ray-traversal",
+        "name": "Voxel-Strahlverfolgung",
+        "level": 3
+      },
+      {
+        "id": "on-device-language",
+        "name": "Lokale Sprachmodelle",
+        "level": 2
+      }
+    ],
+    "src/main/cabin.js": [
+      {
+        "id": "character-controller",
+        "name": "Figurensteuerung",
+        "level": 2
+      }
+    ],
+    "src/main/chronik_game.js": [
+      {
+        "id": "prng-hashing",
+        "name": "Pseudozufall & Hashing",
+        "level": 3
+      },
+      {
+        "id": "weather-physics",
+        "name": "Wetter & Wolkenphysik",
+        "level": 2
+      },
+      {
+        "id": "drama-management",
+        "name": "Drama-Management & Regie",
+        "level": 3
+      },
+      {
+        "id": "story-sifting",
+        "name": "Geschichten sieben",
+        "level": 2
+      },
+      {
+        "id": "information-diffusion",
+        "name": "Ausbreitung von Nachrichten",
+        "level": 3
+      },
+      {
+        "id": "mda-framework",
+        "name": "MDA-Modell",
+        "level": 2
+      },
+      {
+        "id": "exploration-curiosity",
+        "name": "Erkundung & Neugier",
+        "level": 2
+      }
+    ],
+    "src/main/clockvol.js": [
+      {
+        "id": "realtime-gi",
+        "name": "Echtzeit-Globalbeleuchtung",
+        "level": 2
+      },
+      {
+        "id": "shadows",
+        "name": "Schatten",
+        "level": 3
+      },
+      {
+        "id": "voxel-light",
+        "name": "Voxel-Licht",
+        "level": 2
+      },
+      {
+        "id": "emotion-models",
+        "name": "Emotionsmodelle",
+        "level": 3
+      }
+    ],
+    "src/main/clouds.js": [
+      {
+        "id": "prng-hashing",
+        "name": "Pseudozufall & Hashing",
+        "level": 3
+      },
+      {
+        "id": "texture-synthesis",
+        "name": "Textursynthese",
+        "level": 2
+      },
+      {
+        "id": "deterministic-sim",
+        "name": "Deterministische Simulation",
+        "level": 3
+      }
+    ],
+    "src/main/cockpit.js": [
+      {
+        "id": "linear-algebra",
+        "name": "Lineare Algebra",
+        "level": 3
+      },
+      {
+        "id": "texture-synthesis",
+        "name": "Textursynthese",
+        "level": 2
+      },
+      {
+        "id": "voxel-light",
+        "name": "Voxel-Licht",
+        "level": 2
+      },
+      {
+        "id": "netcode",
+        "name": "Netzwerkcode",
+        "level": 2
+      },
+      {
+        "id": "needs-drives",
+        "name": "Bedürfnisse & Antriebe",
+        "level": 2
+      },
+      {
+        "id": "simulated-history",
+        "name": "Simulierte Geschichte",
+        "level": 3
+      },
+      {
+        "id": "music-theory",
+        "name": "Musiktheorie",
+        "level": 2
+      }
+    ],
+    "src/main/codex.js": [
+      {
+        "id": "moons-rings-eclipses",
+        "name": "Monde, Ringe & Finsternisse",
+        "level": 3
+      },
+      {
+        "id": "drama-management",
+        "name": "Drama-Management & Regie",
+        "level": 3
+      },
+      {
+        "id": "mda-framework",
+        "name": "MDA-Modell",
+        "level": 2
+      },
+      {
+        "id": "exploration-curiosity",
+        "name": "Erkundung & Neugier",
+        "level": 2
+      }
+    ],
+    "src/main/crafting.js": [
+      {
+        "id": "dungeon-cave-generation",
+        "name": "Dungeon- & Höhlengenerierung",
+        "level": 2
+      }
+    ],
+    "src/main/crowd.js": [
+      {
+        "id": "visibility-culling",
+        "name": "Sichtbarkeitsprüfung",
+        "level": 2
+      }
+    ],
+    "src/main/cruise.js": [
+      {
+        "id": "quaternions",
+        "name": "Quaternionen & Drehungen",
+        "level": 2
+      },
+      {
+        "id": "numerical-integration",
+        "name": "Numerische Integration",
+        "level": 3
+      },
+      {
+        "id": "rigid-body-dynamics",
+        "name": "Starrkörperdynamik",
+        "level": 2
+      },
+      {
+        "id": "realtime-gi",
+        "name": "Echtzeit-Globalbeleuchtung",
+        "level": 2
+      },
+      {
+        "id": "needs-drives",
+        "name": "Bedürfnisse & Antriebe",
+        "level": 2
+      },
+      {
+        "id": "on-device-language",
+        "name": "Lokale Sprachmodelle",
+        "level": 2
+      }
+    ],
+    "src/main/ctx.js": [
+      {
+        "id": "planet-rendering",
+        "name": "Planetendarstellung",
+        "level": 2
+      },
+      {
+        "id": "settlement-generation",
+        "name": "Siedlungsgenerierung",
+        "level": 2
+      },
+      {
+        "id": "on-device-language",
+        "name": "Lokale Sprachmodelle",
+        "level": 2
+      },
+      {
+        "id": "quest-generation",
+        "name": "Questgenerierung",
+        "level": 2
+      },
+      {
+        "id": "adaptive-music",
+        "name": "Adaptive Musik",
+        "level": 2
+      },
+      {
+        "id": "wayfinding",
+        "name": "Orientierung & Lesbarkeit",
+        "level": 2
+      },
+      {
+        "id": "restorative-environments",
+        "name": "Erholsame Umgebungen",
+        "level": 2
+      }
+    ],
+    "src/main/daysense.js": [
+      {
+        "id": "automated-testing",
+        "name": "Automatisiertes Testen",
+        "level": 3
+      }
+    ],
+    "src/main/diegetic.js": [
+      {
+        "id": "splines-curves",
+        "name": "Splines & Kurven",
+        "level": 2
+      },
+      {
+        "id": "computational-geometry",
+        "name": "Algorithmische Geometrie",
+        "level": 4
+      },
+      {
+        "id": "lift-drag-buoyancy",
+        "name": "Auftrieb, Widerstand & Schwimmen",
+        "level": 2
+      },
+      {
+        "id": "needs-drives",
+        "name": "Bedürfnisse & Antriebe",
+        "level": 2
+      },
+      {
+        "id": "text-grammars",
+        "name": "Textgrammatiken",
+        "level": 2
+      },
+      {
+        "id": "adaptive-music",
+        "name": "Adaptive Musik",
+        "level": 2
+      },
+      {
+        "id": "music-theory",
+        "name": "Musiktheorie",
+        "level": 2
+      }
+    ],
+    "src/main/director.js": [
+      {
+        "id": "cinematography",
+        "name": "Kamera & Bildgestaltung",
+        "level": 2
+      },
+      {
+        "id": "captions",
+        "name": "Untertitel & Klanghinweise",
+        "level": 3
+      }
+    ],
+    "src/main/directorcam.js": [
+      {
+        "id": "behaviour-trees",
+        "name": "Verhaltensbäume & Automaten",
+        "level": 2
+      },
+      {
+        "id": "needs-drives",
+        "name": "Bedürfnisse & Antriebe",
+        "level": 2
+      },
+      {
+        "id": "mda-framework",
+        "name": "MDA-Modell",
+        "level": 2
+      },
+      {
+        "id": "perceptual-metrics",
+        "name": "Wahrnehmungsmetriken",
+        "level": 2
+      }
+    ],
+    "src/main/dusk.js": [
+      {
+        "id": "collective-behaviour",
+        "name": "Kollektives Verhalten",
+        "level": 3
+      },
+      {
+        "id": "deterministic-sim",
+        "name": "Deterministische Simulation",
+        "level": 3
+      }
+    ],
+    "src/main/entities.js": [
+      {
+        "id": "linear-algebra",
+        "name": "Lineare Algebra",
+        "level": 3
+      },
+      {
+        "id": "animal-locomotion",
+        "name": "Tierfortbewegung",
+        "level": 2
+      },
+      {
+        "id": "terrain-synthesis",
+        "name": "Geländesynthese",
+        "level": 2
+      },
+      {
+        "id": "npr-painterly",
+        "name": "Malerisches Rendering",
+        "level": 3
+      },
+      {
+        "id": "folktale-structure",
+        "name": "Märchenstruktur & Mythos",
+        "level": 2
+      },
+      {
+        "id": "flow-difficulty",
+        "name": "Flow & Schwierigkeit",
+        "level": 3
+      },
+      {
+        "id": "art-direction",
+        "name": "Art Direction",
+        "level": 2
+      },
+      {
+        "id": "motion-sickness",
+        "name": "Bewegungskrankheit",
+        "level": 2
+      }
+    ],
+    "src/main/entry.js": [
+      {
+        "id": "rigid-body-dynamics",
+        "name": "Starrkörperdynamik",
+        "level": 2
+      }
+    ],
+    "src/main/env.js": [
+      {
+        "id": "heat-fire-phase",
+        "name": "Wärme, Feuer & Phasen",
+        "level": 3
+      },
+      {
+        "id": "weather-physics",
+        "name": "Wetter & Wolkenphysik",
+        "level": 2
+      },
+      {
+        "id": "tone-mapping",
+        "name": "Tonwertabbildung & HDR",
+        "level": 4
+      },
+      {
+        "id": "art-direction",
+        "name": "Art Direction",
+        "level": 2
+      },
+      {
+        "id": "gestalt-perception",
+        "name": "Gestaltwahrnehmung",
+        "level": 3
+      }
+    ],
+    "src/main/eventlog.js": [
+      {
+        "id": "pcg-evaluation",
+        "name": "Bewertung von Generatoren",
+        "level": 1
+      },
+      {
+        "id": "asset-delivery",
+        "name": "Kompression & Auslieferung",
+        "level": 2
+      },
+      {
+        "id": "story-sifting",
+        "name": "Geschichten sieben",
+        "level": 2
+      }
+    ],
+    "src/main/fairy.js": [
+      {
+        "id": "weather-physics",
+        "name": "Wetter & Wolkenphysik",
+        "level": 2
+      },
+      {
+        "id": "road-generation",
+        "name": "Straßengenerierung",
+        "level": 2
+      },
+      {
+        "id": "deterministic-sim",
+        "name": "Deterministische Simulation",
+        "level": 3
+      },
+      {
+        "id": "rl-curiosity",
+        "name": "Verstärkungslernen & Neugier",
+        "level": 3
+      },
+      {
+        "id": "generative-composition",
+        "name": "Algorithmische Komposition",
+        "level": 3
+      }
+    ],
+    "src/main/farring.js": [
+      {
+        "id": "sampling-aliasing",
+        "name": "Abtastung & blaues Rauschen",
+        "level": 2
+      },
+      {
+        "id": "browser-parallelism",
+        "name": "Parallelität im Browser",
+        "level": 2
+      }
+    ],
+    "src/main/festival.js": [
+      {
+        "id": "photosensitivity",
+        "name": "Fotosensibilität",
+        "level": 2
+      }
+    ],
+    "src/main/fields.js": [
+      {
+        "id": "information-theory",
+        "name": "Informationstheorie",
+        "level": 3
+      },
+      {
+        "id": "complex-systems",
+        "name": "Komplexe Systeme",
+        "level": 1
+      },
+      {
+        "id": "orbital-mechanics",
+        "name": "Bahnmechanik",
+        "level": 3
+      },
+      {
+        "id": "nbody-integration",
+        "name": "N-Körper-Simulation",
+        "level": 2
+      },
+      {
+        "id": "asset-delivery",
+        "name": "Kompression & Auslieferung",
+        "level": 2
+      }
+    ],
+    "src/main/fields2.js": [
+      {
+        "id": "computational-geometry",
+        "name": "Algorithmische Geometrie",
+        "level": 4
+      },
+      {
+        "id": "rl-curiosity",
+        "name": "Verstärkungslernen & Neugier",
+        "level": 3
+      }
+    ],
+    "src/main/first.js": [
+      {
+        "id": "npr-painterly",
+        "name": "Malerisches Rendering",
+        "level": 3
+      },
+      {
+        "id": "simulation-lod",
+        "name": "Simulations-Detailstufen",
+        "level": 2
+      },
+      {
+        "id": "psychoacoustics-mix",
+        "name": "Psychoakustik & Mischung",
+        "level": 3
+      }
+    ],
+    "src/main/first2.js": [
+      {
+        "id": "low-end-scaling",
+        "name": "Skalierung für schwache Rechner",
+        "level": 3
+      },
+      {
+        "id": "cinematography",
+        "name": "Kamera & Bildgestaltung",
+        "level": 2
+      },
+      {
+        "id": "restorative-environments",
+        "name": "Erholsame Umgebungen",
+        "level": 2
+      },
+      {
+        "id": "readability",
+        "name": "Lesbarkeit & Kontrast",
+        "level": 3
+      }
+    ],
+    "src/main/firstlook.js": [
+      {
+        "id": "readability",
+        "name": "Lesbarkeit & Kontrast",
+        "level": 3
+      },
+      {
+        "id": "onboarding",
+        "name": "Einstieg ohne Anleitung",
+        "level": 2
+      }
+    ],
+    "src/main/flight.js": [
+      {
+        "id": "fracture-structure",
+        "name": "Bruch & Statik",
+        "level": 2
+      },
+      {
+        "id": "lift-drag-buoyancy",
+        "name": "Auftrieb, Widerstand & Schwimmen",
+        "level": 2
+      },
+      {
+        "id": "goal-planning",
+        "name": "Zielplanung",
+        "level": 2
+      },
+      {
+        "id": "game-feel",
+        "name": "Spielgefühl",
+        "level": 2
+      },
+      {
+        "id": "photosensitivity",
+        "name": "Fotosensibilität",
+        "level": 2
+      }
+    ],
+    "src/main/foes.js": [
+      {
+        "id": "computational-geometry",
+        "name": "Algorithmische Geometrie",
+        "level": 4
+      },
+      {
+        "id": "goal-planning",
+        "name": "Zielplanung",
+        "level": 2
+      }
+    ],
+    "src/main/folkgpu.js": [
+      {
+        "id": "linear-algebra",
+        "name": "Lineare Algebra",
+        "level": 3
+      },
+      {
+        "id": "computational-geometry",
+        "name": "Algorithmische Geometrie",
+        "level": 4
+      },
+      {
+        "id": "shadows",
+        "name": "Schatten",
+        "level": 3
+      },
+      {
+        "id": "browser-parallelism",
+        "name": "Parallelität im Browser",
+        "level": 2
+      },
+      {
+        "id": "asset-delivery",
+        "name": "Kompression & Auslieferung",
+        "level": 2
+      },
+      {
+        "id": "uncanny-valley",
+        "name": "Unheimliches Tal",
+        "level": 2
+      }
+    ],
+    "src/main/folkmodel.js": [
+      {
+        "id": "road-generation",
+        "name": "Straßengenerierung",
+        "level": 2
+      },
+      {
+        "id": "character-animation",
+        "name": "Figurenanimation & IK",
+        "level": 1
+      },
+      {
+        "id": "voxel-lod",
+        "name": "Voxel-Detailstufen",
+        "level": 2
+      },
+      {
+        "id": "utility-ai",
+        "name": "Nutzenbasierte KI",
+        "level": 2
+      },
+      {
+        "id": "sound-propagation",
+        "name": "Schallausbreitung",
+        "level": 2
+      },
+      {
+        "id": "uncanny-valley",
+        "name": "Unheimliches Tal",
+        "level": 2
+      }
+    ],
+    "src/main/folkrobo.js": [
+      {
+        "id": "crowd-navigation",
+        "name": "Menschenmengen & Ausweichen",
+        "level": 3
+      }
+    ],
+    "src/main/funke.js": [
+      {
+        "id": "automated-testing",
+        "name": "Automatisiertes Testen",
+        "level": 3
+      },
+      {
+        "id": "goal-planning",
+        "name": "Zielplanung",
+        "level": 2
+      },
+      {
+        "id": "simulation-lod",
+        "name": "Simulations-Detailstufen",
+        "level": 2
+      },
+      {
+        "id": "voice-synthesis",
+        "name": "Stimmsynthese",
+        "level": 2
+      },
+      {
+        "id": "restorative-environments",
+        "name": "Erholsame Umgebungen",
+        "level": 2
+      }
+    ],
+    "src/main/gadgets.js": [
+      {
+        "id": "fracture-structure",
+        "name": "Bruch & Statik",
+        "level": 2
+      },
+      {
+        "id": "heat-fire-phase",
+        "name": "Wärme, Feuer & Phasen",
+        "level": 3
+      },
+      {
+        "id": "lift-drag-buoyancy",
+        "name": "Auftrieb, Widerstand & Schwimmen",
+        "level": 2
+      },
+      {
+        "id": "flow-difficulty",
+        "name": "Flow & Schwierigkeit",
+        "level": 3
+      }
+    ],
+    "src/main/game.js": [
+      {
+        "id": "collision-detection",
+        "name": "Kollisionserkennung",
+        "level": 2
+      },
+      {
+        "id": "character-controller",
+        "name": "Figurensteuerung",
+        "level": 2
+      },
+      {
+        "id": "lift-drag-buoyancy",
+        "name": "Auftrieb, Widerstand & Schwimmen",
+        "level": 2
+      },
+      {
+        "id": "groundwater",
+        "name": "Grundwasser & Aquifere",
+        "level": 2
+      },
+      {
+        "id": "weather-physics",
+        "name": "Wetter & Wolkenphysik",
+        "level": 2
+      },
+      {
+        "id": "plant-architecture",
+        "name": "Pflanzenarchitektur & L-Systeme",
+        "level": 3
+      },
+      {
+        "id": "vegetation-succession",
+        "name": "Vegetation & Sukzession",
+        "level": 2
+      },
+      {
+        "id": "pattern-formation",
+        "name": "Musterbildung",
+        "level": 2
+      },
+      {
+        "id": "terrain-synthesis",
+        "name": "Geländesynthese",
+        "level": 2
+      },
+      {
+        "id": "road-generation",
+        "name": "Straßengenerierung",
+        "level": 2
+      },
+      {
+        "id": "dungeon-cave-generation",
+        "name": "Dungeon- & Höhlengenerierung",
+        "level": 2
+      },
+      {
+        "id": "versioned-generation",
+        "name": "Versionierte Generierung",
+        "level": 2
+      },
+      {
+        "id": "shadows",
+        "name": "Schatten",
+        "level": 3
+      },
+      {
+        "id": "volumetric-clouds",
+        "name": "Volumetrische Wolken & Nebel",
+        "level": 2
+      },
+      {
+        "id": "greedy-meshing",
+        "name": "Greedy Meshing",
+        "level": 2
+      },
+      {
+        "id": "smooth-isosurfaces",
+        "name": "Glatte Isoflächen",
+        "level": 3
+      },
+      {
+        "id": "voxel-lod",
+        "name": "Voxel-Detailstufen",
+        "level": 2
+      },
+      {
+        "id": "chunk-streaming",
+        "name": "Chunk-Streaming",
+        "level": 3
+      },
+      {
+        "id": "browser-parallelism",
+        "name": "Parallelität im Browser",
+        "level": 2
+      },
+      {
+        "id": "profiling-budgets",
+        "name": "Profiling & Zeitbudgets",
+        "level": 3
+      },
+      {
+        "id": "low-end-scaling",
+        "name": "Skalierung für schwache Rechner",
+        "level": 3
+      },
+      {
+        "id": "automated-testing",
+        "name": "Automatisiertes Testen",
+        "level": 3
+      },
+      {
+        "id": "agent-memory",
+        "name": "Gedächtnis & Reflexion",
+        "level": 3
+      },
+      {
+        "id": "emergent-communication",
+        "name": "Emergente Kommunikation",
+        "level": 2
+      },
+      {
+        "id": "storylets",
+        "name": "Storylets",
+        "level": 3
+      },
+      {
+        "id": "pattern-language",
+        "name": "Mustersprache",
+        "level": 2
+      },
+      {
+        "id": "sound-propagation",
+        "name": "Schallausbreitung",
+        "level": 2
+      },
+      {
+        "id": "psychoacoustics-mix",
+        "name": "Psychoakustik & Mischung",
+        "level": 3
+      },
+      {
+        "id": "soundscape-ecology",
+        "name": "Klangökologie",
+        "level": 3
+      },
+      {
+        "id": "voice-synthesis",
+        "name": "Stimmsynthese",
+        "level": 2
+      },
+      {
+        "id": "exploration-curiosity",
+        "name": "Erkundung & Neugier",
+        "level": 2
+      },
+      {
+        "id": "systemic-design",
+        "name": "Systemisches Design",
+        "level": 1
+      },
+      {
+        "id": "art-direction",
+        "name": "Art Direction",
+        "level": 2
+      },
+      {
+        "id": "motion-sickness",
+        "name": "Bewegungskrankheit",
+        "level": 2
+      },
+      {
+        "id": "attention-saliency",
+        "name": "Aufmerksamkeit & Salienz",
+        "level": 3
+      },
+      {
+        "id": "restorative-environments",
+        "name": "Erholsame Umgebungen",
+        "level": 2
+      },
+      {
+        "id": "cognitive-load",
+        "name": "Kognitive Belastung",
+        "level": 2
+      },
+      {
+        "id": "onboarding",
+        "name": "Einstieg ohne Anleitung",
+        "level": 2
+      }
+    ],
+    "src/main/gemalt.js": [
+      {
+        "id": "character-controller",
+        "name": "Figurensteuerung",
+        "level": 2
+      },
+      {
+        "id": "vegetation-succession",
+        "name": "Vegetation & Sukzession",
+        "level": 2
+      }
+    ],
+    "src/main/gemalt2.js": [
+      {
+        "id": "npr-painterly",
+        "name": "Malerisches Rendering",
+        "level": 3
+      },
+      {
+        "id": "uncanny-valley",
+        "name": "Unheimliches Tal",
+        "level": 2
+      }
+    ],
+    "src/main/gemalt2_gl.js": [
+      {
+        "id": "npr-painterly",
+        "name": "Malerisches Rendering",
+        "level": 3
+      }
+    ],
+    "src/main/gl.js": [
+      {
+        "id": "raster-pipeline",
+        "name": "Rasterpipeline & WebGL2",
+        "level": 3
+      }
+    ],
+    "src/main/gossip.js": [
+      {
+        "id": "pcgml",
+        "name": "Generierung durch Lernen",
+        "level": 2
+      },
+      {
+        "id": "deterministic-sim",
+        "name": "Deterministische Simulation",
+        "level": 3
+      },
+      {
+        "id": "agent-memory",
+        "name": "Gedächtnis & Reflexion",
+        "level": 3
+      },
+      {
+        "id": "social-networks",
+        "name": "Soziale Netze",
+        "level": 3
+      },
+      {
+        "id": "information-diffusion",
+        "name": "Ausbreitung von Nachrichten",
+        "level": 3
+      }
+    ],
+    "src/main/hall.js": [
+      {
+        "id": "dungeon-cave-generation",
+        "name": "Dungeon- & Höhlengenerierung",
+        "level": 2
+      }
+    ],
+    "src/main/hangarflight.js": [
+      {
+        "id": "splines-curves",
+        "name": "Splines & Kurven",
+        "level": 2
+      },
+      {
+        "id": "dungeon-cave-generation",
+        "name": "Dungeon- & Höhlengenerierung",
+        "level": 2
+      }
+    ],
+    "src/main/horizon.js": [
+      {
+        "id": "sampling-aliasing",
+        "name": "Abtastung & blaues Rauschen",
+        "level": 2
+      },
+      {
+        "id": "planet-rendering",
+        "name": "Planetendarstellung",
+        "level": 2
+      },
+      {
+        "id": "browser-parallelism",
+        "name": "Parallelität im Browser",
+        "level": 2
+      }
+    ],
+    "src/main/hzgame.js": [
+      {
+        "id": "visibility-culling",
+        "name": "Sichtbarkeitsprüfung",
+        "level": 2
+      }
+    ],
+    "src/main/i18n.js": [
+      {
+        "id": "emergent-communication",
+        "name": "Emergente Kommunikation",
+        "level": 2
+      },
+      {
+        "id": "localisation",
+        "name": "Lokalisierung",
+        "level": 2
+      }
+    ],
+    "src/main/input.js": [
+      {
+        "id": "fracture-structure",
+        "name": "Bruch & Statik",
+        "level": 2
+      },
+      {
+        "id": "rl-curiosity",
+        "name": "Verstärkungslernen & Neugier",
+        "level": 3
+      },
+      {
+        "id": "motor-access",
+        "name": "Motorische Zugänglichkeit",
+        "level": 2
+      },
+      {
+        "id": "touch-input",
+        "name": "Touch-Bedienung",
+        "level": 2
+      }
+    ],
+    "src/main/intent.js": [
+      {
+        "id": "wayfinding",
+        "name": "Orientierung & Lesbarkeit",
+        "level": 2
+      }
+    ],
+    "src/main/invent.js": [
+      {
+        "id": "physical-modelling",
+        "name": "Physikalische Klangsynthese",
+        "level": 3
+      },
+      {
+        "id": "game-feel",
+        "name": "Spielgefühl",
+        "level": 2
+      }
+    ],
+    "src/main/journey.js": [
+      {
+        "id": "game-feel",
+        "name": "Spielgefühl",
+        "level": 2
+      }
+    ],
+    "src/main/journey_core.js": [
+      {
+        "id": "game-feel",
+        "name": "Spielgefühl",
+        "level": 2
+      }
+    ],
+    "src/main/klang.js": [
+      {
+        "id": "generative-composition",
+        "name": "Algorithmische Komposition",
+        "level": 3
+      }
+    ],
+    "src/main/klangphys.js": [
+      {
+        "id": "physical-modelling",
+        "name": "Physikalische Klangsynthese",
+        "level": 3
+      },
+      {
+        "id": "room-acoustics",
+        "name": "Raumakustik",
+        "level": 2
+      }
+    ],
+    "src/main/konvoi.js": [
+      {
+        "id": "collision-detection",
+        "name": "Kollisionserkennung",
+        "level": 2
+      }
+    ],
+    "src/main/kosten.js": [
+      {
+        "id": "sampling-aliasing",
+        "name": "Abtastung & blaues Rauschen",
+        "level": 2
+      },
+      {
+        "id": "character-controller",
+        "name": "Figurensteuerung",
+        "level": 2
+      },
+      {
+        "id": "terrain-synthesis",
+        "name": "Geländesynthese",
+        "level": 2
+      },
+      {
+        "id": "shadows",
+        "name": "Schatten",
+        "level": 3
+      },
+      {
+        "id": "vegetation-rendering",
+        "name": "Vegetationsdarstellung",
+        "level": 3
+      },
+      {
+        "id": "profiling-budgets",
+        "name": "Profiling & Zeitbudgets",
+        "level": 3
+      },
+      {
+        "id": "asset-delivery",
+        "name": "Kompression & Auslieferung",
+        "level": 2
+      },
+      {
+        "id": "netcode",
+        "name": "Netzwerkcode",
+        "level": 2
+      }
+    ],
+    "src/main/landlife.js": [
+      {
+        "id": "turbulence",
+        "name": "Turbulenz",
+        "level": 2
+      }
+    ],
+    "src/main/lang_de.js": [
+      {
+        "id": "quaternions",
+        "name": "Quaternionen & Drehungen",
+        "level": 2
+      },
+      {
+        "id": "sampling-aliasing",
+        "name": "Abtastung & blaues Rauschen",
+        "level": 2
+      },
+      {
+        "id": "rigid-body-dynamics",
+        "name": "Starrkörperdynamik",
+        "level": 2
+      },
+      {
+        "id": "constraint-solvers",
+        "name": "Zwangsbedingungen & PBD",
+        "level": 2
+      },
+      {
+        "id": "fluid-dynamics",
+        "name": "Strömungsmechanik",
+        "level": 1
+      },
+      {
+        "id": "turbulence",
+        "name": "Turbulenz",
+        "level": 2
+      },
+      {
+        "id": "heat-fire-phase",
+        "name": "Wärme, Feuer & Phasen",
+        "level": 3
+      },
+      {
+        "id": "drainage-networks",
+        "name": "Entwässerungsnetze",
+        "level": 1
+      },
+      {
+        "id": "groundwater",
+        "name": "Grundwasser & Aquifere",
+        "level": 2
+      },
+      {
+        "id": "karst-caves",
+        "name": "Karst & Höhlen",
+        "level": 2
+      },
+      {
+        "id": "coastal-processes",
+        "name": "Küstenprozesse",
+        "level": 4
+      },
+      {
+        "id": "tides-oceans",
+        "name": "Gezeiten & Meere",
+        "level": 3
+      },
+      {
+        "id": "plant-architecture",
+        "name": "Pflanzenarchitektur & L-Systeme",
+        "level": 3
+      },
+      {
+        "id": "vegetation-succession",
+        "name": "Vegetation & Sukzession",
+        "level": 2
+      },
+      {
+        "id": "population-dynamics",
+        "name": "Populationsdynamik",
+        "level": 2
+      },
+      {
+        "id": "collective-behaviour",
+        "name": "Kollektives Verhalten",
+        "level": 3
+      },
+      {
+        "id": "ethology",
+        "name": "Verhaltensbiologie",
+        "level": 2
+      },
+      {
+        "id": "pattern-formation",
+        "name": "Musterbildung",
+        "level": 2
+      },
+      {
+        "id": "phenology",
+        "name": "Phänologie",
+        "level": 1
+      },
+      {
+        "id": "orbital-mechanics",
+        "name": "Bahnmechanik",
+        "level": 3
+      },
+      {
+        "id": "nbody-integration",
+        "name": "N-Körper-Simulation",
+        "level": 2
+      },
+      {
+        "id": "atmospheric-scattering",
+        "name": "Atmosphärenstreuung",
+        "level": 4
+      },
+      {
+        "id": "moons-rings-eclipses",
+        "name": "Monde, Ringe & Finsternisse",
+        "level": 3
+      },
+      {
+        "id": "planet-rendering",
+        "name": "Planetendarstellung",
+        "level": 2
+      },
+      {
+        "id": "terrain-synthesis",
+        "name": "Geländesynthese",
+        "level": 2
+      },
+      {
+        "id": "wave-function-collapse",
+        "name": "Wellenfunktionskollaps",
+        "level": 2
+      },
+      {
+        "id": "shape-grammars",
+        "name": "Formgrammatiken",
+        "level": 3
+      },
+      {
+        "id": "settlement-generation",
+        "name": "Siedlungsgenerierung",
+        "level": 2
+      },
+      {
+        "id": "dungeon-cave-generation",
+        "name": "Dungeon- & Höhlengenerierung",
+        "level": 2
+      },
+      {
+        "id": "mixed-initiative",
+        "name": "Gemischte Initiative",
+        "level": 3
+      },
+      {
+        "id": "global-structure",
+        "name": "Globale Struktur in endlosen Welten",
+        "level": 2
+      },
+      {
+        "id": "ambient-occlusion",
+        "name": "Umgebungsverdeckung",
+        "level": 2
+      },
+      {
+        "id": "volumetric-clouds",
+        "name": "Volumetrische Wolken & Nebel",
+        "level": 2
+      },
+      {
+        "id": "water-rendering",
+        "name": "Wasserdarstellung",
+        "level": 3
+      },
+      {
+        "id": "greedy-meshing",
+        "name": "Greedy Meshing",
+        "level": 2
+      },
+      {
+        "id": "smooth-isosurfaces",
+        "name": "Glatte Isoflächen",
+        "level": 3
+      },
+      {
+        "id": "voxel-light",
+        "name": "Voxel-Licht",
+        "level": 2
+      },
+      {
+        "id": "crowd-navigation",
+        "name": "Menschenmengen & Ausweichen",
+        "level": 3
+      },
+      {
+        "id": "needs-drives",
+        "name": "Bedürfnisse & Antriebe",
+        "level": 2
+      },
+      {
+        "id": "emotion-models",
+        "name": "Emotionsmodelle",
+        "level": 3
+      },
+      {
+        "id": "agent-memory",
+        "name": "Gedächtnis & Reflexion",
+        "level": 3
+      },
+      {
+        "id": "continual-learning",
+        "name": "Lebenslanges Lernen",
+        "level": 2
+      },
+      {
+        "id": "rl-curiosity",
+        "name": "Verstärkungslernen & Neugier",
+        "level": 3
+      },
+      {
+        "id": "simulation-lod",
+        "name": "Simulations-Detailstufen",
+        "level": 2
+      },
+      {
+        "id": "emergent-communication",
+        "name": "Emergente Kommunikation",
+        "level": 2
+      },
+      {
+        "id": "narrative-planning",
+        "name": "Erzählplanung",
+        "level": 2
+      },
+      {
+        "id": "quest-generation",
+        "name": "Questgenerierung",
+        "level": 2
+      },
+      {
+        "id": "story-sifting",
+        "name": "Geschichten sieben",
+        "level": 2
+      },
+      {
+        "id": "player-agency",
+        "name": "Spielerfreiheit & Handlung",
+        "level": 2
+      },
+      {
+        "id": "simulated-history",
+        "name": "Simulierte Geschichte",
+        "level": 3
+      },
+      {
+        "id": "agent-economies",
+        "name": "Agentenbasierte Wirtschaft",
+        "level": 3
+      },
+      {
+        "id": "cooperation-trust",
+        "name": "Kooperation & Vertrauen",
+        "level": 2
+      },
+      {
+        "id": "social-networks",
+        "name": "Soziale Netze",
+        "level": 3
+      },
+      {
+        "id": "social-practices",
+        "name": "Soziale Praktiken & Bräuche",
+        "level": 1
+      },
+      {
+        "id": "information-diffusion",
+        "name": "Ausbreitung von Nachrichten",
+        "level": 3
+      },
+      {
+        "id": "urban-morphology",
+        "name": "Stadtmorphologie",
+        "level": 2
+      },
+      {
+        "id": "pattern-language",
+        "name": "Mustersprache",
+        "level": 2
+      },
+      {
+        "id": "traffic-flow",
+        "name": "Verkehrsfluss",
+        "level": 2
+      },
+      {
+        "id": "generative-composition",
+        "name": "Algorithmische Komposition",
+        "level": 3
+      },
+      {
+        "id": "voice-synthesis",
+        "name": "Stimmsynthese",
+        "level": 2
+      },
+      {
+        "id": "mda-framework",
+        "name": "MDA-Modell",
+        "level": 2
+      },
+      {
+        "id": "exploration-curiosity",
+        "name": "Erkundung & Neugier",
+        "level": 2
+      },
+      {
+        "id": "cozy-design",
+        "name": "Gemütliches Design",
+        "level": 2
+      },
+      {
+        "id": "art-direction",
+        "name": "Art Direction",
+        "level": 2
+      },
+      {
+        "id": "cinematography",
+        "name": "Kamera & Bildgestaltung",
+        "level": 2
+      },
+      {
+        "id": "gestalt-perception",
+        "name": "Gestaltwahrnehmung",
+        "level": 3
+      },
+      {
+        "id": "motion-sickness",
+        "name": "Bewegungskrankheit",
+        "level": 2
+      },
+      {
+        "id": "cognitive-load",
+        "name": "Kognitive Belastung",
+        "level": 2
+      },
+      {
+        "id": "prosocial-psychology",
+        "name": "Prosoziale Psychologie",
+        "level": 3
+      },
+      {
+        "id": "accessibility-guidelines",
+        "name": "Barrierefreiheitsrichtlinien",
+        "level": 3
+      },
+      {
+        "id": "photosensitivity",
+        "name": "Fotosensibilität",
+        "level": 2
+      },
+      {
+        "id": "readability",
+        "name": "Lesbarkeit & Kontrast",
+        "level": 3
+      },
+      {
+        "id": "touch-input",
+        "name": "Touch-Bedienung",
+        "level": 2
+      },
+      {
+        "id": "onboarding",
+        "name": "Einstieg ohne Anleitung",
+        "level": 2
+      }
+    ],
+    "src/main/lang_en.js": [
+      {
+        "id": "constraint-solvers",
+        "name": "Zwangsbedingungen & PBD",
+        "level": 2
+      },
+      {
+        "id": "shallow-water",
+        "name": "Flachwasser",
+        "level": 2
+      },
+      {
+        "id": "heat-fire-phase",
+        "name": "Wärme, Feuer & Phasen",
+        "level": 3
+      },
+      {
+        "id": "lift-drag-buoyancy",
+        "name": "Auftrieb, Widerstand & Schwimmen",
+        "level": 2
+      },
+      {
+        "id": "coastal-processes",
+        "name": "Küstenprozesse",
+        "level": 4
+      },
+      {
+        "id": "tides-oceans",
+        "name": "Gezeiten & Meere",
+        "level": 3
+      },
+      {
+        "id": "plant-architecture",
+        "name": "Pflanzenarchitektur & L-Systeme",
+        "level": 3
+      },
+      {
+        "id": "collective-behaviour",
+        "name": "Kollektives Verhalten",
+        "level": 3
+      },
+      {
+        "id": "ethology",
+        "name": "Verhaltensbiologie",
+        "level": 2
+      },
+      {
+        "id": "pattern-formation",
+        "name": "Musterbildung",
+        "level": 2
+      },
+      {
+        "id": "moons-rings-eclipses",
+        "name": "Monde, Ringe & Finsternisse",
+        "level": 3
+      },
+      {
+        "id": "settlement-generation",
+        "name": "Siedlungsgenerierung",
+        "level": 2
+      },
+      {
+        "id": "mixed-initiative",
+        "name": "Gemischte Initiative",
+        "level": 3
+      },
+      {
+        "id": "global-structure",
+        "name": "Globale Struktur in endlosen Welten",
+        "level": 2
+      },
+      {
+        "id": "ambient-occlusion",
+        "name": "Umgebungsverdeckung",
+        "level": 2
+      },
+      {
+        "id": "volumetric-clouds",
+        "name": "Volumetrische Wolken & Nebel",
+        "level": 2
+      },
+      {
+        "id": "vegetation-rendering",
+        "name": "Vegetationsdarstellung",
+        "level": 3
+      },
+      {
+        "id": "automated-testing",
+        "name": "Automatisiertes Testen",
+        "level": 3
+      },
+      {
+        "id": "agent-memory",
+        "name": "Gedächtnis & Reflexion",
+        "level": 3
+      },
+      {
+        "id": "emergent-communication",
+        "name": "Emergente Kommunikation",
+        "level": 2
+      },
+      {
+        "id": "narrative-planning",
+        "name": "Erzählplanung",
+        "level": 2
+      },
+      {
+        "id": "storylets",
+        "name": "Storylets",
+        "level": 3
+      },
+      {
+        "id": "story-sifting",
+        "name": "Geschichten sieben",
+        "level": 2
+      },
+      {
+        "id": "folktale-structure",
+        "name": "Märchenstruktur & Mythos",
+        "level": 2
+      },
+      {
+        "id": "simulated-history",
+        "name": "Simulierte Geschichte",
+        "level": 3
+      },
+      {
+        "id": "agent-economies",
+        "name": "Agentenbasierte Wirtschaft",
+        "level": 3
+      },
+      {
+        "id": "cooperation-trust",
+        "name": "Kooperation & Vertrauen",
+        "level": 2
+      },
+      {
+        "id": "social-networks",
+        "name": "Soziale Netze",
+        "level": 3
+      },
+      {
+        "id": "information-diffusion",
+        "name": "Ausbreitung von Nachrichten",
+        "level": 3
+      },
+      {
+        "id": "soundscape-ecology",
+        "name": "Klangökologie",
+        "level": 3
+      },
+      {
+        "id": "flow-difficulty",
+        "name": "Flow & Schwierigkeit",
+        "level": 3
+      },
+      {
+        "id": "exploration-curiosity",
+        "name": "Erkundung & Neugier",
+        "level": 2
+      },
+      {
+        "id": "cozy-design",
+        "name": "Gemütliches Design",
+        "level": 2
+      },
+      {
+        "id": "measuring-experience",
+        "name": "Spielerlebnis messen",
+        "level": 1
+      },
+      {
+        "id": "gestalt-perception",
+        "name": "Gestaltwahrnehmung",
+        "level": 3
+      },
+      {
+        "id": "perceptual-metrics",
+        "name": "Wahrnehmungsmetriken",
+        "level": 2
+      },
+      {
+        "id": "motion-sickness",
+        "name": "Bewegungskrankheit",
+        "level": 2
+      },
+      {
+        "id": "prosocial-psychology",
+        "name": "Prosoziale Psychologie",
+        "level": 3
+      },
+      {
+        "id": "accessibility-guidelines",
+        "name": "Barrierefreiheitsrichtlinien",
+        "level": 3
+      },
+      {
+        "id": "touch-input",
+        "name": "Touch-Bedienung",
+        "level": 2
+      }
+    ],
+    "src/main/legal.js": [
+      {
+        "id": "groundwater",
+        "name": "Grundwasser & Aquifere",
+        "level": 2
+      },
+      {
+        "id": "social-practices",
+        "name": "Soziale Praktiken & Bräuche",
+        "level": 1
+      },
+      {
+        "id": "physical-modelling",
+        "name": "Physikalische Klangsynthese",
+        "level": 3
+      },
+      {
+        "id": "onboarding",
+        "name": "Einstieg ohne Anleitung",
+        "level": 2
+      }
+    ],
+    "src/main/liberate.js": [
+      {
+        "id": "computational-geometry",
+        "name": "Algorithmische Geometrie",
+        "level": 4
+      },
+      {
+        "id": "collision-detection",
+        "name": "Kollisionserkennung",
+        "level": 2
+      },
+      {
+        "id": "emotion-models",
+        "name": "Emotionsmodelle",
+        "level": 3
+      },
+      {
+        "id": "on-device-language",
+        "name": "Lokale Sprachmodelle",
+        "level": 2
+      },
+      {
+        "id": "wayfinding",
+        "name": "Orientierung & Lesbarkeit",
+        "level": 2
+      },
+      {
+        "id": "progression-balance",
+        "name": "Fortschritt & Balance",
+        "level": 3
+      }
+    ],
+    "src/main/lifedirector.js": [
+      {
+        "id": "continual-learning",
+        "name": "Lebenslanges Lernen",
+        "level": 2
+      },
+      {
+        "id": "simulation-lod",
+        "name": "Simulations-Detailstufen",
+        "level": 2
+      },
+      {
+        "id": "drama-management",
+        "name": "Drama-Management & Regie",
+        "level": 3
+      }
+    ],
+    "src/main/light2.js": [
+      {
+        "id": "ambient-occlusion",
+        "name": "Umgebungsverdeckung",
+        "level": 2
+      },
+      {
+        "id": "temporal-upscaling",
+        "name": "Temporale Glättung & Upscaling",
+        "level": 3
+      },
+      {
+        "id": "tone-mapping",
+        "name": "Tonwertabbildung & HDR",
+        "level": 4
+      },
+      {
+        "id": "texture-synthesis",
+        "name": "Textursynthese",
+        "level": 2
+      },
+      {
+        "id": "sound-propagation",
+        "name": "Schallausbreitung",
+        "level": 2
+      }
+    ],
+    "src/main/light2_gl.js": [
+      {
+        "id": "ambient-occlusion",
+        "name": "Umgebungsverdeckung",
+        "level": 2
+      },
+      {
+        "id": "temporal-upscaling",
+        "name": "Temporale Glättung & Upscaling",
+        "level": 3
+      },
+      {
+        "id": "onboarding",
+        "name": "Einstieg ohne Anleitung",
+        "level": 2
+      }
+    ],
+    "src/main/look.js": [
+      {
+        "id": "tone-mapping",
+        "name": "Tonwertabbildung & HDR",
+        "level": 4
+      },
+      {
+        "id": "gestalt-perception",
+        "name": "Gestaltwahrnehmung",
+        "level": 3
+      },
+      {
+        "id": "cognitive-load",
+        "name": "Kognitive Belastung",
+        "level": 2
+      }
+    ],
+    "src/main/motion.js": [
+      {
+        "id": "turbulence",
+        "name": "Turbulenz",
+        "level": 2
+      }
+    ],
+    "src/main/movein.js": [
+      {
+        "id": "asset-delivery",
+        "name": "Kompression & Auslieferung",
+        "level": 2
+      },
+      {
+        "id": "automated-testing",
+        "name": "Automatisiertes Testen",
+        "level": 3
+      }
+    ],
+    "src/main/mp.js": [
+      {
+        "id": "versioned-generation",
+        "name": "Versionierte Generierung",
+        "level": 2
+      },
+      {
+        "id": "photosensitivity",
+        "name": "Fotosensibilität",
+        "level": 2
+      }
+    ],
+    "src/main/natives.js": [
+      {
+        "id": "touch-input",
+        "name": "Touch-Bedienung",
+        "level": 2
+      }
+    ],
+    "src/main/net.js": [
+      {
+        "id": "netcode",
+        "name": "Netzwerkcode",
+        "level": 2
+      }
+    ],
+    "src/main/newlife.js": [
+      {
+        "id": "urban-morphology",
+        "name": "Stadtmorphologie",
+        "level": 2
+      }
+    ],
+    "src/main/photofx.js": [
+      {
+        "id": "fracture-structure",
+        "name": "Bruch & Statik",
+        "level": 2
+      }
+    ],
+    "src/main/place.js": [
+      {
+        "id": "fracture-structure",
+        "name": "Bruch & Statik",
+        "level": 2
+      }
+    ],
+    "src/main/player.js": [
+      {
+        "id": "systemic-design",
+        "name": "Systemisches Design",
+        "level": 1
+      }
+    ],
+    "src/main/props.js": [
+      {
+        "id": "galaxy-structure",
+        "name": "Galaxienstruktur",
+        "level": 2
+      },
+      {
+        "id": "texture-synthesis",
+        "name": "Textursynthese",
+        "level": 2
+      },
+      {
+        "id": "perceptual-metrics",
+        "name": "Wahrnehmungsmetriken",
+        "level": 2
+      }
+    ],
+    "src/main/props2.js": [
+      {
+        "id": "galaxy-structure",
+        "name": "Galaxienstruktur",
+        "level": 2
+      },
+      {
+        "id": "texture-synthesis",
+        "name": "Textursynthese",
+        "level": 2
+      },
+      {
+        "id": "perceptual-metrics",
+        "name": "Wahrnehmungsmetriken",
+        "level": 2
+      }
+    ],
+    "src/main/pruefstand.js": [
+      {
+        "id": "profiling-budgets",
+        "name": "Profiling & Zeitbudgets",
+        "level": 3
+      },
+      {
+        "id": "netcode",
+        "name": "Netzwerkcode",
+        "level": 2
+      }
+    ],
+    "src/main/qart2_gl.js": [
+      {
+        "id": "versioned-generation",
+        "name": "Versionierte Generierung",
+        "level": 2
+      }
+    ],
+    "src/main/qart3.js": [
+      {
+        "id": "greedy-meshing",
+        "name": "Greedy Meshing",
+        "level": 2
+      }
+    ],
+    "src/main/quests.js": [
+      {
+        "id": "social-networks",
+        "name": "Soziale Netze",
+        "level": 3
+      },
+      {
+        "id": "wayfinding",
+        "name": "Orientierung & Lesbarkeit",
+        "level": 2
+      },
+      {
+        "id": "progression-balance",
+        "name": "Fortschritt & Balance",
+        "level": 3
+      }
+    ],
+    "src/main/quiet.js": [
+      {
+        "id": "psychoacoustics-mix",
+        "name": "Psychoakustik & Mischung",
+        "level": 3
+      }
+    ],
+    "src/main/reel.js": [
+      {
+        "id": "continual-learning",
+        "name": "Lebenslanges Lernen",
+        "level": 2
+      }
+    ],
+    "src/main/regie.js": [
+      {
+        "id": "information-theory",
+        "name": "Informationstheorie",
+        "level": 3
+      }
+    ],
+    "src/main/renderer.js": [
+      {
+        "id": "gradient-noise",
+        "name": "Rauschfunktionen",
+        "level": 2
+      },
+      {
+        "id": "terrain-synthesis",
+        "name": "Geländesynthese",
+        "level": 2
+      },
+      {
+        "id": "raster-pipeline",
+        "name": "Rasterpipeline & WebGL2",
+        "level": 3
+      },
+      {
+        "id": "pbr-shading",
+        "name": "Physikalisch basiertes Shading",
+        "level": 4
+      },
+      {
+        "id": "shadows",
+        "name": "Schatten",
+        "level": 3
+      },
+      {
+        "id": "volumetric-clouds",
+        "name": "Volumetrische Wolken & Nebel",
+        "level": 2
+      },
+      {
+        "id": "water-rendering",
+        "name": "Wasserdarstellung",
+        "level": 3
+      },
+      {
+        "id": "temporal-upscaling",
+        "name": "Temporale Glättung & Upscaling",
+        "level": 3
+      },
+      {
+        "id": "tone-mapping",
+        "name": "Tonwertabbildung & HDR",
+        "level": 4
+      },
+      {
+        "id": "visibility-culling",
+        "name": "Sichtbarkeitsprüfung",
+        "level": 2
+      },
+      {
+        "id": "chunk-storage",
+        "name": "Chunk-Speicher & Paletten",
+        "level": 2
+      },
+      {
+        "id": "smooth-isosurfaces",
+        "name": "Glatte Isoflächen",
+        "level": 3
+      },
+      {
+        "id": "profiling-budgets",
+        "name": "Profiling & Zeitbudgets",
+        "level": 3
+      },
+      {
+        "id": "low-end-scaling",
+        "name": "Skalierung für schwache Rechner",
+        "level": 3
+      },
+      {
+        "id": "folktale-structure",
+        "name": "Märchenstruktur & Mythos",
+        "level": 2
+      },
+      {
+        "id": "gestalt-perception",
+        "name": "Gestaltwahrnehmung",
+        "level": 3
+      }
+    ],
+    "src/main/rpg.js": [
+      {
+        "id": "global-structure",
+        "name": "Globale Struktur in endlosen Welten",
+        "level": 2
+      }
+    ],
+    "src/main/rpg_boss.js": [
+      {
+        "id": "progression-balance",
+        "name": "Fortschritt & Balance",
+        "level": 3
+      }
+    ],
+    "src/main/rpg_boss2.js": [
+      {
+        "id": "global-structure",
+        "name": "Globale Struktur in endlosen Welten",
+        "level": 2
+      }
+    ],
+    "src/main/score.js": [
+      {
+        "id": "physical-modelling",
+        "name": "Physikalische Klangsynthese",
+        "level": 3
+      },
+      {
+        "id": "generative-composition",
+        "name": "Algorithmische Komposition",
+        "level": 3
+      }
+    ],
+    "src/main/score2.js": [
+      {
+        "id": "tides-oceans",
+        "name": "Gezeiten & Meere",
+        "level": 3
+      },
+      {
+        "id": "audio-dsp",
+        "name": "Audio-Signalverarbeitung",
+        "level": 3
+      },
+      {
+        "id": "psychoacoustics-mix",
+        "name": "Psychoakustik & Mischung",
+        "level": 3
+      }
+    ],
+    "src/main/scoresynth.js": [
+      {
+        "id": "audio-dsp",
+        "name": "Audio-Signalverarbeitung",
+        "level": 3
+      },
+      {
+        "id": "motor-access",
+        "name": "Motorische Zugänglichkeit",
+        "level": 2
+      }
+    ],
+    "src/main/seasons_fest.js": [
+      {
+        "id": "tides-oceans",
+        "name": "Gezeiten & Meere",
+        "level": 3
+      }
+    ],
+    "src/main/seelen_game.js": [
+      {
+        "id": "agent-memory",
+        "name": "Gedächtnis & Reflexion",
+        "level": 3
+      },
+      {
+        "id": "information-diffusion",
+        "name": "Ausbreitung von Nachrichten",
+        "level": 3
+      }
+    ],
+    "src/main/settings_reg.js": [
+      {
+        "id": "water-rendering",
+        "name": "Wasserdarstellung",
+        "level": 3
+      }
+    ],
+    "src/main/shaders.js": [
+      {
+        "id": "shallow-water",
+        "name": "Flachwasser",
+        "level": 2
+      },
+      {
+        "id": "gradient-noise",
+        "name": "Rauschfunktionen",
+        "level": 2
+      },
+      {
+        "id": "pbr-shading",
+        "name": "Physikalisch basiertes Shading",
+        "level": 4
+      },
+      {
+        "id": "volumetric-clouds",
+        "name": "Volumetrische Wolken & Nebel",
+        "level": 2
+      },
+      {
+        "id": "water-rendering",
+        "name": "Wasserdarstellung",
+        "level": 3
+      },
+      {
+        "id": "temporal-upscaling",
+        "name": "Temporale Glättung & Upscaling",
+        "level": 3
+      },
+      {
+        "id": "tone-mapping",
+        "name": "Tonwertabbildung & HDR",
+        "level": 4
+      },
+      {
+        "id": "npr-painterly",
+        "name": "Malerisches Rendering",
+        "level": 3
+      },
+      {
+        "id": "vegetation-rendering",
+        "name": "Vegetationsdarstellung",
+        "level": 3
+      },
+      {
+        "id": "chunk-storage",
+        "name": "Chunk-Speicher & Paletten",
+        "level": 2
+      },
+      {
+        "id": "voxel-lod",
+        "name": "Voxel-Detailstufen",
+        "level": 2
+      },
+      {
+        "id": "room-acoustics",
+        "name": "Raumakustik",
+        "level": 2
+      },
+      {
+        "id": "colour-science",
+        "name": "Farbwissenschaft",
+        "level": 3
+      }
+    ],
+    "src/main/shop.js": [
+      {
+        "id": "motor-access",
+        "name": "Motorische Zugänglichkeit",
+        "level": 2
+      }
+    ],
+    "src/main/sim.js": [
+      {
+        "id": "systemic-design",
+        "name": "Systemisches Design",
+        "level": 1
+      }
+    ],
+    "src/main/sky3.js": [
+      {
+        "id": "quaternions",
+        "name": "Quaternionen & Drehungen",
+        "level": 2
+      }
+    ],
+    "src/main/space_shaders.js": [
+      {
+        "id": "atmospheric-scattering",
+        "name": "Atmosphärenstreuung",
+        "level": 4
+      },
+      {
+        "id": "galaxy-structure",
+        "name": "Galaxienstruktur",
+        "level": 2
+      },
+      {
+        "id": "pbr-shading",
+        "name": "Physikalisch basiertes Shading",
+        "level": 4
+      },
+      {
+        "id": "voxel-lod",
+        "name": "Voxel-Detailstufen",
+        "level": 2
+      }
+    ],
+    "src/main/spaceflight.js": [
+      {
+        "id": "orbital-mechanics",
+        "name": "Bahnmechanik",
+        "level": 3
+      }
+    ],
+    "src/main/spacescene.js": [
+      {
+        "id": "floating-point",
+        "name": "Gleitkomma-Genauigkeit",
+        "level": 2
+      }
+    ],
+    "src/main/sprache_game.js": [
+      {
+        "id": "story-sifting",
+        "name": "Geschichten sieben",
+        "level": 2
+      },
+      {
+        "id": "prosocial-psychology",
+        "name": "Prosoziale Psychologie",
+        "level": 3
+      }
+    ],
+    "src/main/sprache_la.js": [
+      {
+        "id": "groundwater",
+        "name": "Grundwasser & Aquifere",
+        "level": 2
+      },
+      {
+        "id": "narrative-planning",
+        "name": "Erzählplanung",
+        "level": 2
+      },
+      {
+        "id": "agent-economies",
+        "name": "Agentenbasierte Wirtschaft",
+        "level": 3
+      }
+    ],
+    "src/main/sprache_lb.js": [
+      {
+        "id": "population-dynamics",
+        "name": "Populationsdynamik",
+        "level": 2
+      },
+      {
+        "id": "narrative-planning",
+        "name": "Erzählplanung",
+        "level": 2
+      },
+      {
+        "id": "simulated-history",
+        "name": "Simulierte Geschichte",
+        "level": 3
+      }
+    ],
+    "src/main/sprache_lc.js": [
+      {
+        "id": "sparse-voxel-dags",
+        "name": "Dünnbesetzte Voxel-DAGs",
+        "level": 2
+      },
+      {
+        "id": "narrative-planning",
+        "name": "Erzählplanung",
+        "level": 2
+      },
+      {
+        "id": "agent-economies",
+        "name": "Agentenbasierte Wirtschaft",
+        "level": 3
+      }
+    ],
+    "src/main/starjump.js": [
+      {
+        "id": "shallow-water",
+        "name": "Flachwasser",
+        "level": 2
+      },
+      {
+        "id": "turbulence",
+        "name": "Turbulenz",
+        "level": 2
+      },
+      {
+        "id": "gradient-noise",
+        "name": "Rauschfunktionen",
+        "level": 2
+      }
+    ],
+    "src/main/start.js": [
+      {
+        "id": "game-loop",
+        "name": "Spielschleife & fester Zeitschritt",
+        "level": 2
+      },
+      {
+        "id": "urban-morphology",
+        "name": "Stadtmorphologie",
+        "level": 2
+      },
+      {
+        "id": "flow-difficulty",
+        "name": "Flow & Schwierigkeit",
+        "level": 3
+      }
+    ],
+    "src/main/stations.js": [
+      {
+        "id": "numerical-integration",
+        "name": "Numerische Integration",
+        "level": 3
+      }
+    ],
+    "src/main/storage.js": [
+      {
+        "id": "continual-learning",
+        "name": "Lebenslanges Lernen",
+        "level": 2
+      }
+    ],
+    "src/main/story.js": [
+      {
+        "id": "folktale-structure",
+        "name": "Märchenstruktur & Mythos",
+        "level": 2
+      }
+    ],
+    "src/main/story_art.js": [
+      {
+        "id": "player-agency",
+        "name": "Spielerfreiheit & Handlung",
+        "level": 2
+      }
+    ],
+    "src/main/story_neb.js": [
+      {
+        "id": "gradient-noise",
+        "name": "Rauschfunktionen",
+        "level": 2
+      }
+    ],
+    "src/main/tale_end.js": [
+      {
+        "id": "social-networks",
+        "name": "Soziale Netze",
+        "level": 3
+      },
+      {
+        "id": "captions",
+        "name": "Untertitel & Klanghinweise",
+        "level": 3
+      }
+    ],
+    "src/main/tales.js": [
+      {
+        "id": "cozy-design",
+        "name": "Gemütliches Design",
+        "level": 2
+      }
+    ],
+    "src/main/tales_core.js": [
+      {
+        "id": "simulated-history",
+        "name": "Simulierte Geschichte",
+        "level": 3
+      }
+    ],
+    "src/main/tex_build.js": [
+      {
+        "id": "pbr-shading",
+        "name": "Physikalisch basiertes Shading",
+        "level": 4
+      }
+    ],
+    "src/main/tex_mat.js": [
+      {
+        "id": "ethology",
+        "name": "Verhaltensbiologie",
+        "level": 2
+      }
+    ],
+    "src/main/tex_pbr.js": [
+      {
+        "id": "pbr-shading",
+        "name": "Physikalisch basiertes Shading",
+        "level": 4
+      }
+    ],
+    "src/main/tex_recipes1.js": [
+      {
+        "id": "global-structure",
+        "name": "Globale Struktur in endlosen Welten",
+        "level": 2
+      }
+    ],
+    "src/main/tex_recipes2.js": [
+      {
+        "id": "ethology",
+        "name": "Verhaltensbiologie",
+        "level": 2
+      }
+    ],
+    "src/main/tex_recipes3.js": [
+      {
+        "id": "utility-ai",
+        "name": "Nutzenbasierte KI",
+        "level": 2
+      }
+    ],
+    "src/main/tex_roads.js": [
+      {
+        "id": "psychoacoustics-mix",
+        "name": "Psychoakustik & Mischung",
+        "level": 3
+      }
+    ],
+    "src/main/titlescene.js": [
+      {
+        "id": "climate-biomes",
+        "name": "Klima & Biome",
+        "level": 2
+      }
+    ],
+    "src/main/traffic.js": [
+      {
+        "id": "information-theory",
+        "name": "Informationstheorie",
+        "level": 3
+      }
+    ],
+    "src/main/trailer_welt.js": [
+      {
+        "id": "captions",
+        "name": "Untertitel & Klanghinweise",
+        "level": 3
+      }
+    ],
+    "src/main/trails.js": [
+      {
+        "id": "raster-pipeline",
+        "name": "Rasterpipeline & WebGL2",
+        "level": 3
+      }
+    ],
+    "src/main/trams.js": [
+      {
+        "id": "behaviour-trees",
+        "name": "Verhaltensbäume & Automaten",
+        "level": 2
+      }
+    ],
+    "src/main/ux.js": [
+      {
+        "id": "game-loop",
+        "name": "Spielschleife & fester Zeitschritt",
+        "level": 2
+      },
+      {
+        "id": "touch-input",
+        "name": "Touch-Bedienung",
+        "level": 2
+      }
+    ],
+    "src/main/villages.js": [
+      {
+        "id": "animal-locomotion",
+        "name": "Tierfortbewegung",
+        "level": 2
+      },
+      {
+        "id": "crowd-navigation",
+        "name": "Menschenmengen & Ausweichen",
+        "level": 3
+      },
+      {
+        "id": "folktale-structure",
+        "name": "Märchenstruktur & Mythos",
+        "level": 2
+      },
+      {
+        "id": "cooperation-trust",
+        "name": "Kooperation & Vertrauen",
+        "level": 2
+      },
+      {
+        "id": "systemic-design",
+        "name": "Systemisches Design",
+        "level": 1
+      },
+      {
+        "id": "attention-saliency",
+        "name": "Aufmerksamkeit & Salienz",
+        "level": 3
+      },
+      {
+        "id": "prosocial-psychology",
+        "name": "Prosoziale Psychologie",
+        "level": 3
+      }
+    ],
+    "src/main/vorschlag.js": [
+      {
+        "id": "mixed-initiative",
+        "name": "Gemischte Initiative",
+        "level": 3
+      }
+    ],
+    "src/main/voxmodels.js": [
+      {
+        "id": "greedy-meshing",
+        "name": "Greedy Meshing",
+        "level": 2
+      }
+    ],
+    "src/main/wander.js": [
+      {
+        "id": "voxel-ray-traversal",
+        "name": "Voxel-Strahlverfolgung",
+        "level": 3
+      },
+      {
+        "id": "drama-management",
+        "name": "Drama-Management & Regie",
+        "level": 3
+      }
+    ],
+    "src/main/warp.js": [
+      {
+        "id": "storylets",
+        "name": "Storylets",
+        "level": 3
+      }
+    ],
+    "src/main/water_fx.js": [
+      {
+        "id": "water-rendering",
+        "name": "Wasserdarstellung",
+        "level": 3
+      }
+    ],
+    "src/main/weather.js": [
+      {
+        "id": "climate-biomes",
+        "name": "Klima & Biome",
+        "level": 2
+      },
+      {
+        "id": "weather-physics",
+        "name": "Wetter & Wolkenphysik",
+        "level": 2
+      }
+    ],
+    "src/main/wildgpu.js": [
+      {
+        "id": "colour-science",
+        "name": "Farbwissenschaft",
+        "level": 3
+      }
+    ],
+    "src/main/wildheart.js": [
+      {
+        "id": "cooperation-trust",
+        "name": "Kooperation & Vertrauen",
+        "level": 2
+      }
+    ],
+    "src/main/wildlife.js": [
+      {
+        "id": "collective-behaviour",
+        "name": "Kollektives Verhalten",
+        "level": 3
+      },
+      {
+        "id": "animal-locomotion",
+        "name": "Tierfortbewegung",
+        "level": 2
+      }
+    ],
+    "src/main/wildsim.js": [
+      {
+        "id": "collective-behaviour",
+        "name": "Kollektives Verhalten",
+        "level": 3
+      },
+      {
+        "id": "data-oriented-ecs",
+        "name": "Datenorientierung & ECS",
+        "level": 2
+      },
+      {
+        "id": "behaviour-trees",
+        "name": "Verhaltensbäume & Automaten",
+        "level": 2
+      },
+      {
+        "id": "wayfinding",
+        "name": "Orientierung & Lesbarkeit",
+        "level": 2
+      },
+      {
+        "id": "motor-access",
+        "name": "Motorische Zugänglichkeit",
+        "level": 2
+      }
+    ],
+    "src/main/world.js": [
+      {
+        "id": "greedy-meshing",
+        "name": "Greedy Meshing",
+        "level": 2
+      },
+      {
+        "id": "voxel-lod",
+        "name": "Voxel-Detailstufen",
+        "level": 2
+      },
+      {
+        "id": "chunk-streaming",
+        "name": "Chunk-Streaming",
+        "level": 3
+      }
+    ],
+    "src/main/worldlife.js": [
+      {
+        "id": "food-webs",
+        "name": "Nahrungsnetze",
+        "level": 1
+      }
+    ],
+    "src/main/wunder_models.js": [
+      {
+        "id": "player-agency",
+        "name": "Spielerfreiheit & Handlung",
+        "level": 2
+      }
+    ],
+    "src/main/xtop.js": [
+      {
+        "id": "ambient-occlusion",
+        "name": "Umgebungsverdeckung",
+        "level": 2
+      },
+      {
+        "id": "uncanny-valley",
+        "name": "Unheimliches Tal",
+        "level": 2
+      },
+      {
+        "id": "cognitive-load",
+        "name": "Kognitive Belastung",
+        "level": 2
+      }
+    ],
+    "src/main/zeit_rec.js": [
+      {
+        "id": "netcode",
+        "name": "Netzwerkcode",
+        "level": 2
+      }
+    ],
+    "src/shared/attention.js": [
+      {
+        "id": "attention-saliency",
+        "name": "Aufmerksamkeit & Salienz",
+        "level": 3
+      }
+    ],
+    "src/shared/bauwissen.js": [
+      {
+        "id": "agent-economies",
+        "name": "Agentenbasierte Wirtschaft",
+        "level": 3
+      }
+    ],
+    "src/shared/biomes.js": [
+      {
+        "id": "climate-biomes",
+        "name": "Klima & Biome",
+        "level": 2
+      }
+    ],
+    "src/shared/blocks1.js": [
+      {
+        "id": "fluvial-erosion",
+        "name": "Fluviale Erosion",
+        "level": 1
+      },
+      {
+        "id": "utility-ai",
+        "name": "Nutzenbasierte KI",
+        "level": 2
+      }
+    ],
+    "src/shared/blocks2.js": [
+      {
+        "id": "ethology",
+        "name": "Verhaltensbiologie",
+        "level": 2
+      }
+    ],
+    "src/shared/blocks3.js": [
+      {
+        "id": "utility-ai",
+        "name": "Nutzenbasierte KI",
+        "level": 2
+      }
+    ],
+    "src/shared/bodies.js": [
+      {
+        "id": "complex-systems",
+        "name": "Komplexe Systeme",
+        "level": 1
+      },
+      {
+        "id": "population-dynamics",
+        "name": "Populationsdynamik",
+        "level": 2
+      },
+      {
+        "id": "food-webs",
+        "name": "Nahrungsnetze",
+        "level": 1
+      }
+    ],
+    "src/shared/bodytex.js": [
+      {
+        "id": "turbulence",
+        "name": "Turbulenz",
+        "level": 2
+      },
+      {
+        "id": "climate-biomes",
+        "name": "Klima & Biome",
+        "level": 2
+      },
+      {
+        "id": "gradient-noise",
+        "name": "Rauschfunktionen",
+        "level": 2
+      }
+    ],
+    "src/shared/brain.js": [
+      {
+        "id": "tiny-neural-nets",
+        "name": "Kleine neuronale Netze",
+        "level": 3
+      }
+    ],
+    "src/shared/chronik.js": [
+      {
+        "id": "climate-biomes",
+        "name": "Klima & Biome",
+        "level": 2
+      }
+    ],
+    "src/shared/drives.js": [
+      {
+        "id": "tiny-neural-nets",
+        "name": "Kleine neuronale Netze",
+        "level": 3
+      },
+      {
+        "id": "cooperation-trust",
+        "name": "Kooperation & Vertrauen",
+        "level": 2
+      }
+    ],
+    "src/shared/flora.js": [
+      {
+        "id": "plant-architecture",
+        "name": "Pflanzenarchitektur & L-Systeme",
+        "level": 3
+      },
+      {
+        "id": "player-agency",
+        "name": "Spielerfreiheit & Handlung",
+        "level": 2
+      }
+    ],
+    "src/shared/folkanim.js": [
+      {
+        "id": "animal-locomotion",
+        "name": "Tierfortbewegung",
+        "level": 2
+      },
+      {
+        "id": "game-loop",
+        "name": "Spielschleife & fester Zeitschritt",
+        "level": 2
+      }
+    ],
+    "src/shared/folksmooth.js": [
+      {
+        "id": "uncanny-valley",
+        "name": "Unheimliches Tal",
+        "level": 2
+      }
+    ],
+    "src/shared/forge.js": [
+      {
+        "id": "open-ended-evolution",
+        "name": "Offene Evolution",
+        "level": 2
+      }
+    ],
+    "src/shared/forge_civic.js": [
+      {
+        "id": "pcgml",
+        "name": "Generierung durch Lernen",
+        "level": 2
+      }
+    ],
+    "src/shared/forge_house.js": [
+      {
+        "id": "utility-ai",
+        "name": "Nutzenbasierte KI",
+        "level": 2
+      }
+    ],
+    "src/shared/galaxy.js": [
+      {
+        "id": "stellar-physics",
+        "name": "Sternphysik",
+        "level": 1
+      },
+      {
+        "id": "planetary-systems",
+        "name": "Planetensysteme",
+        "level": 1
+      },
+      {
+        "id": "quality-diversity",
+        "name": "Qualitätsvielfalt",
+        "level": 1
+      },
+      {
+        "id": "behaviour-trees",
+        "name": "Verhaltensbäume & Automaten",
+        "level": 2
+      }
+    ],
+    "src/shared/gen_body.js": [
+      {
+        "id": "population-dynamics",
+        "name": "Populationsdynamik",
+        "level": 2
+      }
+    ],
+    "src/shared/gen_canyon.js": [
+      {
+        "id": "splines-curves",
+        "name": "Splines & Kurven",
+        "level": 2
+      }
+    ],
+    "src/shared/gen_citadel.js": [
+      {
+        "id": "versioned-generation",
+        "name": "Versionierte Generierung",
+        "level": 2
+      }
+    ],
+    "src/shared/gen_city.js": [
+      {
+        "id": "behaviour-trees",
+        "name": "Verhaltensbäume & Automaten",
+        "level": 2
+      }
+    ],
+    "src/shared/gen_common.js": [
+      {
+        "id": "groundwater",
+        "name": "Grundwasser & Aquifere",
+        "level": 2
+      },
+      {
+        "id": "karst-caves",
+        "name": "Karst & Höhlen",
+        "level": 2
+      }
+    ],
+    "src/shared/gen_detail.js": [
+      {
+        "id": "versioned-generation",
+        "name": "Versionierte Generierung",
+        "level": 2
+      }
+    ],
+    "src/shared/gen_isles.js": [
+      {
+        "id": "karst-caves",
+        "name": "Karst & Höhlen",
+        "level": 2
+      }
+    ],
+    "src/shared/gen_land.js": [
+      {
+        "id": "pathfinding",
+        "name": "Wegfindung",
+        "level": 1
+      }
+    ],
+    "src/shared/gen_overworld.js": [
+      {
+        "id": "game-loop",
+        "name": "Spielschleife & fester Zeitschritt",
+        "level": 2
+      }
+    ],
+    "src/shared/gen_roads.js": [
+      {
+        "id": "pathfinding",
+        "name": "Wegfindung",
+        "level": 1
+      }
+    ],
+    "src/shared/gen_rubble.js": [
+      {
+        "id": "information-theory",
+        "name": "Informationstheorie",
+        "level": 3
+      },
+      {
+        "id": "complex-systems",
+        "name": "Komplexe Systeme",
+        "level": 1
+      },
+      {
+        "id": "population-dynamics",
+        "name": "Populationsdynamik",
+        "level": 2
+      }
+    ],
+    "src/shared/gen_vista.js": [
+      {
+        "id": "cognitive-load",
+        "name": "Kognitive Belastung",
+        "level": 2
+      }
+    ],
+    "src/shared/hzcull.js": [
+      {
+        "id": "visibility-culling",
+        "name": "Sichtbarkeitsprüfung",
+        "level": 2
+      }
+    ],
+    "src/shared/isleshell.js": [
+      {
+        "id": "chunk-storage",
+        "name": "Chunk-Speicher & Paletten",
+        "level": 2
+      }
+    ],
+    "src/shared/light_local.js": [
+      {
+        "id": "voxel-light",
+        "name": "Voxel-Licht",
+        "level": 2
+      }
+    ],
+    "src/shared/mesher.js": [
+      {
+        "id": "smooth-isosurfaces",
+        "name": "Glatte Isoflächen",
+        "level": 3
+      }
+    ],
+    "src/shared/names.js": [
+      {
+        "id": "drainage-networks",
+        "name": "Entwässerungsnetze",
+        "level": 1
+      },
+      {
+        "id": "phenology",
+        "name": "Phänologie",
+        "level": 1
+      }
+    ],
+    "src/shared/names_de.js": [
+      {
+        "id": "constraint-solvers",
+        "name": "Zwangsbedingungen & PBD",
+        "level": 2
+      },
+      {
+        "id": "fluid-dynamics",
+        "name": "Strömungsmechanik",
+        "level": 1
+      },
+      {
+        "id": "karst-caves",
+        "name": "Karst & Höhlen",
+        "level": 2
+      },
+      {
+        "id": "tides-oceans",
+        "name": "Gezeiten & Meere",
+        "level": 3
+      },
+      {
+        "id": "phenology",
+        "name": "Phänologie",
+        "level": 1
+      },
+      {
+        "id": "pattern-language",
+        "name": "Mustersprache",
+        "level": 2
+      },
+      {
+        "id": "cozy-design",
+        "name": "Gemütliches Design",
+        "level": 2
+      }
+    ],
+    "src/shared/physics.js": [
+      {
+        "id": "voxel-ray-traversal",
+        "name": "Voxel-Strahlverfolgung",
+        "level": 3
+      }
+    ],
+    "src/shared/planetlod.js": [
+      {
+        "id": "planet-rendering",
+        "name": "Planetendarstellung",
+        "level": 2
+      }
+    ],
+    "src/shared/purpose.js": [
+      {
+        "id": "prosocial-psychology",
+        "name": "Prosoziale Psychologie",
+        "level": 3
+      }
+    ],
+    "src/shared/seelen.js": [
+      {
+        "id": "text-grammars",
+        "name": "Textgrammatiken",
+        "level": 2
+      }
+    ],
+    "src/shared/sessionstats.js": [
+      {
+        "id": "pcg-evaluation",
+        "name": "Bewertung von Generatoren",
+        "level": 1
+      }
+    ],
+    "src/shared/smoothvox.js": [
+      {
+        "id": "smooth-isosurfaces",
+        "name": "Glatte Isoflächen",
+        "level": 3
+      }
+    ],
+    "src/shared/softnat.js": [
+      {
+        "id": "splines-curves",
+        "name": "Splines & Kurven",
+        "level": 2
+      }
+    ],
+    "src/shared/sprache.js": [
+      {
+        "id": "coastal-processes",
+        "name": "Küstenprozesse",
+        "level": 4
+      },
+      {
+        "id": "pcgml",
+        "name": "Generierung durch Lernen",
+        "level": 2
+      },
+      {
+        "id": "sparse-voxel-dags",
+        "name": "Dünnbesetzte Voxel-DAGs",
+        "level": 2
+      },
+      {
+        "id": "tiny-neural-nets",
+        "name": "Kleine neuronale Netze",
+        "level": 3
+      }
+    ],
+    "src/shared/sprache_model.js": [
+      {
+        "id": "collision-detection",
+        "name": "Kollisionserkennung",
+        "level": 2
+      },
+      {
+        "id": "wave-function-collapse",
+        "name": "Wellenfunktionskollaps",
+        "level": 2
+      },
+      {
+        "id": "pcgml",
+        "name": "Generierung durch Lernen",
+        "level": 2
+      },
+      {
+        "id": "sparse-voxel-dags",
+        "name": "Dünnbesetzte Voxel-DAGs",
+        "level": 2
+      },
+      {
+        "id": "tiny-neural-nets",
+        "name": "Kleine neuronale Netze",
+        "level": 3
+      },
+      {
+        "id": "traffic-flow",
+        "name": "Verkehrsfluss",
+        "level": 2
+      }
+    ],
+    "src/shared/starship.js": [
+      {
+        "id": "pcg-evaluation",
+        "name": "Bewertung von Generatoren",
+        "level": 1
+      },
+      {
+        "id": "emotion-models",
+        "name": "Emotionsmodelle",
+        "level": 3
+      }
+    ],
+    "src/shared/stream.js": [
+      {
+        "id": "temporal-upscaling",
+        "name": "Temporale Glättung & Upscaling",
+        "level": 3
+      },
+      {
+        "id": "chunk-streaming",
+        "name": "Chunk-Streaming",
+        "level": 3
+      }
+    ],
+    "src/shared/universe.js": [
+      {
+        "id": "quaternions",
+        "name": "Quaternionen & Drehungen",
+        "level": 2
+      },
+      {
+        "id": "numerical-integration",
+        "name": "Numerische Integration",
+        "level": 3
+      },
+      {
+        "id": "shallow-water",
+        "name": "Flachwasser",
+        "level": 2
+      },
+      {
+        "id": "orbital-mechanics",
+        "name": "Bahnmechanik",
+        "level": 3
+      },
+      {
+        "id": "stellar-physics",
+        "name": "Sternphysik",
+        "level": 1
+      }
+    ],
+    "src/shared/voxlife.js": [
+      {
+        "id": "constraint-solvers",
+        "name": "Zwangsbedingungen & PBD",
+        "level": 2
+      },
+      {
+        "id": "chunk-storage",
+        "name": "Chunk-Speicher & Paletten",
+        "level": 2
+      }
+    ],
+    "src/shared/voxmodern.js": [
+      {
+        "id": "constraint-solvers",
+        "name": "Zwangsbedingungen & PBD",
+        "level": 2
+      },
+      {
+        "id": "mixed-initiative",
+        "name": "Gemischte Initiative",
+        "level": 3
+      },
+      {
+        "id": "open-ended-evolution",
+        "name": "Offene Evolution",
+        "level": 2
+      }
+    ],
+    "src/shared/water_wave.js": [
+      {
+        "id": "linear-algebra",
+        "name": "Lineare Algebra",
+        "level": 3
+      }
+    ],
+    "src/shared/wildbond.js": [
+      {
+        "id": "pattern-formation",
+        "name": "Musterbildung",
+        "level": 2
+      },
+      {
+        "id": "pcgml",
+        "name": "Generierung durch Lernen",
+        "level": 2
+      }
+    ],
+    "src/studio/catalog.js": [
+      {
+        "id": "wave-function-collapse",
+        "name": "Wellenfunktionskollaps",
+        "level": 2
+      },
+      {
+        "id": "shape-grammars",
+        "name": "Formgrammatiken",
+        "level": 3
+      }
+    ],
+    "src/studio/crafter.js": [
+      {
+        "id": "wave-function-collapse",
+        "name": "Wellenfunktionskollaps",
+        "level": 2
+      },
+      {
+        "id": "shape-grammars",
+        "name": "Formgrammatiken",
+        "level": 3
+      }
+    ],
+    "src/studio/genie_brain.js": [
+      {
+        "id": "plant-architecture",
+        "name": "Pflanzenarchitektur & L-Systeme",
+        "level": 3
+      },
+      {
+        "id": "pattern-formation",
+        "name": "Musterbildung",
+        "level": 2
+      },
+      {
+        "id": "phenology",
+        "name": "Phänologie",
+        "level": 1
+      },
+      {
+        "id": "shape-grammars",
+        "name": "Formgrammatiken",
+        "level": 3
+      },
+      {
+        "id": "crowd-navigation",
+        "name": "Menschenmengen & Ausweichen",
+        "level": 3
+      },
+      {
+        "id": "open-ended-evolution",
+        "name": "Offene Evolution",
+        "level": 2
+      },
+      {
+        "id": "pattern-language",
+        "name": "Mustersprache",
+        "level": 2
+      }
+    ],
+    "src/studio/genie_site.js": [
+      {
+        "id": "coastal-processes",
+        "name": "Küstenprozesse",
+        "level": 4
+      },
+      {
+        "id": "settlement-generation",
+        "name": "Siedlungsgenerierung",
+        "level": 2
+      }
+    ],
+    "src/studio/imagine.js": [
+      {
+        "id": "settlement-generation",
+        "name": "Siedlungsgenerierung",
+        "level": 2
+      },
+      {
+        "id": "transparency-oit",
+        "name": "Reihenfolgeunabhängige Transparenz",
+        "level": 1
+      }
+    ],
+    "src/studio/studio.js": [
+      {
+        "id": "floating-point",
+        "name": "Gleitkomma-Genauigkeit",
+        "level": 2
+      },
+      {
+        "id": "shape-grammars",
+        "name": "Formgrammatiken",
+        "level": 3
+      },
+      {
+        "id": "raster-pipeline",
+        "name": "Rasterpipeline & WebGL2",
+        "level": 3
+      },
+      {
+        "id": "data-oriented-ecs",
+        "name": "Datenorientierung & ECS",
+        "level": 2
+      },
+      {
+        "id": "emergent-communication",
+        "name": "Emergente Kommunikation",
+        "level": 2
+      }
+    ],
+    "src/studio/workbench.js": [
+      {
+        "id": "drainage-networks",
+        "name": "Entwässerungsnetze",
+        "level": 1
+      },
+      {
+        "id": "wave-function-collapse",
+        "name": "Wellenfunktionskollaps",
+        "level": 2
+      },
+      {
+        "id": "quest-generation",
+        "name": "Questgenerierung",
+        "level": 2
+      }
+    ],
+    "src/worker/worker_main.js": [
+      {
+        "id": "chunk-storage",
+        "name": "Chunk-Speicher & Paletten",
+        "level": 2
+      }
+    ]
+  },
+  "topics": [
+    {
+      "id": "linear-algebra",
+      "name": "Lineare Algebra",
+      "level": 3
+    },
+    {
+      "id": "quaternions",
+      "name": "Quaternionen & Drehungen",
+      "level": 2
+    },
+    {
+      "id": "numerical-integration",
+      "name": "Numerische Integration",
+      "level": 3
+    },
+    {
+      "id": "splines-curves",
+      "name": "Splines & Kurven",
+      "level": 2
+    },
+    {
+      "id": "computational-geometry",
+      "name": "Algorithmische Geometrie",
+      "level": 4
+    },
+    {
+      "id": "sampling-aliasing",
+      "name": "Abtastung & blaues Rauschen",
+      "level": 2
+    },
+    {
+      "id": "prng-hashing",
+      "name": "Pseudozufall & Hashing",
+      "level": 3
+    },
+    {
+      "id": "floating-point",
+      "name": "Gleitkomma-Genauigkeit",
+      "level": 2
+    },
+    {
+      "id": "information-theory",
+      "name": "Informationstheorie",
+      "level": 3
+    },
+    {
+      "id": "complex-systems",
+      "name": "Komplexe Systeme",
+      "level": 1
+    },
+    {
+      "id": "rigid-body-dynamics",
+      "name": "Starrkörperdynamik",
+      "level": 2
+    },
+    {
+      "id": "collision-detection",
+      "name": "Kollisionserkennung",
+      "level": 2
+    },
+    {
+      "id": "constraint-solvers",
+      "name": "Zwangsbedingungen & PBD",
+      "level": 2
+    },
+    {
+      "id": "vehicle-dynamics",
+      "name": "Fahrzeugdynamik",
+      "level": 1
+    },
+    {
+      "id": "character-controller",
+      "name": "Figurensteuerung",
+      "level": 2
+    },
+    {
+      "id": "fluid-dynamics",
+      "name": "Strömungsmechanik",
+      "level": 1
+    },
+    {
+      "id": "shallow-water",
+      "name": "Flachwasser",
+      "level": 2
+    },
+    {
+      "id": "turbulence",
+      "name": "Turbulenz",
+      "level": 2
+    },
+    {
+      "id": "fracture-structure",
+      "name": "Bruch & Statik",
+      "level": 2
+    },
+    {
+      "id": "heat-fire-phase",
+      "name": "Wärme, Feuer & Phasen",
+      "level": 3
+    },
+    {
+      "id": "lift-drag-buoyancy",
+      "name": "Auftrieb, Widerstand & Schwimmen",
+      "level": 2
+    },
+    {
+      "id": "fluvial-erosion",
+      "name": "Fluviale Erosion",
+      "level": 1
+    },
+    {
+      "id": "drainage-networks",
+      "name": "Entwässerungsnetze",
+      "level": 1
+    },
+    {
+      "id": "groundwater",
+      "name": "Grundwasser & Aquifere",
+      "level": 2
+    },
+    {
+      "id": "karst-caves",
+      "name": "Karst & Höhlen",
+      "level": 2
+    },
+    {
+      "id": "tectonics-uplift",
+      "name": "Tektonik & Hebung",
+      "level": 1
+    },
+    {
+      "id": "coastal-processes",
+      "name": "Küstenprozesse",
+      "level": 4
+    },
+    {
+      "id": "climate-biomes",
+      "name": "Klima & Biome",
+      "level": 2
+    },
+    {
+      "id": "atmospheric-circulation",
+      "name": "Atmosphärische Zirkulation",
+      "level": 0
+    },
+    {
+      "id": "weather-physics",
+      "name": "Wetter & Wolkenphysik",
+      "level": 2
+    },
+    {
+      "id": "tides-oceans",
+      "name": "Gezeiten & Meere",
+      "level": 3
+    },
+    {
+      "id": "plant-architecture",
+      "name": "Pflanzenarchitektur & L-Systeme",
+      "level": 3
+    },
+    {
+      "id": "vegetation-succession",
+      "name": "Vegetation & Sukzession",
+      "level": 2
+    },
+    {
+      "id": "population-dynamics",
+      "name": "Populationsdynamik",
+      "level": 2
+    },
+    {
+      "id": "food-webs",
+      "name": "Nahrungsnetze",
+      "level": 1
+    },
+    {
+      "id": "collective-behaviour",
+      "name": "Kollektives Verhalten",
+      "level": 3
+    },
+    {
+      "id": "animal-locomotion",
+      "name": "Tierfortbewegung",
+      "level": 2
+    },
+    {
+      "id": "ethology",
+      "name": "Verhaltensbiologie",
+      "level": 2
+    },
+    {
+      "id": "pattern-formation",
+      "name": "Musterbildung",
+      "level": 2
+    },
+    {
+      "id": "phenology",
+      "name": "Phänologie",
+      "level": 1
+    },
+    {
+      "id": "orbital-mechanics",
+      "name": "Bahnmechanik",
+      "level": 3
+    },
+    {
+      "id": "nbody-integration",
+      "name": "N-Körper-Simulation",
+      "level": 2
+    },
+    {
+      "id": "atmospheric-scattering",
+      "name": "Atmosphärenstreuung",
+      "level": 4
+    },
+    {
+      "id": "stellar-physics",
+      "name": "Sternphysik",
+      "level": 1
+    },
+    {
+      "id": "galaxy-structure",
+      "name": "Galaxienstruktur",
+      "level": 2
+    },
+    {
+      "id": "planetary-systems",
+      "name": "Planetensysteme",
+      "level": 1
+    },
+    {
+      "id": "moons-rings-eclipses",
+      "name": "Monde, Ringe & Finsternisse",
+      "level": 3
+    },
+    {
+      "id": "planet-rendering",
+      "name": "Planetendarstellung",
+      "level": 2
+    },
+    {
+      "id": "gradient-noise",
+      "name": "Rauschfunktionen",
+      "level": 2
+    },
+    {
+      "id": "terrain-synthesis",
+      "name": "Geländesynthese",
+      "level": 2
+    },
+    {
+      "id": "wave-function-collapse",
+      "name": "Wellenfunktionskollaps",
+      "level": 2
+    },
+    {
+      "id": "shape-grammars",
+      "name": "Formgrammatiken",
+      "level": 3
+    },
+    {
+      "id": "settlement-generation",
+      "name": "Siedlungsgenerierung",
+      "level": 2
+    },
+    {
+      "id": "road-generation",
+      "name": "Straßengenerierung",
+      "level": 2
+    },
+    {
+      "id": "dungeon-cave-generation",
+      "name": "Dungeon- & Höhlengenerierung",
+      "level": 2
+    },
+    {
+      "id": "quality-diversity",
+      "name": "Qualitätsvielfalt",
+      "level": 1
+    },
+    {
+      "id": "pcg-evaluation",
+      "name": "Bewertung von Generatoren",
+      "level": 1
+    },
+    {
+      "id": "pcgml",
+      "name": "Generierung durch Lernen",
+      "level": 2
+    },
+    {
+      "id": "mixed-initiative",
+      "name": "Gemischte Initiative",
+      "level": 3
+    },
+    {
+      "id": "global-structure",
+      "name": "Globale Struktur in endlosen Welten",
+      "level": 2
+    },
+    {
+      "id": "versioned-generation",
+      "name": "Versionierte Generierung",
+      "level": 2
+    },
+    {
+      "id": "raster-pipeline",
+      "name": "Rasterpipeline & WebGL2",
+      "level": 3
+    },
+    {
+      "id": "pbr-shading",
+      "name": "Physikalisch basiertes Shading",
+      "level": 4
+    },
+    {
+      "id": "realtime-gi",
+      "name": "Echtzeit-Globalbeleuchtung",
+      "level": 2
+    },
+    {
+      "id": "shadows",
+      "name": "Schatten",
+      "level": 3
+    },
+    {
+      "id": "ambient-occlusion",
+      "name": "Umgebungsverdeckung",
+      "level": 2
+    },
+    {
+      "id": "volumetric-clouds",
+      "name": "Volumetrische Wolken & Nebel",
+      "level": 2
+    },
+    {
+      "id": "water-rendering",
+      "name": "Wasserdarstellung",
+      "level": 3
+    },
+    {
+      "id": "transparency-oit",
+      "name": "Reihenfolgeunabhängige Transparenz",
+      "level": 1
+    },
+    {
+      "id": "temporal-upscaling",
+      "name": "Temporale Glättung & Upscaling",
+      "level": 3
+    },
+    {
+      "id": "tone-mapping",
+      "name": "Tonwertabbildung & HDR",
+      "level": 4
+    },
+    {
+      "id": "npr-painterly",
+      "name": "Malerisches Rendering",
+      "level": 3
+    },
+    {
+      "id": "vegetation-rendering",
+      "name": "Vegetationsdarstellung",
+      "level": 3
+    },
+    {
+      "id": "texture-synthesis",
+      "name": "Textursynthese",
+      "level": 2
+    },
+    {
+      "id": "visibility-culling",
+      "name": "Sichtbarkeitsprüfung",
+      "level": 2
+    },
+    {
+      "id": "character-animation",
+      "name": "Figurenanimation & IK",
+      "level": 1
+    },
+    {
+      "id": "chunk-storage",
+      "name": "Chunk-Speicher & Paletten",
+      "level": 2
+    },
+    {
+      "id": "greedy-meshing",
+      "name": "Greedy Meshing",
+      "level": 2
+    },
+    {
+      "id": "smooth-isosurfaces",
+      "name": "Glatte Isoflächen",
+      "level": 3
+    },
+    {
+      "id": "voxel-light",
+      "name": "Voxel-Licht",
+      "level": 2
+    },
+    {
+      "id": "voxel-lod",
+      "name": "Voxel-Detailstufen",
+      "level": 2
+    },
+    {
+      "id": "sparse-voxel-dags",
+      "name": "Dünnbesetzte Voxel-DAGs",
+      "level": 2
+    },
+    {
+      "id": "voxel-ray-traversal",
+      "name": "Voxel-Strahlverfolgung",
+      "level": 3
+    },
+    {
+      "id": "chunk-streaming",
+      "name": "Chunk-Streaming",
+      "level": 3
+    },
+    {
+      "id": "game-loop",
+      "name": "Spielschleife & fester Zeitschritt",
+      "level": 2
+    },
+    {
+      "id": "data-oriented-ecs",
+      "name": "Datenorientierung & ECS",
+      "level": 2
+    },
+    {
+      "id": "browser-parallelism",
+      "name": "Parallelität im Browser",
+      "level": 2
+    },
+    {
+      "id": "webgpu-compute",
+      "name": "WebGPU & Compute",
+      "level": 0
+    },
+    {
+      "id": "profiling-budgets",
+      "name": "Profiling & Zeitbudgets",
+      "level": 3
+    },
+    {
+      "id": "low-end-scaling",
+      "name": "Skalierung für schwache Rechner",
+      "level": 3
+    },
+    {
+      "id": "asset-delivery",
+      "name": "Kompression & Auslieferung",
+      "level": 2
+    },
+    {
+      "id": "netcode",
+      "name": "Netzwerkcode",
+      "level": 2
+    },
+    {
+      "id": "deterministic-sim",
+      "name": "Deterministische Simulation",
+      "level": 3
+    },
+    {
+      "id": "automated-testing",
+      "name": "Automatisiertes Testen",
+      "level": 3
+    },
+    {
+      "id": "behaviour-trees",
+      "name": "Verhaltensbäume & Automaten",
+      "level": 2
+    },
+    {
+      "id": "utility-ai",
+      "name": "Nutzenbasierte KI",
+      "level": 2
+    },
+    {
+      "id": "goal-planning",
+      "name": "Zielplanung",
+      "level": 2
+    },
+    {
+      "id": "pathfinding",
+      "name": "Wegfindung",
+      "level": 1
+    },
+    {
+      "id": "crowd-navigation",
+      "name": "Menschenmengen & Ausweichen",
+      "level": 3
+    },
+    {
+      "id": "needs-drives",
+      "name": "Bedürfnisse & Antriebe",
+      "level": 2
+    },
+    {
+      "id": "emotion-models",
+      "name": "Emotionsmodelle",
+      "level": 3
+    },
+    {
+      "id": "agent-memory",
+      "name": "Gedächtnis & Reflexion",
+      "level": 3
+    },
+    {
+      "id": "tiny-neural-nets",
+      "name": "Kleine neuronale Netze",
+      "level": 3
+    },
+    {
+      "id": "continual-learning",
+      "name": "Lebenslanges Lernen",
+      "level": 2
+    },
+    {
+      "id": "rl-curiosity",
+      "name": "Verstärkungslernen & Neugier",
+      "level": 3
+    },
+    {
+      "id": "artificial-life",
+      "name": "Künstliches Leben",
+      "level": 0
+    },
+    {
+      "id": "open-ended-evolution",
+      "name": "Offene Evolution",
+      "level": 2
+    },
+    {
+      "id": "simulation-lod",
+      "name": "Simulations-Detailstufen",
+      "level": 2
+    },
+    {
+      "id": "emergent-communication",
+      "name": "Emergente Kommunikation",
+      "level": 2
+    },
+    {
+      "id": "on-device-language",
+      "name": "Lokale Sprachmodelle",
+      "level": 2
+    },
+    {
+      "id": "drama-management",
+      "name": "Drama-Management & Regie",
+      "level": 3
+    },
+    {
+      "id": "narrative-planning",
+      "name": "Erzählplanung",
+      "level": 2
+    },
+    {
+      "id": "quest-generation",
+      "name": "Questgenerierung",
+      "level": 2
+    },
+    {
+      "id": "storylets",
+      "name": "Storylets",
+      "level": 3
+    },
+    {
+      "id": "story-sifting",
+      "name": "Geschichten sieben",
+      "level": 2
+    },
+    {
+      "id": "folktale-structure",
+      "name": "Märchenstruktur & Mythos",
+      "level": 2
+    },
+    {
+      "id": "player-agency",
+      "name": "Spielerfreiheit & Handlung",
+      "level": 2
+    },
+    {
+      "id": "text-grammars",
+      "name": "Textgrammatiken",
+      "level": 2
+    },
+    {
+      "id": "simulated-history",
+      "name": "Simulierte Geschichte",
+      "level": 3
+    },
+    {
+      "id": "agent-economies",
+      "name": "Agentenbasierte Wirtschaft",
+      "level": 3
+    },
+    {
+      "id": "cooperation-trust",
+      "name": "Kooperation & Vertrauen",
+      "level": 2
+    },
+    {
+      "id": "social-networks",
+      "name": "Soziale Netze",
+      "level": 3
+    },
+    {
+      "id": "social-practices",
+      "name": "Soziale Praktiken & Bräuche",
+      "level": 1
+    },
+    {
+      "id": "information-diffusion",
+      "name": "Ausbreitung von Nachrichten",
+      "level": 3
+    },
+    {
+      "id": "commons-governance",
+      "name": "Gemeingüter",
+      "level": 0
+    },
+    {
+      "id": "urban-morphology",
+      "name": "Stadtmorphologie",
+      "level": 2
+    },
+    {
+      "id": "pattern-language",
+      "name": "Mustersprache",
+      "level": 2
+    },
+    {
+      "id": "traffic-flow",
+      "name": "Verkehrsfluss",
+      "level": 2
+    },
+    {
+      "id": "road-geometry",
+      "name": "Straßenentwurf",
+      "level": 0
+    },
+    {
+      "id": "ethics-of-minds",
+      "name": "Ethik künstlicher Wesen",
+      "level": 1
+    },
+    {
+      "id": "audio-dsp",
+      "name": "Audio-Signalverarbeitung",
+      "level": 3
+    },
+    {
+      "id": "physical-modelling",
+      "name": "Physikalische Klangsynthese",
+      "level": 3
+    },
+    {
+      "id": "room-acoustics",
+      "name": "Raumakustik",
+      "level": 2
+    },
+    {
+      "id": "sound-propagation",
+      "name": "Schallausbreitung",
+      "level": 2
+    },
+    {
+      "id": "spatial-audio",
+      "name": "Räumlicher Klang",
+      "level": 1
+    },
+    {
+      "id": "adaptive-music",
+      "name": "Adaptive Musik",
+      "level": 2
+    },
+    {
+      "id": "generative-composition",
+      "name": "Algorithmische Komposition",
+      "level": 3
+    },
+    {
+      "id": "music-theory",
+      "name": "Musiktheorie",
+      "level": 2
+    },
+    {
+      "id": "psychoacoustics-mix",
+      "name": "Psychoakustik & Mischung",
+      "level": 3
+    },
+    {
+      "id": "soundscape-ecology",
+      "name": "Klangökologie",
+      "level": 3
+    },
+    {
+      "id": "voice-synthesis",
+      "name": "Stimmsynthese",
+      "level": 2
+    },
+    {
+      "id": "mda-framework",
+      "name": "MDA-Modell",
+      "level": 2
+    },
+    {
+      "id": "flow-difficulty",
+      "name": "Flow & Schwierigkeit",
+      "level": 3
+    },
+    {
+      "id": "player-motivation",
+      "name": "Spielermotivation",
+      "level": 0
+    },
+    {
+      "id": "game-feel",
+      "name": "Spielgefühl",
+      "level": 2
+    },
+    {
+      "id": "exploration-curiosity",
+      "name": "Erkundung & Neugier",
+      "level": 2
+    },
+    {
+      "id": "wayfinding",
+      "name": "Orientierung & Lesbarkeit",
+      "level": 2
+    },
+    {
+      "id": "systemic-design",
+      "name": "Systemisches Design",
+      "level": 1
+    },
+    {
+      "id": "cozy-design",
+      "name": "Gemütliches Design",
+      "level": 2
+    },
+    {
+      "id": "measuring-experience",
+      "name": "Spielerlebnis messen",
+      "level": 1
+    },
+    {
+      "id": "progression-balance",
+      "name": "Fortschritt & Balance",
+      "level": 3
+    },
+    {
+      "id": "art-direction",
+      "name": "Art Direction",
+      "level": 2
+    },
+    {
+      "id": "cinematography",
+      "name": "Kamera & Bildgestaltung",
+      "level": 2
+    },
+    {
+      "id": "colour-science",
+      "name": "Farbwissenschaft",
+      "level": 3
+    },
+    {
+      "id": "gestalt-perception",
+      "name": "Gestaltwahrnehmung",
+      "level": 3
+    },
+    {
+      "id": "perceptual-metrics",
+      "name": "Wahrnehmungsmetriken",
+      "level": 2
+    },
+    {
+      "id": "motion-sickness",
+      "name": "Bewegungskrankheit",
+      "level": 2
+    },
+    {
+      "id": "attention-saliency",
+      "name": "Aufmerksamkeit & Salienz",
+      "level": 3
+    },
+    {
+      "id": "restorative-environments",
+      "name": "Erholsame Umgebungen",
+      "level": 2
+    },
+    {
+      "id": "uncanny-valley",
+      "name": "Unheimliches Tal",
+      "level": 2
+    },
+    {
+      "id": "cognitive-load",
+      "name": "Kognitive Belastung",
+      "level": 2
+    },
+    {
+      "id": "prosocial-psychology",
+      "name": "Prosoziale Psychologie",
+      "level": 3
+    },
+    {
+      "id": "accessibility-guidelines",
+      "name": "Barrierefreiheitsrichtlinien",
+      "level": 3
+    },
+    {
+      "id": "photosensitivity",
+      "name": "Fotosensibilität",
+      "level": 2
+    },
+    {
+      "id": "colour-vision",
+      "name": "Farbsehschwäche",
+      "level": 1
+    },
+    {
+      "id": "captions",
+      "name": "Untertitel & Klanghinweise",
+      "level": 3
+    },
+    {
+      "id": "motor-access",
+      "name": "Motorische Zugänglichkeit",
+      "level": 2
+    },
+    {
+      "id": "readability",
+      "name": "Lesbarkeit & Kontrast",
+      "level": 3
+    },
+    {
+      "id": "localisation",
+      "name": "Lokalisierung",
+      "level": 2
+    },
+    {
+      "id": "blind-play",
+      "name": "Spielen ohne Sehen",
+      "level": 0
+    },
+    {
+      "id": "touch-input",
+      "name": "Touch-Bedienung",
+      "level": 2
+    },
+    {
+      "id": "onboarding",
+      "name": "Einstieg ohne Anleitung",
+      "level": 2
+    }
+  ],
+  "missing": [
+    "src/main/fahrphysik.js",
+    "src/main/ortstafeln.js",
+    "src/shared/boden.js"
+  ]
+}

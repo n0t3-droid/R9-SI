@@ -68,7 +68,12 @@
   // (the cars you own stay where you left them: the world's meta keeps them)
   A.prototype.save = function () { const g = this.g; if (!g.meta) return; g.meta.autos = this.cars.map((c) => [Math.round(c.pos[0] * 10) / 10, Math.round(c.pos[1] * 10) / 10, Math.round(c.pos[2] * 10) / 10, Math.round(c.yaw * 100) / 100, c.kind]); };
   A.prototype.load = function () { const g = this.g, L = g.meta && g.meta.autos; if (!Array.isArray(L)) return; for (const a of L) if (Array.isArray(a) && a.length >= 5) this.cars.push(new Car(this, +a[0], +a[1], +a[2], +a[3], String(a[4]))); };
-  A.prototype.destroy = function () { this.cars.length = 0; this.lines.clear(); this.npc.length = 0; };
+  function endDrive(owner) {
+    if (A.driverOwner !== owner) return;
+    A.driverOwner = null;
+    if (globalThis.NinePhysics) globalThis.NinePhysics.flush();
+  }
+  A.prototype.destroy = function () { endDrive(this); this.cars.length = 0; this.lines.clear(); this.npc.length = 0; };
   A.prototype.enter = function (car, pl) {
     const g = this.g, gd = g.gadgets;
     if (!gd || gd.riding) return;
@@ -78,7 +83,7 @@
       this.save(); if (g.audio) g.audio.play('pop');
       return;
     }
-    gd.riding = { type: 'car', car };
+    gd.riding = { type: 'car', car }; A.driverOwner = this;
     car.rider = pl; pl.flying = false; pl.target = null; pl.breaking = null; pl.yaw = car.yaw; pl.pitch = -0.18;
     if (g.audio) g.audio.play('click');
     if (g.ui && g.ui.hint) g.ui.hint(T('g.car.hint'), 4200);
@@ -89,7 +94,7 @@
     const c = r.car, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw);
     return [[c.pos[0] - rx * 1.7, c.pos[1] + 0.1, c.pos[2] - rz * 1.7], [c.pos[0] + rx * 1.7, c.pos[1] + 0.1, c.pos[2] + rz * 1.7], [c.pos[0], c.pos[1] + 1.8, c.pos[2]]];
   };
-  A.prototype.release = function (r) { const c = r && r.car; if (!c) return; c.rider = null; c.spd = 0; if (this.g.audio) this.g.audio.loop('engine', 0); this.save(); };
+  A.prototype.release = function (r) { const c = r && r.car; if (!c) return; c.rider = null; c.spd = 0; endDrive(this); if (this.g.audio) this.g.audio.loop('engine', 0); this.save(); };
 
   // the wheels on the ground at a place: the four heights, how hard the ground is, and whether the car may stand there
   const GW = [{}, {}, {}, {}], GB = {};
@@ -134,7 +139,7 @@
     // gravity along a slope: down it rolls, up it holds back
     if (input || Math.abs(s) > 0.6) s += Math.max(-2, Math.min(2, (here.h[2] + here.h[3] - here.h[0] - here.h[1]) / (4 * WB))) * 9.8 * dt * 0.35;   // (a parked car keeps its brake on)
     // steering: sharper slow, gentler fast, the other way round in reverse
-    const yr = c.steer * 1.9 * Math.min(1, Math.abs(s) / 4) / (1 + Math.abs(s) / 20) * (s >= 0 ? 1 : -1) * (hb ? 1.35 : 1);
+    const yr = c.steer * 1.9 * (globalThis.NinePhysics?.value ?? 1) * Math.min(1, Math.abs(s) / 4) / (1 + Math.abs(s) / 20) * (s >= 0 ? 1 : -1) * (hb ? 1.35 : 1);
     const yaw2 = c.yaw + yr * dt;
     const fx = -Math.sin(yaw2), fz = -Math.cos(yaw2);
     const nx = c.pos[0] + fx * s * dt, nz = c.pos[2] + fz * s * dt;

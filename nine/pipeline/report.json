@@ -1,0 +1,50 @@
+{
+  "manifestSha256": "a3933932532ca9523643a7742d7a258734c3da2c79b1b3af973fbb32aefe3675",
+  "frame": 1,
+  "meshes": 150,
+  "triangles": 23638,
+  "levels": [
+    {
+      "file": "Village-low.vox",
+      "name": "low",
+      "edge": 64,
+      "colors": 16,
+      "sx": 64,
+      "sy": 32,
+      "sz": 47,
+      "voxels": 22069,
+      "sourceColors": 86,
+      "paletteSize": 16,
+      "bytes": 89372,
+      "sha256": "6d71f7f4443179cd744fee4d4431729d191f6f16d1a52f8e64e68b820c1a9e68"
+    },
+    {
+      "file": "Village-medium.vox",
+      "name": "medium",
+      "edge": 128,
+      "colors": 32,
+      "sx": 128,
+      "sy": 64,
+      "sz": 94,
+      "voxels": 130356,
+      "sourceColors": 88,
+      "paletteSize": 32,
+      "bytes": 522520,
+      "sha256": "706b21cc043a140ed2b800aaeba6f8bd153b12889660bd8ce960ba21c69ba644"
+    },
+    {
+      "file": "Village-high.vox",
+      "name": "high",
+      "edge": 208,
+      "colors": 64,
+      "sx": 208,
+      "sy": 103,
+      "sz": 152,
+      "voxels": 411682,
+      "sourceColors": 88,
+      "paletteSize": 64,
+      "bytes": 1647824,
+      "sha256": "1ffe73f6d32277238d97fe337b8df9bb5c285647f0242bf93006d31109ed3756"
+    }
+  ]
+}
