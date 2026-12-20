@@ -1,0 +1,66 @@
+name: AFTERLINE Vorschau
+on:
+  push:
+    branches: [preview/afterline-nova-haven]
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Spiel bauen und prüfen
+        shell: bash
+        run: |
+          set -euo pipefail
+          node build.js
+          for suite in citycars_unit citycar_physics afterline_state afterline_mission lang id_snapshot; do
+            node "test/$suite.js"
+          done
+      - name: Offline-Spiel und Quellcode packen
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir offline release
+          cp dist/index.html dist/studio.html LICENSE offline/
+          echo "$GITHUB_SHA" > offline/BUILD.txt
+          (cd offline && zip -q ../release/AFTERLINE-Offline.zip index.html studio.html LICENSE BUILD.txt)
+          git archive --format=zip --prefix=AFTERLINE/ -o release/Quellcode.zip HEAD
+          cd release
+          unzip -tq AFTERLINE-Offline.zip
+          unzip -tq Quellcode.zip
+          sha256sum AFTERLINE-Offline.zip Quellcode.zip > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afterline-release
+          path: release/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: afterline-release
+          path: release
+      - name: Geprüfte Vorschau veröffentlichen
+        shell: bash
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          tag="afterline-build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" AFTERLINE-Offline.zip Quellcode.zip SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "AFTERLINE · Nova Haven · Build $GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" \
+            --notes "AFTERLINE-Offline.zip entpacken und index.html öffnen. Build $GITHUB_SHA."
