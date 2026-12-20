@@ -413,6 +413,37 @@
       gait: 'hover',
     };
   };
+  // AFTERLINE courier coupe: a compact near-future street car built entirely
+  // from the game's own voxel model parts (1 voxel = 1/8 block).
+  M.city_coupe = () => {
+    const paint = 0x263a50, bright = 0x28c7d5, glass = 0x77c9dd, dark = 0x171d26, lamp = 0xfff0bd, tail = 0xff4b4b;
+    return {
+      unit: 8, h: 1.45, w: 0.9,
+      parts: {
+        body: part(16, 12, 30, [8, 0, 15], (g) => {
+          // wheels and underbody
+          g.box(0, 0, 4, 2, 4, 9, dark); g.box(13, 0, 4, 15, 4, 9, dark);
+          g.box(0, 0, 20, 2, 4, 25, dark); g.box(13, 0, 20, 15, 4, 25, dark);
+          g.box(2, 2, 2, 13, 4, 27, dark);
+          // low hood, doors and rear deck
+          g.box(2, 4, 1, 13, 7, 8, paint); g.box(1, 4, 8, 14, 7, 22, bright);
+          g.box(2, 4, 22, 13, 7, 28, paint);
+          g.box(2, 7, 6, 13, 8, 23, bright);
+          // cabin with broad front and rear glass, roof stripe
+          g.box(3, 8, 8, 12, 10, 10, glass); g.box(3, 8, 19, 12, 10, 21, glass);
+          g.box(3, 8, 11, 4, 9, 18, glass); g.box(11, 8, 11, 12, 9, 18, glass);
+          g.box(4, 10, 10, 11, 11, 19, paint);
+          // door seams, lights and bumpers
+          g.box(1, 5, 12, 1, 7, 19, dark); g.box(14, 5, 12, 14, 7, 19, dark);
+          g.box(3, 5, 0, 6, 6, 1, lamp, { emis: 1 }); g.box(9, 5, 0, 12, 6, 1, lamp, { emis: 1 });
+          g.box(3, 5, 28, 6, 6, 29, tail, { emis: 1 }); g.box(9, 5, 28, 12, 6, 29, tail, { emis: 1 });
+          g.box(2, 3, 0, 13, 4, 1, dark); g.box(2, 3, 28, 13, 4, 29, dark);
+        })
+      },
+      layout: { body: [0, 0, 0] },
+      gait: 'none'
+    };
+  };
   // Sky tram car (1 voxel = 1/8 block; 2.5 wide, 6 long, 3.2 tall): a rounded nose at the front (−z), a
   // gangway at the back, open window bays with seats inside and a glowing ceiling strip for the night
   function tramCar(o) {

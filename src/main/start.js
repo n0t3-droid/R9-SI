@@ -57,7 +57,7 @@
     kids.textContent = tx('g.set.kids', null, '🧸 Kindersicher', '🧸 Child-safe');
     kids.title = tx('g.set.kids.tip', null, 'Zen ohne Gegner und mit automatischem Springen. Ein Tipp auf dem Startbildschirm reicht.', 'Zen without enemies and with auto-jump. One tap on the start screen is enough.');
     box.appendChild(kids);
-    const sub = el('div', 'sub'); const w = el('button', 'lnk'); w.type = 'button'; w.dataset.act = 'worlds'; const n = el('button', 'lnk'); n.type = 'button'; n.dataset.act = 'newworld'; sub.appendChild(w); sub.appendChild(el('span', 'dot', '·')).setAttribute('aria-hidden', 'true'); sub.appendChild(n); box.appendChild(sub);
+    const sub = el('div', 'sub'); const w = el('button', 'lnk'); w.type = 'button'; w.dataset.act = 'worlds'; const n = el('button', 'lnk'); n.type = 'button'; n.dataset.act = 'newworld'; sub.appendChild(w); sub.appendChild(el('span', 'dot', '·')).setAttribute('aria-hidden', 'true'); sub.appendChild(n); const campaign = el('button', 'lnk', 'AFTERLINE: Nova Haven'); campaign.type = 'button'; campaign.dataset.act = 'campaign'; sub.appendChild(campaign); box.appendChild(sub);
     const foot = el('div', 'below');
     foot.appendChild(el('div', 'studionote', '')).id = 'studionote';
     foot.appendChild(el('div', 'mphosts', '')).id = 'mphosts';
@@ -86,12 +86,13 @@
     const p = prefs(), ws = ST.worldsCache, last = ws && ws[0];
     for (const k of TILES) {
       const b = $(`#title .tile[data-tile="${k}"]`); if (!b) continue;
-      const lbl = k === 'play' ? (ws === null ? '▶ …' : ws.length ? tl('play') : tl('first')) : tl(k);
+      const lbl = k === 'play' && ws && !ws.length ? 'AFTERLINE: Nova Haven' : k === 'play' ? (ws === null ? '▶ …' : ws.length ? tl('play') : tl('first')) : tl(k);
       $('.lbl', b).textContent = lbl;
-      $('.sub2', b).textContent = k === 'play' ? (last ? last.name : (ws && ws.length === 0 ? tx('start.myWorld', null, 'Meine Welt', 'My World') : '')) : k === 'bauen' ? tx('start.bauenSub', null, 'Häuser & Möbel setzen', 'Place houses & furniture') : k === 'erschaffen' ? tx('start.erschaffenSub', null, 'Haus · Fahrzeug · Figur …', 'House · vehicle · figure …') : tx('start.meinsSub', null, 'Favoriten · Designs · Welten', 'Favourites · designs · worlds');
+      $('.sub2', b).textContent = k === 'play' ? (last ? last.name : (ws && ws.length === 0 ? tx('start.courier', null, 'Deine erste Kurierfahrt', 'Your first courier run') : '')) : k === 'bauen' ? tx('start.bauenSub', null, 'Häuser & Möbel setzen', 'Place houses & furniture') : k === 'erschaffen' ? tx('start.erschaffenSub', null, 'Haus · Fahrzeug · Figur …', 'House · vehicle · figure …') : tx('start.meinsSub', null, 'Favoriten · Designs · Welten', 'Favourites · designs · worlds');
       b.title = k === 'play' ? (last ? tx('start.playT', { n: last.name }, 'Weiter in „{n}“, wo du warst', 'Back into “{n}”, where you were') : tx('start.firstT', null, 'Macht deine erste Welt und bringt dich hinein', 'Makes your first world and takes you in')) : '';
       if (k === 'play') b.classList.toggle('pulse', !!(VR.Hints && VR.Hints.want('play')));
     }
+    $('#title [data-act="campaign"]').hidden = !last || last.experience === 'afterline';
     $('#title [data-act="worlds"]').textContent = tx('start.worlds', null, 'Andere Welt', 'Another world');
     $('#title [data-act="newworld"]').textContent = tx('start.newWorld', null, '＋ Neue Welt', '＋ New world');
     $('#title [data-act="settings"]').textContent = tx('start.settings', null, '⚙ Einstellungen', '⚙ Settings');
@@ -125,9 +126,9 @@
   // „Meine Welt" (Zen, Realm), „Meine Welt 2", …
   ST.newWorld = async function () {
     const g = game(); if (!g || g.state !== 'title') return false;
-    const ws = await ST.listWorlds(), base = tx('start.myWorld', null, 'Meine Welt', 'My World');
+    const ws = await ST.listWorlds(), base = 'AFTERLINE: Nova Haven';
     const n = ws.filter(w => String(w.name || '').startsWith(base)).length;
-    g.createWorld({ name: base + (n ? ' ' + (n + 1) : ''), mode: 'zen', difficulty: 'peaceful', type: 'default', seed: '', cheats: true, kit: true });
+    g.createWorld({ name: base + (n ? ' ' + (n + 1) : ''), mode: 'survival', difficulty: 'peaceful', type: 'default', experience: 'afterline', seed: '', cheats: true, kit: true });
     return true;
   };
   // 🧸 Kindersicher: a peaceful Zen world (no hostile creatures) — the last one of that kind, or a new "Kinderwelt"
@@ -265,6 +266,7 @@
       case 'tile': { const k = b && b.dataset.tile; if (k === 'play') ST.play(); else if (k === 'bauen') ST.bauen(); else if (k === 'erschaffen') ST.erschaffen(); else if (k === 'meins') ST.meins(ui.screen === 'pause' ? 'pause' : 'title'); return true; }
       case 'worlds': ST.worlds(ui); return true;
       case 'kids': ST.kids(); return true;
+      case 'campaign': { const saved = (ST.worldsCache || []).find(world => world.experience === 'afterline'); if (saved) game().loadWorld(saved); else ST.newWorld(); return true; }
       case 'newworld': if (prefs().pro) { ui.show('create'); const n = $('#cw_name'); if (n) { n.value = tx('start.newWorldName', null, 'Neue Welt', 'New World'); try { n.focus({ preventScroll: true }); n.select(); } catch (e) { /* */ } } const s = $('#cw_seed'); if (s) s.value = ''; } else ST.newWorld(); return true;
       case 'bauenlive': { const g = game(); if (!g || !g.openStudio('karte')) ui.hint(t('g.pause.studioGuest'), 2400); return true; }
       case 'meins': ST.meins(ui.screen === 'pause' ? 'pause' : 'title'); return true;

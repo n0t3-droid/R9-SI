@@ -366,9 +366,10 @@
     }
     teardownWorld() {
       if (VR.Baustelle && VR.Baustelle.reset) VR.Baustelle.reset(this.gadgets && this.gadgets.blue);   // (a construction site's bar and meshes go with the world)
+      if (this.citycars) this.citycars.destroy(); this.citycars = null;
       if (this.world) { this.world.destroy(); this.world = null; }
       this.pool && this.pool.clear();
-      this.entities = null; this.player = null; this.sim = null; this.gadgets = null; this.vehicleCam = null; this.raidActive = false; this.flight = null; this.flightWind = 0;
+      this.entities = null; this.player = null; this.sim = null; this.gadgets = null; this.vehicleCam = null; this.afterline = null; this.raidActive = false; this.flight = null; this.flightWind = 0;
       if (this.wonders) { this.wonders.destroy(); this.wonders = null; }
       if (this.companions) { this.companions.destroy(); this.companions = null; }
       if (this.traffic) { this.traffic.destroy(); this.traffic = null; }
@@ -385,7 +386,7 @@
     async createWorld(o) {
       const seedStr = o.seed;
       let seed = seedStr ? (/^-?\d+$/.test(seedStr) ? (parseInt(seedStr, 10) >>> 0) : VR.seedFromString(seedStr)) : (Math.floor(Math.random() * 4294967295) >>> 0);
-      const meta = { id: 'w' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name: o.name, seed, mode: o.mode, difficulty: o.difficulty || (VR.Peace ? VR.Peace.DEFAULT : 'peaceful'), type: o.type, cheats: o.cheats !== false, keep: !!o.keep, kit: o.kit !== false, created: Date.now(), lastPlayed: Date.now(), player: null, time: 1000, dim: 'overworld', vgen: o.vgen ? +o.vgen : 9 }; // vgen 9: no crystals of any kind (f-nocrystal: GEN.noCry; t-town's villages too) · vgen 2: bigger villages with farmsteads & a supermarket · 3: the Heartland (TRAILER.md) · 4: modern towns · 5: villa-scale towns in 640-block cells · 7: the trailer's plants (VR.Plants, the default of v0.42) · 8: the trailer's Nova Haven — Villa Nova lots on curved roads with light lines, the terraced hills (gen_city.js, gen_hills.js; the default since t-city2; o.vgen picks an older generator) · 6: the citadel viaducts carry a track and trams (t-infra), the Gate Temple's landing lights, the hex corridor and the Hangar Hall (TRAILER.md D, E)
+      const meta = { id: 'w' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name: o.name, seed, mode: o.mode, difficulty: o.difficulty || (VR.Peace ? VR.Peace.DEFAULT : 'peaceful'), type: o.type, experience: o.experience || null, cheats: o.cheats !== false, keep: !!o.keep, kit: o.kit !== false, created: Date.now(), lastPlayed: Date.now(), player: null, time: 1000, dim: 'overworld', vgen: o.vgen ? +o.vgen : 9 }; // vgen 9: no crystals of any kind (f-nocrystal: GEN.noCry; t-town's villages too) · vgen 2: bigger villages with farmsteads & a supermarket · 3: the Heartland (TRAILER.md) · 4: modern towns · 5: villa-scale towns in 640-block cells · 7: the trailer's plants (VR.Plants, the default of v0.42) · 8: the trailer's Nova Haven — Villa Nova lots on curved roads with light lines, the terraced hills (gen_city.js, gen_hills.js; the default since t-city2; o.vgen picks an older generator) · 6: the citadel viaducts carry a track and trams (t-infra), the Gate Temple's landing lights, the hex corridor and the Hangar Hall (TRAILER.md D, E)
       await this.store.saveWorld(meta);
       this.startWorld(meta, true);
     }
@@ -416,7 +417,10 @@
       const entry = this.pendingEntry || 'title'; this.pendingEntry = null;
       if (meta.player) this.player.load(meta.player);
       else {
-        const pos = await new Promise((res) => this.pool.direct(0, { type: 'spawn', dim }, null, (m) => res(m.pos || [0.5, 100, 0.5])));
+        // The courier starts on Nova Haven's paved plaza, looking up the avenue.
+        // Existing saves keep their stored position.
+        const city = meta.experience === 'afterline' && dim === 'overworld' && VR.VillageGen && VR.VillageGen.NOVA_HAVEN;
+        const pos = city ? [city.PLAZA.x, city.Y + 1, city.PLAZA.z - 3, 0] : await new Promise((res) => this.pool.direct(0, { type: 'spawn', dim }, null, (m) => res(m.pos || [0.5, 100, 0.5])));
         this.player.teleport(pos[0], pos[1] + 0.2, pos[2]);
         this.player.spawn = [pos[0], pos[1] + 0.2, pos[2]];
         this.player.yaw = pos[3] !== undefined ? pos[3] : Math.random() * Math.PI * 2;
@@ -429,6 +433,7 @@
       this.codex = VR.Codex ? new VR.Codex(this, meta) : { onCraft() {}, list() { return []; }, update() {} };
       if (VR.installCraftingHooks) VR.installCraftingHooks(this);
       this.gadgets = VR.Gadgets ? new VR.Gadgets(this) : null;
+      this.citycars = meta.experience === 'afterline' && VR.CityCars ? new VR.CityCars(this, meta) : null;
       this.mirror = VR.MirrorBuild ? new VR.MirrorBuild(this) : null;   // 🪞 Spiegel-Bauen (off in every new session)
       if (this.wonders) this.wonders.destroy();
       this.wonders = VR.WondersGame ? new VR.WondersGame(this, meta) : null;   // ✨ wonders_game.js
@@ -674,6 +679,7 @@
       m.player = this.player.toJSON(); m.time = this.env.ticks; m.day = this.env.day; m.lastPlayed = Date.now(); m.dim = this.dim;
       m.zenFreezeTime = this.zenFreezeTime; m.zenFreezeWeather = this.zenFreezeWeather;
       if (this.codex && this.codex.toJSON) m.codex = this.codex.toJSON();
+      if (this.citycars) this.citycars.save(m);
       if (VR.LiveLoop) VR.LiveLoop.metaVars(this, m);   // the variants its saved columns contain (B1)
       if (this.gadgets) this.gadgets.beforeSave(m);
       if (this.starships) this.starships.beforeSave(m);
@@ -998,7 +1004,9 @@
       this.time += dt;
       if (VR.LiveLoop) VR.LiveLoop.tick(this);   // a look changed: the sections that show it are meshed again, a few a frame
       this.handleKeys();
-      const gad = this.gadgets, driving = gad && gad.controlling;
+      const gad = this.gadgets;
+      if (this.citycars && (!gad || !gad.controlling)) this.citycars.preUpdate(dt, input, this.ui.blocking);
+      const driving = gad && gad.controlling;
       if (this.entities && !this.ui.blocking && !driving) this.entities.playerAttack();
       if (driving) gad.drive(dt, input, this.ui.blocking);
       else if (this.director && this.director.active) { /* the director moves the player */ }
@@ -1095,7 +1103,7 @@
         photo: this.photo,
         outlines: gad && !this.hideHud ? gad.outlines() : null,
         guide: this.mirror ? this.mirror.guide() : null,   // 🪞 the mirror's axis (renderer.drawGuide)
-        drawOpaque: (r, E2) => { if (this.entities) this.entities.draw(r, E2, cam); if (this.villages) this.villages.draw(r, E2, cam); if (this.hall) this.hall.draw(r, E2, cam); if (VR.Crowd && VR.Crowd.draw) VR.Crowd.draw(r, E2, cam); if (this.mp) this.mp.draw(r, E2, cam); if (this.gadgets) this.gadgets.drawShip(r, E2, 'opaque'); if (this.gadgets && this.gadgets.blue && this.gadgets.blue.drawSites) this.gadgets.blue.drawSites(r, E2, cam); if (this.starships) this.starships.draw(r, E2, 'opaque'); if (this.traffic) this.traffic.draw(r, E2, 'opaque'); },
+        drawOpaque: (r, E2) => { if (this.entities) this.entities.draw(r, E2, cam); if (this.citycars) this.citycars.draw(r, E2, cam); if (this.villages) this.villages.draw(r, E2, cam); if (this.hall) this.hall.draw(r, E2, cam); if (VR.Crowd && VR.Crowd.draw) VR.Crowd.draw(r, E2, cam); if (this.mp) this.mp.draw(r, E2, cam); if (this.gadgets) this.gadgets.drawShip(r, E2, 'opaque'); if (this.gadgets && this.gadgets.blue && this.gadgets.blue.drawSites) this.gadgets.blue.drawSites(r, E2, cam); if (this.starships) this.starships.draw(r, E2, 'opaque'); if (this.traffic) this.traffic.draw(r, E2, 'opaque'); },
         drawTranslucent: (r, E2) => { if (this.entities && this.entities.drawTranslucent) this.entities.drawTranslucent(r, E2, cam); if (this.gadgets) this.gadgets.drawShip(r, E2, 'trans'); if (this.starships) this.starships.draw(r, E2, 'trans'); if (this.traffic) this.traffic.draw(r, E2, 'trans'); if (this.hall) this.hall.drawTrans(r, E2); if (this.trails) this.trails.draw(r, E2); },
         drawHand: this.camMode === 0 && !this.hideHud && this.entities && this.entities.drawHand ? (r, E2) => this.entities.drawHand(r, E2, cam) : null,
       });
@@ -1154,7 +1162,9 @@
         else if (!ui.screen) ui.pause();
         return;
       }
-      if (i.hit('KeyE') && this.player && !this.player.dead) { if (ui.screen === 'inventory') ui.closeInventory(); else if (!ui.screen) ui.openInventory(); return; }
+      if (i.hit('KeyE') && this.player && !this.player.dead) {
+        if (!ui.screen && this.citycars && (this.citycars.occupied || (!this.gadgets.riding && this.citycars.near()))) return;
+        if (ui.screen === 'inventory') ui.closeInventory(); else if (!ui.screen) ui.openInventory(); return; }
       // ⇧M: 🪞 Spiegel-Bauen (aus → X → Z → 4-fach → 8-fach → aus); M alone stays the Weltkarte
       if (i.hit('KeyM') && (i.down('ShiftLeft') || i.down('ShiftRight'))) { if (!ui.screen && this.mirror) this.mirror.key(); return; }
       if (i.hit('KeyM') && this.map) { if (ui.screen === 'mapscreen') { ui.resume(); return; } if (!ui.screen) { this.map.openBig(); return; } }

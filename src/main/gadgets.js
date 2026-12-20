@@ -1279,7 +1279,7 @@
     drive(dt, input, blocked) {
       const g = this.g, p = g.player, r0 = this.riding;
       // in a ship the flight model owns the mouse (your head; the right button steers)
-      const shipMouse = r0 && !this.drone && (r0.type === 'starship' || r0.type === 'cabin' || (r0.type === 'ship' && this.ship && this.ship.flight && this.ship.state === 'flying'));
+      const shipMouse = r0 && !this.drone && (r0.type === 'citycar' || r0.type === 'starship' || r0.type === 'cabin' || (r0.type === 'ship' && this.ship && this.ship.flight && this.ship.state === 'flying'));
       if (!blocked && input.captured && !g.ui.typing && !shipMouse) {
         const sens = input.sensitivity;
         p.yaw -= input.mouse.dx * sens;
@@ -1289,6 +1289,7 @@
       const r = this.riding; if (!r) return;
       if (r.type === 'starship') { if (g.starships && g.starships.pilot) g.starships.drive(dt, input, blocked); else this.riding = null; p.target = null; return; }
       if (r.type === 'cabin') { if (g.starships) g.starships.walk(dt, input, blocked); else this.riding = null; p.target = null; return; }
+      if (r.type === 'citycar') { if (g.citycars) g.citycars.drive(dt, input, blocked); else this.riding = null; p.target = null; return; }
       if (r.type === 'bike') this.driveBike(dt, input, r.bike, blocked);
       else if (r.type === 'ship') this.driveShip(dt, input, blocked);
       else if (r.type === 'seat') this.driveSeat(dt, input, blocked);
