@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:
 const root=path.dirname(__dirname);
 const checks={
  core:['trees.cjs','catalog-test.js','brain/test.js','cli-test.js','review-cli-test.cjs','pipeline/test.js','physics-test.cjs','ai-test.cjs','updates-test.cjs','gate-test.cjs','http-test.cjs','mesh-test.cjs'],
- browser:['render-test.cjs','review-test.cjs','check.cjs','texture-test.cjs','tree-test.cjs','export-test.cjs','island-test.cjs','live-test.cjs','save-test.cjs','navigation-test.cjs'],
+ browser:['render-test.cjs','review-test.cjs','shared-notes-test.cjs','search-test.cjs','link-test.cjs','check.cjs','texture-test.cjs','tree-test.cjs','export-test.cjs','island-test.cjs','live-test.cjs','save-test.cjs','navigation-test.cjs'],
  baseline:['id_snapshot','lang','gen_same','mesh_same','light_same','roads','wohnen'].map(n=>'../test/'+n+'.js')
 };
 const which=process.argv[2]||'core';
@@ -25,4 +25,5 @@ const msg=(jobs.length-bad.length)+' / '+jobs.length+' bestanden'+(bad.length?' 
 console.log(msg);
 status(bad.length?'blocked':'done',msg);
 if(bad.length)process.exitCode=1;
+
 

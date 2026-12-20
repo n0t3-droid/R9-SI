@@ -47,5 +47,7 @@ for (const b of V.R.types) assert.equal(index.get('b:' + b.id).defaultState, b.d
 for (const id of ['mob:foe_wisp', 'mob:rpg_boss', 'vox:tram_car', 'vox:jy_cabin', 'i:banana',
   'effect:caustic', 'effect:rainbowAt', 'forge:station', 'h:11', 'wild:wwhale', 'music:home'])
   assert.ok(index.has(id), id);
-assert.equal(fs.readFileSync(path.join(__dirname, 'catalog.json'), 'utf8'), serialize(result), 'Regenerate with node nine/catalog.js');
+// A Windows checkout may convert the generated LF separators to CRLF.
+const catalogText = fs.readFileSync(path.join(__dirname, 'catalog.json'), 'utf8').replace(/\r\n/g, '\n');
+assert.equal(catalogText, serialize(result), 'Regenerate with node nine/catalog.js');
 console.log(assets.length, 'assets,', Object.keys(counts).length, 'classes,', sources.size, 'source files. ALL OK');

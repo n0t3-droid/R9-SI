@@ -15,3 +15,9 @@ Modell öffnen führt aus einer Notiz direkt zur ausgewählten ID im Studio. Die
 Die Katalogsuche kombiniert mehrere Wörter über Name, ID, Quelle und Arbeitsnotiz hinweg. Reihenfolge und Großschreibung sind frei. Beispiel: grosse Eiche. Test: node nine/search-test.cjs.
 
 Bei leerer Ergebnisliste stellt Alle Modelle anzeigen den vollständigen Katalog und den Tastaturfokus im Suchfeld wieder her.
+
+## Gleichzeitige Studiofenster
+
+Vor jeder Änderung liest 9show die lokale Arbeitsliste erneut. Browser mit Web Locks koordinieren Schreibzugriffe im gleichen Speicherbereich. Bei einer Änderung derselben Notiz zeigt das Studio den anderen Stand an und hält den eigenen Entwurf zum Vergleich offen. Für verschiedene Browserprofile, getrennte Dateispeicher oder Geräte die Arbeitsliste als JSON übertragen. Der Import überspringt vorhandene Notizen und lokale Entwürfe. Doppelte IDs innerhalb einer Importdatei führen zum Abbruch.
+
+Mit node nine/shared-notes-test.cjs zwei Offline-Kopien im selben temporären Chrome-Profil öffnen und parallele Änderungen, Konfliktanzeige und gezieltes Übernehmen des Entwurfs prüfen.

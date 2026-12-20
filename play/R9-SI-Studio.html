@@ -100451,7 +100451,7 @@ r.innerHTML=`<style>
 dialog{background:#0b1825;color:inherit;padding:0;border:1px solid #416271;border-radius:17px;width:min(1140px,96vw);height:min(800px,95vh);overflow:hidden;box-shadow:0 12px 70px #0009}dialog::backdrop{background:#040b15a8}header,footer,.row{display:flex;align-items:center;gap:8px}header{padding:10px 15px;border-bottom:1px solid #304658}strong{font-size:19px;letter-spacing:-.8px}b{color:#69edd1}header small{flex:1}small{color:#9cb7ca}main{display:grid;grid-template-columns:29% 1fr;height:calc(100% - 58px)}aside,article{padding:12px;min-width:0;min-height:0;display:flex;gap:8px;flex-direction:column}aside{background:#101f30}article{overflow:auto}#list{overflow:auto;flex:1}#list button{display:block;width:100%;text-align:left;background:transparent;border-color:transparent;overflow-wrap:anywhere}#list button.sel,#list button:hover{background:#234458}#list small{display:block}#stage{min-height:160px;flex:1;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#31506c,#0f2235);position:relative}canvas,img{max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated}#stage canvas.scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none}footer,.row{flex-wrap:wrap}footer label{display:flex;align-items:center;gap:3px}input[type=range]{width:90px;padding:0;accent-color:#69edd1}#meta{overflow-wrap:anywhere;white-space:pre-line;font-size:13px;color:#bed3e1}#tag{font-weight:bold;font-size:17px}#open{background:#112535ef;color:#74efd4}#count{font-size:12px}#tools[hidden],button[hidden]{display:none}
 @media(max-width:800px){:host{font-size:12px}button,input,select{padding:5px 6px}aside,article{padding:6px;gap:5px}main{grid-template-columns:32% 1fr;height:calc(100% - 51px)}#stage{min-height:146px}#meta{font-size:11px}header small{font-size:10px}header{padding:8px}strong{font-size:16px}footer{gap:4px}input[type=range]{width:55px}}
 
-#review[hidden],#actions[hidden]{display:none}
+#otherNote{white-space:pre-wrap;overflow-wrap:anywhere;max-height:6em;overflow:auto;color:#ffd69d;margin-bottom:6px}#review[hidden],#actions[hidden]{display:none}
 #review{display:flex;flex-direction:column;gap:6px;padding:8px;background:#10293b;border:1px solid #335064;border-radius:10px}
 #memo{resize:vertical;min-height:44px;background:#091724;color:inherit;border:1px solid #416271;border-radius:6px;padding:7px;font:inherit}
 #queue[aria-pressed=true],#mark[aria-pressed=true]{color:#86ffe1;border-color:#56debc}
@@ -100460,7 +100460,7 @@ dialog{background:#0b1825;color:inherit;padding:0;border:1px solid #416271;borde
 #mark{margin-left:auto}#tag{overflow-wrap:anywhere}#notice{font-size:11px;color:#95edd6;overflow-wrap:anywhere}
 #notice:empty{display:none}#list button.pinned small:before{content:'★ ';color:#f6cb73}
 @media(max-width:570px){header small{display:none}header{flex-wrap:wrap;gap:4px}#tag{font-size:13px}#mark{margin-left:0}main{grid-template-columns:37% 1fr}}
-</style><button id="open">9show · F9</button><dialog><header><strong>9<b>show</b></strong><small>R9-SI 0.75.0 · Preview 03</small><button id="demo">${t('Dorf','Village')}</button><button id="trees">${t("Bäume","Trees")}</button><button id="blend">Blender</button><button id="exit" aria-label="Close">✕</button></header><main><aside><input id="q" placeholder="${t('Name, ID, Quelle …','Name, ID, source …')}"><select id="kind"></select><button id="queue" aria-pressed="false"></button><div id="actions" hidden><button id="export">${t('Export','Export')} ↓</button><button id="import">Import ↑</button><input id="upload" type="file" accept=".json" hidden></div><span id="notice" role="status"></span><b id="count"></b><div id="list"></div></aside><article><div class="row"><span id="tag"></span><button hidden id="island">Oak.blend</button><button id="mark" aria-pressed="false" hidden></button><button hidden id="edit">Studio ↗</button></div><div id="review" hidden><textarea rows="2" id="memo" maxlength="800" aria-label="${t('Arbeitsnotiz','Review note')}" placeholder="${t('Was sollen wir verbessern?','What needs improvement?')}"></textarea><div class="row"><a id="assetLink" style="color:#9ff0dd" target="_blank" rel="noopener">${t("Modell öffnen","Open model")} ↗</a><button id="saveNote">${t('Speichern','Save')}</button><button id="dismiss">${t('Schließen','Close')}</button><button id="removeNote">${t('Entfernen','Remove')}</button></div></div><div id="stage"></div><footer id="tools"><select id="focus"></select><select id="quality"></select><label>☀<input type="range" id="time" min="0" max="1" step=".01"></label><label>±<input id="zoom" type="range" min=".4" max="3" step=".1"></label><button id="explode">↗↙</button><button id="pause">Ⅱ</button></footer><div id="meta"></div></article></main></dialog>`;
+</style><button id="open">9show · F9</button><dialog><header><strong>9<b>show</b></strong><small>R9-SI 0.75.0 · Preview 03</small><button id="demo">${t('Dorf','Village')}</button><button id="trees">${t("Bäume","Trees")}</button><button id="blend">Blender</button><button id="exit" aria-label="Close">✕</button></header><main><aside><input id="q" placeholder="${t('Name, ID, Quelle …','Name, ID, source …')}"><select id="kind"></select><button id="queue" aria-pressed="false"></button><div id="actions" hidden><button id="export">${t('Export','Export')} ↓</button><button id="import">Import ↑</button><input id="upload" type="file" accept=".json" hidden></div><span id="notice" role="status"></span><b id="count"></b><div id="list"></div></aside><article><div class="row"><span id="tag"></span><button hidden id="island">Oak.blend</button><button id="mark" aria-pressed="false" hidden></button><button hidden id="edit">Studio ↗</button></div><div id="review" hidden><textarea rows="2" id="memo" maxlength="800" aria-label="${t('Arbeitsnotiz','Review note')}" placeholder="${t('Was sollen wir verbessern?','What needs improvement?')}"></textarea><div id="conflict" role="alert" hidden><div id="otherNote"></div><button id="takeOther"></button><button id="keepDraft"></button></div><div class="row"><a id="assetLink" style="color:#9ff0dd" target="_blank" rel="noopener">${t("Modell öffnen","Open model")} ↗</a><button id="saveNote">${t('Speichern','Save')}</button><button id="dismiss">${t('Schließen','Close')}</button><button id="removeNote">${t('Entfernen','Remove')}</button></div></div><div id="stage"></div><footer id="tools"><select id="focus"></select><select id="quality"></select><label>☀<input type="range" id="time" min="0" max="1" step=".01"></label><label>±<input id="zoom" type="range" min=".4" max="3" step=".1"></label><button id="explode">↗↙</button><button id="pause">Ⅱ</button></footer><div id="meta"></div></article></main></dialog>`;
 const d=$('dialog'),list=$('#list'),stage=$('#stage'),params=new URLSearchParams(location.search);
 let selected=saved?.id||params.get('id')||'demo',opts=saved?.opts||{quality:'low',time:.48,focus:'all',zoom:1,explode:0,paused:false},model,assets=[],brain,filtered=[],manifest,serial=0;
 function choices(s,values,labels){$(s).replaceChildren(...values.map((v,i)=>new Option(labels?.[i]||v,v)))}
@@ -100474,35 +100474,99 @@ const label=a=>en?(a.nameEn||a.name):(a.id.startsWith('tree:')&&treeLabels[a.id.
 const storageKey='nine.review.v1',drafts=new Map(saved?.drafts||[]);
 let notes=new Map(saved?.notes||[]),onlyNotes=!!saved?.onlyNotes,savedKind=saved?.kind||'';
 const notice=msg=>{$('#notice').textContent=msg};
-if(!saved?.notes)try{
+const bases=new Map(saved?.bases||[]);
+let memoryOnly=!!saved?.memoryOnly;
+function readNotes(){
+ if(memoryOnly)return new Map(notes);
  const entries=JSON.parse(localStorage.getItem(storageKey)||'[]');
- if(Array.isArray(entries))notes=new Map(entries.filter(e=>Array.isArray(e)&&typeof e[0]==='string'&&typeof e[1]==='string'));
-}catch{notice(t('Speicher nicht verfügbar','Storage unavailable'))}
+ if(!Array.isArray(entries)||entries.some(pair=>!Array.isArray(pair)||typeof pair[0]!=='string'||typeof pair[1]!=='string'))throw Error('Invalid review storage');
+ return new Map(entries);
+}
+function warnStorage(){
+ memoryOnly=true;
+ notice(t('Nur in diesem Fenster. Bitte exportieren.','Window only. Please export.'));
+}
+try{notes=readNotes()}catch{warnStorage()}
+function refreshNotes(){
+ if(memoryOnly)return;
+ let latest;
+ try{latest=readNotes()}catch{warnStorage();return}
+ if(latest.size===notes.size&&[...latest].every(([id,note])=>notes.get(id)===note))return;
+ notes=latest;
+ noteControls(false);
+ filter();
+}
+listen('storage',e=>{if(e.key===storageKey||e.key===null)refreshNotes()});
+listen('focus',()=>{if(d.open)refreshNotes()});
 $('#q').value=saved?.query||'';
-function noteControls(){
+function noteControls(closeEditor=true){
  const marked=notes.has(selected);
- $('#review').hidden=true;
+ if(closeEditor)$('#review').hidden=true;
  $('#queue').textContent=(onlyNotes?t('← Alle','← All'):t('★ Arbeitsliste','★ Review list'))+' · '+notes.size;
  $('#queue').setAttribute('aria-pressed',String(onlyNotes));$('#actions').hidden=!onlyNotes;
  $('#mark').hidden=!assets.some(a=>a.id===selected);
  $('#mark').textContent=marked?t('★ Notiz','★ Note'):t('☆ Notiz','☆ Note');
  $('#mark').setAttribute('aria-pressed',String(marked));
 }
-function persist(msg){
- try{localStorage.setItem(storageKey,JSON.stringify([...notes]));notice(msg)}
- catch{notice(t('Nur in dieser Sitzung. Bitte exportieren.','Session only. Please export.'))}
- noteControls();filter();
+function withNotes(update){
+ const change=()=>{
+  if(ac.signal.aborted)return;
+  try{notes=readNotes()}catch{warnStorage()}
+  const message=update();
+  if(!message)return;
+  if(!memoryOnly)try{localStorage.setItem(storageKey,JSON.stringify([...notes]))}catch{warnStorage()}
+  if(!memoryOnly)notice(message);
+  noteControls(false);
+  filter();
+ };
+ if(navigator.locks?.request)return navigator.locks.request(storageKey,change);
+ return change();
+}
+let conflictValue;
+function showConflict(){
+ conflictValue=notes.get(selected);
+ $('#otherNote').textContent=conflictValue===undefined?t('In einem anderen Fenster entfernt.','Removed in another window.'):t('Anderer Stand · ','Other version · ')+conflictValue;
+ $('#takeOther').textContent=t('Anderen Stand laden','Load other version');
+ $('#keepDraft').textContent=t('Meinen Entwurf speichern','Save my draft');
+ $('#conflict').hidden=false;
+}
+function saveNote(remove=false){
+ const id=selected,value=$('#memo').value.trim(),base=bases.get(id);
+ return withNotes(()=>{
+  if(notes.get(id)!==base){
+   if(selected===id)showConflict();
+   notice(t('Änderung in einem anderen Fenster. Entwurf erhalten.','Updated elsewhere. Draft kept.'));
+   return;
+  }
+  if(remove){
+   drafts.set(id,notes.get(id));
+   notes.delete(id);
+   bases.set(id,undefined);
+  }else{
+   notes.set(id,value);drafts.delete(id);bases.delete(id);
+  }
+  if(selected===id)$('#review').hidden=true;
+  return remove?t('Entfernt · Entwurf bleibt bis Sitzungsende','Removed · draft kept for session'):t('Lokal gespeichert','Saved locally');
+ });
 }
 $('#memo').oninput=e=>drafts.set(selected,e.target.value);
+$('#takeOther').onclick=()=>{
+ drafts.delete(selected);bases.delete(selected);
+ $('#review').hidden=true;
+ $('#mark').click();
+};
+$('#keepDraft').onclick=()=>{bases.set(selected,conflictValue);saveNote()};
 $('#mark').onclick=()=>{
  if(!$('#review').hidden){$('#review').hidden=true;return}
  const studioPage=location.protocol==='file:'?'R9-SI-Studio.html':(location.pathname.startsWith('/studio')||live?'R9-SI-Studio.html':'R9-SI-Studio.html');
  $('#assetLink').href=studioPage+'?assets&id='+encodeURIComponent(selected);
+ $('#conflict').hidden=true;
+ if(!drafts.has(selected)||!bases.has(selected))bases.set(selected,notes.get(selected));
  $('#memo').value=drafts.get(selected)??notes.get(selected)??'';
  $('#removeNote').hidden=!notes.has(selected);$('#review').hidden=false;$('#memo').focus();
 };
-$('#saveNote').onclick=()=>{notes.set(selected,$('#memo').value.trim());drafts.delete(selected);persist(t('Lokal gespeichert','Saved locally'))};
-$('#removeNote').onclick=()=>{drafts.set(selected,notes.get(selected));notes.delete(selected);persist(t('Entfernt · Entwurf bleibt bis Sitzungsende','Removed · draft kept for session'))};
+$('#saveNote').onclick=()=>saveNote();
+$('#removeNote').onclick=()=>saveNote(true);
 $('#dismiss').onclick=()=>{$('#review').hidden=true};
 $('#queue').onclick=()=>{onlyNotes=!onlyNotes;$('#q').value='';$('#kind').value='';notice('');noteControls();filter();if(onlyNotes&&filtered.length)show(filtered[0].id)};
 $('#export').onclick=()=>{
@@ -100517,13 +100581,19 @@ $('#upload').onchange=async e=>{
   if(file.size>32000000)throw Error();
   const data=JSON.parse(await file.text());
   if(data?.format!=='9show-review/1'||!Array.isArray(data.items)||data.items.length>assets.length)throw Error();
-  const valid=new Set(assets.map(a=>a.id)),add=new Map();
+  const valid=new Set(assets.map(a=>a.id)),incoming=new Map();
   for(const entry of data.items){
-   if(!valid.has(entry.id)||typeof entry.note!=='string'||entry.note.length>800)throw Error();
-   if(!notes.has(entry.id)&&!drafts.has(entry.id))add.set(entry.id,entry.note);
+   if(!valid.has(entry?.id)||incoming.has(entry.id)||typeof entry.note!=='string'||entry.note.length>800)throw Error();
+   incoming.set(entry.id,entry.note);
   }
-  for(const [id,note] of add)notes.set(id,note);
-  persist(add.size+t(' neu · ',' new · ')+(data.items.length-add.size)+t(' übersprungen',' skipped'));
+  await withNotes(()=>{
+   let count=0;
+   for(const [id,note] of incoming){
+    if(notes.has(id)||drafts.has(id))continue;
+    notes.set(id,note);count++;
+   }
+   return count+t(' neu · ',' new · ')+(incoming.size-count)+t(' übersprungen',' skipped');
+  });
  }catch{notice(t('Import abgelehnt. Format und IDs prüfen.','Import rejected. Check format and IDs.'))}
 };
 
@@ -100737,7 +100807,7 @@ for(let ev of ['keydown','keyup','mousedown','mouseup','pointerdown','pointerup'
 if(!live)listen('keydown',e=>{if(e.code==='F9'){e.preventDefault();open()}});
 listen('nine-change',e=>{let u=e.detail.url;if(u==='/manifest.json'){manifest=null;if(d.open&&selected==='blend')show(selected)}if(assets.length&&['/catalog.json','/brain.json'].includes(u))load()});
 listen('nine-module',e=>{if(d.open&&((selected==='demo'&&e.detail==='/village.js')||(selected==='blend'&&e.detail==='/viewer.js')))show(selected)});
-window.ninePanel={open,close,show,snapshot:()=>({id:selected,open:d.open,opts,query:$('#q').value,kind:$('#kind').value,onlyNotes,drafts:[...drafts],notes:[...notes]}),dispose(){ac.abort();clear();host.remove()}};
+window.ninePanel={open,close,show,snapshot:()=>({id:selected,open:d.open,opts,query:$('#q').value,kind:$('#kind').value,onlyNotes,bases:[...bases],memoryOnly,drafts:[...drafts],notes:[...notes]}),dispose(){ac.abort();clear();host.remove()}};
 noteControls();
 if(saved?.open||(!saved&&params.has('assets')))open();
 })();
